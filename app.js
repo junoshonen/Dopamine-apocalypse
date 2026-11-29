@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022142";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022142";
-import * as SO from "./social.js?v=1130022142";
-import * as EX from "./explore.js?v=1130022142";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022245";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022245";
+import * as SO from "./social.js?v=1130022245";
+import * as EX from "./explore.js?v=1130022245";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -424,9 +424,7 @@ document.querySelectorAll(".ico").forEach((b) => b.addEventListener("click", () 
 $("#toDesk").addEventListener("click", () => { location.hash = "desktop"; });
 $("#toDesk").addEventListener("keydown", (e) => { if (e.key === "Enter") location.hash = "desktop"; });
 async function bootScreen() {
-  let seen = false; try { seen = sessionStorage.getItem("da-boot") === "1"; } catch {}
-  if (seen || location.hash && location.hash !== "#desktop") return;
-  try { sessionStorage.setItem("da-boot", "1"); } catch {}
+  if (location.hash && location.hash !== "#desktop") return;
   const box = $("#boot"), log = $("#bootLog"); box.hidden = false;
   let skip = false; const stop = () => { skip = true; }; box.addEventListener("click", stop); addEventListener("keydown", stop, { once: true });
   const wait = (ms) => new Promise((ok) => setTimeout(ok, skip ? 0 : ms));
