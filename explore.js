@@ -12,7 +12,7 @@ const HUMAN = ["status", "notes", "public_title", "public_story"];
 const enc = (id) => String(id).replace(/\//g, "_");
 
 const X = {
-  spots: [], reqs: [], center: null, centerLabel: "", radiusKm: 3, filter: { kinds: new Set(["bridge", "abandoned", "open"]), status: "열린 곳", minArea: 0, scope: "전체" }, mine: [], shared: [],
+  spots: [], reqs: [], center: null, centerLabel: "", radiusKm: 3, filter: { kinds: new Set(["bridge", "abandoned", "open"]), status: "열린 곳", minArea: 0, scope: "전체" }, mine: [], shared: [], results: [], index: null, tiles: new Map(),
   sel: null, sound: false, map: null, layer: null, unsubs: [], started: false, adminOn: false, token: null
 };
 
@@ -163,12 +163,21 @@ function openCard(docId) {
     </tbody></table>
     <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">카카오 로드뷰</a></div>
     <p class="note">사유지·공공부지일 수 있어요. 들어가기 전에 출입 허가를 꼭 확인하세요.</p>
-    <div class="row">${s.owner === D().S.user?.uid ? `<button class="btn sm" id="spShare" type="button">${s.shared ? "공유 끄기 (나만 보기)" : "대원들과 공유"}</button>` : ""}<span class="note">${s.shared ? `대원들과 공유됨 · ${esc(s.ownerName || "")}` : "나만 보는 탐색 결과"}</span></div>
-    <label class="note" for="spStatus">상태</label>
+    ${s.temp ? `<div class="row"><button class="btn" id="spSave" type="button">내 목록에 저장</button><span class="note">저장하면 상태를 바꾸고 답사 기록을 남기고 대원들과 공유할 수 있어요.</span></div>` : ""}
+    <div class="row"${s.temp ? " hidden" : ""}>${s.owner === D().S.user?.uid ? `<button class="btn sm" id="spShare" type="button">${s.shared ? "공유 끄기 (나만 보기)" : "대원들과 공유"}</button>` : ""}<span class="note">${s.shared ? `대원들과 공유됨 · ${esc(s.ownerName || "")}` : "나만 보는 탐색 결과"}</span></div>
+    <div${s.temp ? " hidden" : ""}><label class="note" for="spStatus">상태</label>
     <select id="spStatus" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px">${STATUSES.map((x) => `<option${x === s.status ? " selected" : ""}>${x}</option>`).join("")}</select>
     <h3 style="margin-top:14px">답사 기록</h3>
     <ul class="users">${(s.notes || []).map((n) => `<li style="display:block">${esc(typeof n === "string" ? n : n.text)}<br><span class="note">${esc(n.by || "")} ${esc(n.at || "")}</span></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`}</ul>
-    <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div>`;
+    <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div></div>`;
+  if (s.temp) {
+    $("#spSave").onclick = async () => {
+      const u = D().S.user, { _doc, temp, finders, ...sp } = s;
+      try { await mergeSpots([{ ...sp, finder: u.displayName || u.email, found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); }
+      catch (e) { D().toast("저장 실패: " + (e.code || e.message)); }
+    };
+    return;
+  }
   const ref = () => D().S.fb.doc(D().S.fb.db, "spots", s._doc);
   const sh = $("#spShare");
   if (sh) sh.onclick = () => D().S.fb.updateDoc(ref(), { shared: !s.shared }).then(() => D().toast(s.shared ? "나만 보도록 바꿨어요." : "대원들과 공유했어요."), (er) => D().toast("실패: " + er.code));
@@ -227,26 +236,72 @@ function readReqForm() {
     min_area_m2: +$("#rqArea").value || 0, min_res_m: +$("#rqRes").value || 100, need_road: $("#rqRoad").checked, memo: $("#rqMemo").value.trim()
   };
 }
-async function submitReq(useMe) {
-  const { S, toast } = D();
-  if (!S.user) return D().login();
-  const f = readReqForm();
+const TILE_BASE = "https://raw.githubusercontent.com/junoshonen/Dopamine-apocalypse/tiles/tiles/";
+async function tileIndex() {
+  if (X.index) return X.index;
+  const r = await fetch(TILE_BASE + "index.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error("아직 전국 후보 파일이 준비되지 않았어요. 잠시 후 다시 해 보세요.");
+  X.index = await r.json(); X.index.set = new Set(X.index.tiles);
+  $("#exBuilt").textContent = `전국 후보 ${X.index.count.toLocaleString()}곳 · ${X.index.built.slice(0, 10)} 기준 (매주 월요일 갱신)`;
+  return X.index;
+}
+async function tile(key) {
+  if (X.tiles.has(key)) return X.tiles.get(key);
+  const r = await fetch(TILE_BASE + key + ".json");
+  const rows = r.ok ? await r.json() : [];
+  X.tiles.set(key, rows); return rows;
+}
+async function runSearch(f, c, label) {
+  const idx = await tileIndex(), R = f.radius_km * 1000;
+  const dLat = f.radius_km / 110.54, dLon = f.radius_km / (111.32 * Math.cos(rad(c.lat)));
+  const keys = [];
+  for (let a = Math.floor((c.lat - dLat) * 10); a <= Math.floor((c.lat + dLat) * 10); a++)
+    for (let b = Math.floor((c.lon - dLon) * 10); b <= Math.floor((c.lon + dLon) * 10); b++) if (idx.set.has(`t_${a}_${b}`)) keys.push(`t_${a}_${b}`);
+  const rows = (await Promise.all(keys.map(tile))).flat();
+  const minRes = +f.min_res_m || 0, minArea = +f.min_area_m2 || 0;
+  const hits = [];
+  for (const [id, kind, lat, lon, area, road, rd, res, score, name, rlat, rlon] of rows) {
+    if (!f.kinds.includes(kindGroup(kind))) continue;
+    if (kindGroup(kind) === "open" && area < minArea) continue;
+    if (res < minRes) continue;
+    if (f.need_road && !(road && rd >= 0 && rd <= 25)) continue;
+    const d = dist(c, { lat, lon }); if (d > R) continue;
+    hits.push({ id, kind, lat, lon, area_m2: area || null, road, road_dist_m: rd >= 0 ? rd : null, near_res_bld_m: res >= 400 ? 9999 : res, score, name, road_lat: rlat, road_lon: rlon });
+  }
+  hits.sort((a, b) => b.score - a.score);
+  const kept = [];
+  for (const h of hits) { if (kept.every((k) => dist(k, h) >= 300)) kept.push(h); if (kept.length >= 40) break; }
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + "+09:00";
+  return kept.map((h) => ({ ...h, _doc: "r:" + h.id, temp: true, status: "후보", region: label, found_at: now, finders: [], source: "osm-geofabrik",
+    rv_url: `https://map.kakao.com/link/roadview/${h.road_lat},${h.road_lon}` }));
+}
+async function search(useMe) {
+  const { toast } = D(), f = readReqForm();
   if (!f.kinds.length) return toast("종류를 하나 이상 골라 주세요.");
-  let c = null;
+  if (!useMe && !f.place) return toast("지역을 적거나 '내 위치에서 탐색'을 눌러 주세요.");
+  const btns = [$("#rqSend"), $("#rqMe")]; btns.forEach((b) => b.disabled = true);
+  $("#radarRead").textContent = "탐색 중… 띠… 띠…"; X.scanning = true;
   try {
-    if (useMe) c = await myPos();
-    else if (f.place) c = await geocode(f.place);
-  } catch {}
-  if (!useMe && !f.place) return toast("지역을 적거나 '내 위치로'를 눌러 주세요.");
-  const { db, addDoc, collection, serverTimestamp } = S.fb;
-  try {
-    await addDoc(collection(db, "scout_requests"), {
-      ...f, place: useMe ? "내 위치 주변" : f.place, lat: c?.lat ?? null, lon: c?.lon ?? null,
-      uid: S.user.uid, by: S.user.displayName || S.user.email, status: "대기", agentNote: "", createdAt: serverTimestamp()
-    });
-    toast("탐색 요청을 올렸어요. 10~20분 안에 탐색 엔진이 찾아서 레이더에 띄워요.");
-    if (c) setCenter(c.lat, c.lon, useMe ? "내 위치" : f.place, f.radius_km);
-  } catch (e) { toast("요청 실패: " + e.code); }
+    let c;
+    if (useMe) { try { c = await myPos(); } catch { throw new Error("위치를 못 읽었어요. 지역 이름으로 탐색해 주세요."); } }
+    else { c = await geocode(f.place); if (!c) throw new Error(`'${f.place}' 위치를 못 찾았어요. 다른 이름으로 적어 보세요.`); }
+    const label = useMe ? "내 위치" : f.place;
+    const res = await runSearch(f, c, label);
+    X.filter.kinds = new Set(f.kinds); X.filter.minArea = 0; X.filter.status = "열린 곳"; X.filter.scope = "전체"; syncFilterUI();
+    X.results = []; setCenter(c.lat, c.lon, label, f.radius_km);
+    saveRecent({ ...f, place: label, lat: c.lat, lon: c.lon, found: res.length, at: Date.now() });
+    // 띠띠 하며 하나씩 나타나기
+    const byNear = res.slice().sort((a, b) => dist(c, b) - dist(c, a));
+    for (const r of byNear) { X.results.push(r); joinAll(); beep(dist(c, r) < f.radius_km * 333 ? 1760 : 1320, 0.05, 0.07); await new Promise((ok) => setTimeout(ok, 90)); }
+    toast(res.length ? `후보 ${res.length}곳을 찾았어요. 마음에 드는 곳은 카드에서 저장하세요.` : "조건에 맞는 곳이 없어요. 반경을 넓히거나 조건을 풀어 보세요.");
+  } catch (e) { toast(e.message || "탐색 실패"); }
+  X.scanning = false; btns.forEach((b) => b.disabled = false); drawRadar();
+}
+function recent() { try { return JSON.parse(localStorage.getItem("da-recent") || "[]"); } catch { return []; } }
+function saveRecent(r) {
+  const list = [r, ...recent().filter((x) => !(x.place === r.place && x.radius_km === r.radius_km))].slice(0, 8);
+  try { localStorage.setItem("da-recent", JSON.stringify(list)); } catch {}
+  renderReqs();
 }
 function myPos() {
   return new Promise((ok, no) => {
@@ -261,20 +316,16 @@ function setCenter(lat, lon, label, rkm) {
   if (X.map) X.map.setView([lat, lon], X.radiusKm <= 2 ? 14 : X.radiusKm <= 5 ? 13 : 11);
 }
 function renderReqs() {
-  const { esc, fmt, S } = D(), box = $("#rqList");
-  box.innerHTML = X.reqs.length ? X.reqs.map((r) => `<li style="display:block"><b>${esc(r.place)}</b> <span class="badge">${esc(r.status)}</span>
-      <div class="note">반경 ${esc(r.radius_km)}km · ${esc((r.kinds || []).map((k) => KINDS[k] || k).join(", "))}${r.min_area_m2 ? ` · ${esc(r.min_area_m2)}㎡ 이상` : ""} · 주거 ${esc(r.min_res_m)}m 밖${r.need_road ? " · 차 진입" : ""}${r.memo ? ` · ${esc(r.memo)}` : ""}</div>
-      <div class="note">${esc(r.by)} · ${esc(fmt(r.createdAt))}${r.agentNote ? ` · 에이전트: ${esc(r.agentNote)}` : ""}</div>
-      <div class="row" style="margin-top:6px">${r.lat != null ? `<button class="btn sm" data-c="${esc(r.id)}" type="button">레이더 중심으로</button>` : `<span class="note">탐색 엔진이 지명으로 위치를 찾아요</span>`}
-      ${r.uid === S.user?.uid || S.admin ? `<button class="btn sm" data-rdel="${esc(r.id)}" type="button">지우기</button>` : ""}</div></li>`).join("")
-    : `<li class="note">아직 탐색 요청이 없어요.</li>`;
-  box.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
-    const r = X.reqs.find((x) => x.id === b.dataset.c); setCenter(r.lat, r.lon, r.place, r.radius_km);
-    X.filter.kinds = new Set(r.kinds?.length ? r.kinds : ["bridge", "abandoned", "open"]); X.filter.minArea = r.min_area_m2 || 0; syncFilterUI(); drawRadar(); drawMap();
-  }));
-  box.querySelectorAll("[data-rdel]").forEach((b) => b.addEventListener("click", async () => {
-    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말?"; return; }
-    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "scout_requests", b.dataset.rdel)); } catch (e) { D().toast("실패: " + e.code); }
+  const { esc } = D(), box = $("#rqList"), list = recent();
+  box.innerHTML = list.length ? list.map((r, i) => `<li style="display:block"><b>${esc(r.place)}</b> <span class="badge">${esc(r.found)}곳</span>
+      <div class="note">반경 ${esc(r.radius_km)}km · ${esc((r.kinds || []).map((k) => KINDS[k] || k).join(", "))}${r.min_area_m2 ? ` · ${esc(r.min_area_m2)}㎡ 이상` : ""} · 주거 ${esc(r.min_res_m)}m 밖${r.need_road ? " · 차 진입" : ""}</div>
+      <div class="row" style="margin-top:6px"><button class="btn sm" data-again="${i}" type="button">이 조건으로 다시</button></div></li>`).join("")
+    : `<li class="note">아직 탐색 기록이 없어요. 이 기록은 이 기기에만 남아요.</li>`;
+  box.querySelectorAll("[data-again]").forEach((b) => b.addEventListener("click", () => {
+    const r = list[+b.dataset.again];
+    $("#rqPlace").value = r.place === "내 위치" ? "" : r.place; $("#rqRadius").value = r.radius_km; $("#rqArea").value = r.min_area_m2; $("#rqRes").value = r.min_res_m; $("#rqRoad").checked = !!r.need_road;
+    document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = (r.kinds || []).includes(c.value); });
+    search(r.place === "내 위치");
   }));
 }
 
@@ -320,18 +371,25 @@ function renderAgent() {
   };
 }
 
+function joinAll() {
+  const m = new Map(), saved = new Set();
+  for (const x of [...X.shared, ...X.mine]) { m.set(x._doc, x); saved.add(x.id); }
+  for (const r of X.results) if (!saved.has(r.id)) m.set(r._doc, r);
+  X.spots = [...m.values()];
+  if (X.sel?.startsWith("r:")) { const r = X.results.find((x) => x._doc === X.sel); const s = r && X.mine.find((x) => x.id === r.id); if (s) X.sel = s._doc; }
+  drawRadar(); drawMap(); if (X.sel) openCard(X.sel);
+}
+
 /* ───── 시작·정지 ───── */
 export function stop() { X.unsubs.forEach((u) => u()); X.unsubs = []; X.spots = []; X.mine = []; X.shared = []; X.reqs = []; X.adminOn = false; X.token = null; }
 export function start() {
   const { S } = D(); stop();
   const { db, collection, onSnapshot, query, orderBy } = S.fb;
   const { where } = S.fb, uid = S.user.uid;
-  const join = () => { const m = new Map(); for (const x of [...X.shared, ...X.mine]) m.set(x._doc, x); X.spots = [...m.values()]; drawRadar(); drawMap(); if (X.sel) openCard(X.sel); };
+  const join = joinAll;
   X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("owner", "==", uid)), (q) => { X.mine = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, (e) => D().toast("내 탐색 결과를 불러오지 못했어요: " + e.code)));
   X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("shared", "==", true)), (q) => { X.shared = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, () => {}));
-  X.unsubs.push(onSnapshot(query(collection(db, "scout_requests"), where("uid", "==", uid)), (q) => {
-    X.reqs = q.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)); renderReqs();
-  }, () => {}));
+  renderReqs(); tileIndex().catch(() => { $("#exBuilt").textContent = "전국 후보 파일 준비 중이에요."; });
   renderAgent();
 }
 export async function admin(on) {
@@ -350,8 +408,9 @@ export function render() {
 
 /* ───── 화면 연결 (한 번) ───── */
 export function wire() {
-  $("#rqSend").addEventListener("click", () => submitReq(false));
-  $("#rqMe").addEventListener("click", () => submitReq(true));
+  $("#rqSend").addEventListener("click", () => search(false));
+  $("#rqMe").addEventListener("click", () => search(true));
+  $("#rqPlace").addEventListener("keydown", (e) => { if (e.key === "Enter") search(false); });
   $("#rdMe").addEventListener("click", async () => {
     try { const c = await myPos(); setCenter(c.lat, c.lon, "내 위치"); }
     catch { D().toast("위치를 못 읽었어요. 요청 목록에서 중심을 고르세요."); }

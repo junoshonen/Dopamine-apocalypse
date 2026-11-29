@@ -1,0 +1,32 @@
+name: 전국 후보 장소 만들기
+on:
+  schedule:
+    - cron: "23 18 * * 0"   # 매주 월요일 새벽 3시 23분(한국)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scout/build_tiles.py, .github/workflows/tiles.yml]
+permissions:
+  contents: write
+concurrency: { group: tiles, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 도구 설치
+        run: pip install -q osmium shapely pyproj
+      - name: 한국 지도 데이터 받기 (Geofabrik)
+        run: curl -sSL --retry 3 -o kr.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf && ls -lh kr.osm.pbf
+      - name: 전국 후보 뽑기 (SPEC B3 기준)
+        run: python3 scout/build_tiles.py kr.osm.pbf out
+      - name: tiles 브랜치에 올리기
+        run: |
+          cd out
+          git init -q -b tiles
+          git add .
+          git -c user.name="tiles-bot" -c user.email="tiles-bot@users.noreply.github.com" commit -qm "전국 후보 장소 $(date +%F)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" tiles

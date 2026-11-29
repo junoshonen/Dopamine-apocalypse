@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Dopamine Apocalypse 장소 탐색 에이전트용 연결 도구 (파이썬 기본 라이브러리만 사용, Pillow는 있으면 사진 축소에 씀)
 
-  python3 da_scout.py requests                         대기 중인 탐색 요청 보기 (JSON)
-  python3 da_scout.py claim  <요청ID> "메모"            요청을 '탐색 중'으로 바꾸기
-  python3 da_scout.py send   <연결키> spots.json [--request <요청ID>]   찾은 장소 보내기
-  python3 da_scout.py done   <요청ID> "메모"            요청을 '완료'로 바꾸기
+  python3 da_scout.py send <연결키> spots.json      찾은 장소를 사이트로 보내기 (대원 모두에게 공유됨)
 """
 import base64, io, json, os, sys, time, urllib.request, urllib.parse, datetime as dt
 
@@ -113,8 +110,6 @@ def cmd_send(token, path, request_id=None):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[:1] == ["requests"]: cmd_requests()
-    elif a[:1] == ["claim"] and len(a) >= 2: set_req(a[1], "탐색 중", a[2] if len(a) > 2 else "")
-    elif a[:1] == ["done"] and len(a) >= 2: set_req(a[1], "완료", a[2] if len(a) > 2 else "")
+    if False: pass
     elif a[:1] == ["send"] and len(a) >= 3: cmd_send(a[1], a[2], a[a.index("--request") + 1] if "--request" in a else None)
     else: print(__doc__); sys.exit(1)

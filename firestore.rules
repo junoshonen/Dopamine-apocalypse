@@ -56,13 +56,6 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.owner == request.auth.uid);
     }
 
-    // 탐험: 탐색 요청. 각자 자기 것만 보고 고친다 (탐색 엔진은 서비스 계정으로 처리)
-    match /scout_requests/{id} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-    }
-
     // 에이전트 연결 키: 관리자만
     match /secret/{id} {
       allow read, write: if isAdmin();
