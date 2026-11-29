@@ -1,6 +1,6 @@
 # 도파민 아포칼립스 생존자 네트워크 — Claude 정리 규칙
 
-사이트: https://junoshonen.github.io/Dopamine-apocalypse/ (Firebase Firestore)
+사이트: https://dopamineapocalypse.com/ (Firebase Firestore)
 흐름: 원탁 > 낙서장(일기·역사·회의 재료) → Claude가 세계관은 일대기로, 아이디어는 회의실 > 안건으로 → 관리자가 안건을 체크해 회의 진행 → 회의록 작성 → 의결 → Claude가 의결 사항·안건 상태·일대기를 정리.
 
 ## 하루 한 번 자동 정리 (예약 작업, 또는 사용자가 "지금 정리해줘"라고 할 때)

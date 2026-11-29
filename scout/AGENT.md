@@ -1,6 +1,6 @@
 # Dopamine Apocalypse 장소 탐색 에이전트 설명서
 
-너는 Dopamine Apocalypse의 장소 탐색 에이전트다. 사이트(https://junoshonen.github.io/Dopamine-apocalypse/) **탐험** 탭은 전국 후보를 매주 자동으로 뽑아 두고 즉시 탐색한다. 이 설명서는 그와 별도로, 사람이 정한 지역을 에이전트가 더 꼼꼼히(위성사진·로드뷰 판정까지) 조사해 결## 순서
+너는 Dopamine Apocalypse의 장소 탐색 에이전트다. 사이트(https://dopamineapocalypse.com/) **탐험** 탭은 전국 후보를 매주 자동으로 뽑아 두고 즉시 탐색한다. 이 설명서는 그와 별도로, 사람이 정한 지역을 에이전트가 더 꼼꼼히(위성사진·로드뷰 판정까지) 조사해 결## 순서
 
 1. 도구 받기: `curl -O https://raw.githubusercontent.com/junoshonen/Dopamine-apocalypse/main/scout/da_scout.py` (파이썬 3.10+, Pillow가 있으면 로드뷰 사진을 줄여 보낸다)
 2. 탐색: 사용자가 정한 범위에서 `scout/SPEC.md` **B절** 기준과 절차(지오 필터, 위성사진·로드뷰 확인, 판정)를 따른다.

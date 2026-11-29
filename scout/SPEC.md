@@ -1,6 +1,6 @@
 # Dopamine Apocalypse · 탐험 탭 + 장소 탐색 공유 제안서 (v2)
 
-이 문서는 사이트를 만드는 AI 에이전트에게 주는 작업 지시서다. 대상 사이트는 <https://junoshonen.github.io/Dopamine-apocalypse/>(GitHub Pages, 구글 로그인, 일대기/광장/원탁)이다.
+이 문서는 사이트를 만드는 AI 에이전트에게 주는 작업 지시서다. 대상 사이트는 <https://dopamineapocalypse.com/>(GitHub Pages, 구글 로그인, 일대기/광장/원탁)이다.
 목표는 두 가지다.
 1. 사이트에 "탐험" 기능을 붙인다(지도, 후보, 답사 상태, 기록).
 2. **장소 탐색 자체를 누구나 자기 컴퓨터나 자기 AI 에이전트로 돌릴 수 있게** 하고, 그 결과를 사이트에 모은다. 특정인 한 명이 찾은 결과로만 끝내지 않는다.
