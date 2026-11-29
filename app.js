@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022328";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022328";
-import * as SO from "./social.js?v=1130022328";
-import * as EX from "./explore.js?v=1130022328";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022627";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022627";
+import * as SO from "./social.js?v=1130022627";
+import * as EX from "./explore.js?v=1130022627";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
