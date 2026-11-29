@@ -61,8 +61,14 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // 원탁 > 회의록: 관리자만
-    match /roundtable/{id} {
+    // 원탁 > 회의실 (안건, 회의록, 의결 사항): 관리자만
+    match /agenda/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /meetings/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /decisions/{id} {
       allow read, write: if isAdmin();
     }
   }

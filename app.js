@@ -1,8 +1,7 @@
 import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js";
-import { DEFAULT_CHRONICLE, SEED_ROUNDTABLE } from "./default-data.js";
+import { DEFAULT_CHRONICLE } from "./default-data.js";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
-const CATS = ["회의록", "행사 기획", "섭외", "물류", "안전", "예산", "기타"];
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -13,9 +12,10 @@ const fmt = (ts) => {
   return d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 };
 
+const PICK = { agenda: new Set(), meetings: new Set(), decisions: new Set(), scribbles: new Set() };
 const S = {
   fb: null, user: null, admin: false, chronicle: normalize(clone(DEFAULT_CHRONICLE)), chronicleSaved: false,
-  scribbles: [], posts: [], sub: "scribble", rt: [], users: [], botlog: [], admins: new Set(), filter: "all", sel: null, rtSel: null, rtCat: "전체", unsubs: []
+  scribbles: [], posts: [], sub: "scribble", agenda: [], meetings: [], decisions: [], agF: "open", mt: "agenda", mtSel: null, users: [], botlog: [], admins: new Set(), filter: "all", sel: null, unsubs: []
 };
 
 function normalize(c) {
@@ -78,11 +78,13 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => s
 const VIEWS = ["chronicle", "square", "roundtable"];
 function route() {
   let v = location.hash.slice(1);
-  if (v === "scribble" || v === "minutes") { S.sub = v; v = "roundtable"; }
+  if (v === "minutes" || v === "room") v = "room";
+  if (v === "scribble" || v === "room") { S.sub = v; v = "roundtable"; }
+  if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
   if (!VIEWS.includes(v)) v = "chronicle";
   if (v === "roundtable" && !S.admin) v = "chronicle";
   for (const b of document.querySelectorAll(".sub")) b.setAttribute("aria-pressed", String(b.dataset.sub === S.sub));
-  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-minutes").hidden = S.sub !== "minutes";
+  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room";
   for (const x of VIEWS) {
     $("#v-" + x).classList.toggle("on", x === v);
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
@@ -133,35 +135,29 @@ $("#throwBtn").addEventListener("click", async () => {
   } catch (e) { toast("던지기 실패: " + (e.code || e.message)); }
   $("#throwBtn").disabled = false;
 });
-document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+document.querySelectorAll(".chip[data-f]").forEach((c) => c.addEventListener("click", () => {
   S.filter = c.dataset.f;
-  document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  document.querySelectorAll(".chip[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
   renderNotes();
 }));
 function renderNotes() {
   const box = $("#notes");
   $("#throwHint").textContent = !S.fb ? "Firebase 설정 전" : "";
   if (!S.fb || !S.admin) {
+    $("#nBar").innerHTML = "";
     box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "기록소가 아직 문을 열지 않았어요. 관리자가 Firebase를 연결하면 쪽지가 여기에 쌓입니다." : "관리자만 볼 수 있어요."}</div></div>`;
     return;
   }
   const list = S.scribbles.filter((n) => S.filter === "all" || (S.filter === "wait" && !n.processed) || (S.filter === "done" && n.processed) || (S.filter === "mine" && n.uid === S.user.uid));
-  if (!list.length) { box.innerHTML = `<div class="parch"><div class="txt">아직 여기엔 쪽지가 없어요. 첫 낙서를 던져 주세요.</div></div>`; return; }
-  box.innerHTML = list.map((n, i) => {
-    const rot = ((i * 37) % 7 - 3) * 0.5;
-    const del = n.uid === S.user.uid || S.admin;
-    return `<article class="parch" style="transform:rotate(${rot}deg)">
-      ${del ? `<button class="xbtn" data-del="${esc(n.id)}" aria-label="쪽지 지우기">X</button>` : ""}
+  if (!list.length) { $("#nBar").innerHTML = ""; box.innerHTML = `<div class="parch"><div class="txt">아직 여기엔 쪽지가 없어요. 첫 낙서를 던져 주세요.</div></div>`; return; }
+  bulk("scribbles", "scribbles", list.map((n) => n.id), $("#nBar"), renderNotes);
+  box.innerHTML = list.map((n, i) => `<article class="parch" style="transform:rotate(${((i * 37) % 7 - 3) * 0.5}deg)">
+      <input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="position:absolute;top:12px;right:14px;width:20px;height:20px;accent-color:#3a2914">
       <div class="meta"><b>${esc(n.name)}</b><span>${esc(fmt(n.createdAt))}</span></div>
       <div class="txt">${esc(n.text)}</div>
       ${n.processed ? `<span class="stamp">정리됨</span><div style="height:18px"></div>` : ""}
-    </article>`;
-  }).join("");
-  box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
-    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "지울까?"; b.style.width = "auto"; return; }
-    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "scribbles", b.dataset.del)); toast("쪽지를 지웠어요."); }
-    catch (e) { toast("지우기 실패: " + (e.code || e.message)); }
-  }));
+    </article>`).join("");
+  wirePicks(box, "scribbles", renderNotes);
 }
 
 /* ───── 광장 ───── */
@@ -320,46 +316,127 @@ async function saveChronicle(msg) {
   catch (e) { toast("저장 실패: " + (e.code || e.message)); }
 }
 
-/* ───── 원탁 ───── */
-$("#rtCat").innerHTML = ["전체", ...CATS].map((c) => `<option>${esc(c)}</option>`).join("");
-$("#rtCat").addEventListener("change", (e) => { S.rtCat = e.target.value; renderRt(); });
-$("#rtNew").addEventListener("click", () => { S.rtSel = "new"; renderRt(); $("#rtTitle")?.focus(); });
-function renderRt() {
-  if (!S.admin) return;
-  const list = S.rt.filter((d) => S.rtCat === "전체" || d.cat === S.rtCat);
-  $("#rtList").innerHTML = list.length ? list.map((d) => `<li><button aria-current="${S.rtSel === d.id}" data-id="${esc(d.id)}">${esc(d.title || "제목 없음")}<small>${esc(d.cat)} · ${esc(fmt(d.updatedAt))}${d.updatedBy ? " · " + esc(d.updatedBy) : ""}</small></button></li>`).join("")
-    : `<li class="note" style="padding:10px 0">자료가 없어요.</li>`;
-  $("#rtList").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { S.rtSel = b.dataset.id; renderRt(); }));
-  $("#rtSeed").innerHTML = S.rt.length ? "" : `<p class="note">원탁이 비어 있어요.</p><button class="btn sm" id="seedBtn" type="button">기획서 #001로 채우기</button>`;
-  const sb = $("#seedBtn"); if (sb) sb.onclick = seedRt;
-  const d = S.rtSel === "new" ? { id: null, title: "", cat: "회의록", body: "" } : S.rt.find((x) => x.id === S.rtSel);
-  const ed = $("#rtEditor");
-  if (!d) { ed.innerHTML = `<h3>회의 자료</h3><p class="note" style="margin:0">왼쪽에서 자료를 고르거나 새 자료를 만드세요.</p>`; return; }
-  ed.innerHTML = `<label class="note" for="rtTitle">제목</label><input id="rtTitle" value="${esc(d.title)}">
-    <label class="note" for="rtCatSel" style="display:block;margin-top:10px">분류</label><select id="rtCatSel">${CATS.map((c) => `<option${c === d.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
-    <label class="note" for="rtBody" style="display:block;margin-top:10px">내용</label><textarea id="rtBody">${esc(d.body)}</textarea>
-    <div class="row"><button class="btn sm" id="rtSave" type="button">저장</button>${d.id ? `<button class="btn sm" id="rtDel" type="button">지우기</button>` : ""}</div>`;
-  $("#rtSave").onclick = async () => {
-    const { db, doc, collection, setDoc, addDoc, serverTimestamp } = S.fb;
-    const data = { title: $("#rtTitle").value.trim() || "제목 없음", cat: $("#rtCatSel").value, body: $("#rtBody").value, updatedAt: serverTimestamp(), updatedBy: S.user.displayName || S.user.email };
-    try {
-      if (d.id) await setDoc(doc(db, "roundtable", d.id), data, { merge: true });
-      else { const ref = await addDoc(collection(db, "roundtable"), data); S.rtSel = ref.id; }
-      toast("회의록에 저장했어요.");
-    } catch (e) { toast("저장 실패: " + (e.code || e.message)); }
-  };
-  const del = $("#rtDel");
-  if (del) del.onclick = async () => {
-    if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "정말 지울까?"; return; }
-    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "roundtable", d.id)); S.rtSel = null; toast("지웠어요."); }
-    catch (e) { toast("지우기 실패: " + (e.code || e.message)); }
+/* ───── 원탁 > 회의실: 안건 · 회의록 · 의결 사항 ───── */
+const AG_OPEN = ["대기", "논의 중", "보류"];
+
+function setMt(t) {
+  S.mt = t;
+  document.querySelectorAll(".mt").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mt === t)));
+  for (const x of ["agenda", "meeting", "decision"]) $("#mt-" + x).hidden = x !== t;
+}
+document.querySelectorAll(".mt").forEach((b) => b.addEventListener("click", () => setMt(b.dataset.mt)));
+document.querySelectorAll(".ag").forEach((b) => b.addEventListener("click", () => {
+  S.agF = b.dataset.ag; document.querySelectorAll(".ag").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderAgenda();
+}));
+
+// 체크박스 묶음 관리: 목록, 전체 선택, 선택 삭제
+function bulk(kind, col, ids, bar, rerender, label) {
+  const set = PICK[kind];
+  for (const id of [...set]) if (!ids.includes(id)) set.delete(id);
+  const all = ids.length && ids.every((id) => set.has(id));
+  bar.innerHTML = `<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pickall"${all ? " checked" : ""}${ids.length ? "" : " disabled"}> 전체 선택</label>
+    <span class="note">${set.size}개 선택</span><button class="btn sm bdel" type="button"${set.size ? "" : " disabled"}>선택 삭제</button>${label || ""}`;
+  bar.querySelector(".pickall").onchange = (e) => { ids.forEach((id) => e.target.checked ? set.add(id) : set.delete(id)); rerender(); };
+  const del = bar.querySelector(".bdel");
+  del.onclick = async () => {
+    if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = `${set.size}개 지울까?`; return; }
+    const { db, doc, writeBatch } = S.fb, b = writeBatch(db);
+    for (const id of set) b.delete(doc(db, col, id));
+    try { await b.commit(); toast(`${set.size}개를 지웠어요.`); set.clear(); if (kind === "meetings") S.mtSel = PICK.meetings.has(S.mtSel) ? null : S.mtSel; rerender(); }
+    catch (e) { toast("삭제 실패: " + e.code); }
   };
 }
-async function seedRt() {
-  const { db, doc, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db);
-  for (const d of SEED_ROUNDTABLE) b.set(doc(db, "roundtable", d.id), { title: d.title, cat: d.cat, body: d.body, updatedAt: serverTimestamp(), updatedBy: "기획서 #001" });
-  if (!S.chronicleSaved) b.set(doc(db, "chronicle", "main"), S.chronicle);
-  try { await b.commit(); toast("기획서 #001 자료를 회의록에 올렸어요."); } catch (e) { toast("채우기 실패: " + (e.code || e.message)); }
+function wirePicks(box, kind, rerender) {
+  box.querySelectorAll(`input.pick`).forEach((c) => c.addEventListener("change", () => { c.checked ? PICK[kind].add(c.dataset.id) : PICK[kind].delete(c.dataset.id); rerender(); }));
+}
+
+function renderAgenda() {
+  if (!S.admin) return;
+  const list = S.agenda.filter((a) => S.agF === "all" || (S.agF === "open" ? AG_OPEN.includes(a.status || "대기") : a.status === "의결"));
+  const set = PICK.agenda;
+  bulk("agenda", "agenda", list.map((a) => a.id), $("#agBar"), renderAgenda,
+    `<button class="btn sm" id="agHold" type="button"${set.size ? "" : " disabled"}>선택 보류</button><button class="btn sm" id="agBack" type="button"${set.size ? "" : " disabled"}>선택 되살리기</button>`);
+  $("#agenda").innerHTML = list.length ? list.map((a) => `<li>
+      <input type="checkbox" class="pick" id="ag-${esc(a.id)}" data-id="${esc(a.id)}"${set.has(a.id) ? " checked" : ""}>
+      <label for="ag-${esc(a.id)}"><b>${esc(a.title)}</b> <span class="badge">${esc(a.status || "대기")}</span>${a.desc ? `<br><span class="note">${esc(a.desc)}</span>` : ""}<br><span class="note">${esc(a.from || "직접")} · ${esc(fmt(a.createdAt))}</span></label></li>`).join("")
+    : `<li class="note">${S.agF === "open" ? "열린 안건이 없어요. 낙서장에 던지면 Claude가 안건으로 올려요." : "없어요."}</li>`;
+  const open = [...set].filter((id) => S.agenda.find((a) => a.id === id && a.status !== "의결"));
+  $("#startMeeting").disabled = !open.length;
+  $("#startMeeting").textContent = open.length ? `체크한 안건 ${open.length}개로 회의 진행` : "회의 진행";
+  wirePicks($("#agenda"), "agenda", renderAgenda);
+  const setStatus = async (st) => {
+    const { db, doc, writeBatch } = S.fb, b = writeBatch(db);
+    for (const id of set) b.update(doc(db, "agenda", id), { status: st });
+    try { await b.commit(); set.clear(); toast(st === "보류" ? "보류했어요." : "되살렸어요."); } catch (e) { toast("실패: " + e.code); }
+  };
+  $("#agHold").onclick = () => setStatus("보류");
+  $("#agBack").onclick = () => setStatus("대기");
+}
+$("#agAdd").addEventListener("click", async () => {
+  const t = $("#agTitle").value.trim(); if (!t) return toast("안건을 적어 주세요.");
+  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  try { await addDoc(collection(db, "agenda"), { title: t, desc: $("#agDesc").value.trim(), status: "대기", from: "직접 · " + (S.user.displayName || ""), createdAt: serverTimestamp() }); $("#agTitle").value = ""; $("#agDesc").value = ""; toast("안건을 올렸어요."); }
+  catch (e) { toast("실패: " + e.code); }
+});
+$("#startMeeting").addEventListener("click", async () => {
+  const picked = S.agenda.filter((a) => PICK.agenda.has(a.id) && a.status !== "의결"); if (!picked.length) return;
+  const { db, doc, collection, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db), ref = doc(collection(db, "meetings"));
+  b.set(ref, { title: `${today()} 회의`, date: today(), agenda: picked.map((a) => ({ id: a.id, title: a.title, desc: a.desc || "" })), notes: "", status: "진행 중", by: S.user.displayName || S.user.email, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  for (const a of picked) b.update(doc(db, "agenda", a.id), { status: "논의 중" });
+  S.mtSel = ref.id;
+  try { await b.commit(); PICK.agenda.clear(); setMt("meeting"); renderMeetings(); renderAgenda(); toast("회의를 열었어요."); } catch (e) { toast("실패: " + e.code); }
+});
+
+function renderMeetings() {
+  if (!S.admin) return;
+  const set = PICK.meetings;
+  bulk("meetings", "meetings", S.meetings.map((m) => m.id), $("#mtBar"), renderMeetings);
+  $("#mtList").innerHTML = S.meetings.length ? S.meetings.map((m) => `<li style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pick" data-id="${esc(m.id)}" aria-label="${esc(m.title)} 선택"${set.has(m.id) ? " checked" : ""} style="width:20px;height:20px;accent-color:#f4f4f2;flex:none"><button aria-current="${S.mtSel === m.id}" data-open="${esc(m.id)}">${esc(m.title)}<small>${esc(m.status)} · 안건 ${(m.agenda || []).length}개</small></button></li>`).join("")
+    : `<li class="note" style="padding:10px 0">아직 회의가 없어요. 안건 탭에서 안건을 체크하고 회의 진행을 누르세요.</li>`;
+  wirePicks($("#mtList"), "meetings", renderMeetings);
+  $("#mtList").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { S.mtSel = b.dataset.open; renderMeetings(); }));
+  const m = S.meetings.find((x) => x.id === S.mtSel), ed = $("#mtEditor");
+  if (!m) { ed.innerHTML = `<p class="note" style="margin:0">왼쪽에서 회의를 고르세요.</p>`; ed.dataset.id = ""; return; }
+  if (ed.dataset.id === m.id && ed.dataset.dirty === "1") return; // 쓰는 중에는 덮어쓰지 않는다
+  ed.dataset.id = m.id; ed.dataset.dirty = "";
+  const locked = m.status !== "진행 중";
+  ed.innerHTML = `<label class="note" for="mtTitle">회의 이름</label><input id="mtTitle" value="${esc(m.title)}"${locked ? " disabled" : ""} style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px 10px;font-size:16px">
+    <h3 style="margin-top:16px">안건 <span class="badge" style="font-size:13px">${esc(m.status)}</span></h3>
+    <ol class="mtag">${(m.agenda || []).map((a) => `<li><b>${esc(a.title)}</b>${a.desc ? ` <span class="note">${esc(a.desc)}</span>` : ""}</li>`).join("")}</ol>
+    <label class="note" for="mtNotes">회의 기록 · 결정된 건 "결정: …"으로 적으면 의결 때 바로 올라가요</label>
+    <textarea id="mtNotes"${locked ? " disabled" : ""} placeholder="1. #001 날짜&#10;- 석진: 12/20이 물때 좋음&#10;결정: #001은 12월 20일(토)">${esc(m.notes)}</textarea>
+    <div class="row">${locked ? `<span class="note">${m.status === "의결 요청" ? "의결 요청됨. Claude가 새벽에 정리해요." : "의결이 끝난 회의예요."}</span>` : `<button class="btn" id="mtSave" type="button">저장</button><button class="btn" id="mtDecide" type="button">의결</button>`}</div>`;
+  ed.querySelectorAll("input,textarea").forEach((x) => x.addEventListener("input", () => { ed.dataset.dirty = "1"; }));
+  if (locked) return;
+  const title = () => $("#mtTitle").value.trim() || m.title;
+  $("#mtSave").onclick = async () => {
+    const { db, doc, updateDoc, serverTimestamp } = S.fb;
+    try { await updateDoc(doc(db, "meetings", m.id), { title: title(), notes: $("#mtNotes").value, updatedAt: serverTimestamp() }); ed.dataset.dirty = ""; toast("회의록을 저장했어요."); }
+    catch (e) { toast("저장 실패: " + e.code); }
+  };
+  $("#mtDecide").onclick = async () => {
+    const b0 = $("#mtDecide");
+    if (b0.dataset.armed !== "1") { b0.dataset.armed = "1"; b0.textContent = "의결하고 닫을까?"; return; }
+    const notes = $("#mtNotes").value, re = /^[-*•\d.\s]*(결정|의결|확정)\s*[:：]\s*/;
+    const lines = notes.split("\n").map((l) => l.trim()).filter((l) => re.test(l)).map((l) => l.replace(re, "")).filter(Boolean);
+    const { db, doc, collection, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db);
+    for (const t of lines) b.set(doc(collection(db, "decisions")), { text: t, meeting: m.id, meetingTitle: title(), date: m.date || today(), by: "회의록 표시", createdAt: serverTimestamp() });
+    b.update(doc(db, "meetings", m.id), { title: title(), notes, status: "의결 요청", quick: lines, updatedAt: serverTimestamp() });
+    try { await b.commit(); ed.dataset.dirty = ""; toast(lines.length ? `의결 사항에 ${lines.length}건 올렸어요. 나머지는 Claude가 정리해요.` : "의결 요청했어요. Claude가 새벽에 의결 사항을 정리해요."); }
+    catch (e) { toast("의결 실패: " + e.code); }
+  };
+}
+
+function renderDecisions() {
+  if (!S.admin) return;
+  const set = PICK.decisions, pend = S.meetings.filter((m) => m.status === "의결 요청").length;
+  $("#decPending").textContent = pend ? `Claude 정리를 기다리는 회의 ${pend}건 · 매일 새벽 5시쯤 정리돼요` : "";
+  bulk("decisions", "decisions", S.decisions.map((d) => d.id), $("#decBar"), renderDecisions);
+  $("#decisions").innerHTML = S.decisions.length ? S.decisions.map((d) => `<li>
+      <input type="checkbox" class="pick" id="dc-${esc(d.id)}" data-id="${esc(d.id)}"${set.has(d.id) ? " checked" : ""}>
+      <label for="dc-${esc(d.id)}"><b>${esc(d.text)}</b><br><span class="note">${esc(d.date || "")} · ${esc(d.meetingTitle || "")}${d.agendaTitle ? " · 안건: " + esc(d.agendaTitle) : ""} · ${esc(d.by || "")}</span></label></li>`).join("")
+    : `<li class="note">아직 의결된 게 없어요.</li>`;
+  wirePicks($("#decisions"), "decisions", renderDecisions);
 }
 
 function renderUsers() {
@@ -396,38 +473,6 @@ function renderBotlog() {
   }));
 }
 
-/* ───── Claude 연동 ───── */
-$("#copyBundle").addEventListener("click", async () => {
-  if (!S.admin) return;
-  const wait = S.scribbles.filter((n) => !n.processed);
-  const bundle = {
-    type: "da-bundle", made: today(),
-    scribbles: wait.map((n) => ({ id: n.id, by: n.name, at: fmt(n.createdAt), text: n.text })),
-    roundtable: S.rt.map((d) => ({ id: d.id, title: d.title, cat: d.cat })),
-    chronicle: S.chronicle
-  };
-  const text = `도파민 아포칼립스 낙서 정리 요청 (정리 대기 ${wait.length}개)\n` + JSON.stringify(bundle);
-  try { await navigator.clipboard.writeText(text); toast(`쪽지 ${wait.length}개를 복사했어요. Claude에게 붙여 넣으세요.`); }
-  catch { $("#patch").value = text; $("#patch").select(); toast("자동 복사가 막혀서 아래 칸에 넣어 뒀어요. 직접 복사하세요."); }
-});
-$("#applyPatch").addEventListener("click", async () => {
-  const raw = $("#patch").value, a = raw.indexOf("{"), z = raw.lastIndexOf("}");
-  let p;
-  try { p = JSON.parse(raw.slice(a, z + 1)); } catch { return msg("덩어리를 읽지 못했어요. 처음부터 끝까지 그대로 붙여 넣어 주세요."); }
-  if (p.type !== "da-patch") return msg("da-patch 덩어리가 아니에요.");
-  const { db, doc, collection, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db);
-  let n = 0;
-  if (p.chronicle) { b.set(doc(db, "chronicle", "main"), normalize({ ...S.chronicle, ...p.chronicle, updated: today() })); n++; }
-  for (const d of p.roundtable || []) {
-    const ref = d.id ? doc(db, "roundtable", d.id) : doc(collection(db, "roundtable"));
-    b.set(ref, { title: d.title || "제목 없음", cat: CATS.includes(d.cat) ? d.cat : "기타", body: d.body || "", updatedAt: serverTimestamp(), updatedBy: "Claude 정리" }, { merge: true }); n++;
-  }
-  for (const id of p.processed || []) { b.update(doc(db, "scribbles", id), { processed: true }); n++; }
-  try { await b.commit(); $("#patch").value = ""; msg(`반영 완료: 변경 ${n}건`); toast("일대기와 회의록에 반영했어요."); }
-  catch (e) { msg("반영 실패: " + (e.code || e.message)); }
-  function msg(t) { $("#patchMsg").textContent = t; }
-});
-
 /* ───── 설명서 ───── */
 const guide = $("#guide");
 $("#openGuide").addEventListener("click", () => guide.showModal());
@@ -456,7 +501,7 @@ async function boot() {
   }, () => {});
   renderAuth();
   onAuthStateChanged(auth, async (u) => {
-    stopAll(); S.user = u; S.admin = false; S.botlog = []; S.scribbles = []; S.posts = []; S.rt = []; S.users = []; S.admins = new Set();
+    stopAll(); S.user = u; S.admin = false; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
     if (!u) return;
@@ -478,11 +523,13 @@ async function boot() {
     S.unsubs.push(onSnapshot(query(collection(db, "scribbles"), orderBy("createdAt", "desc"), limit(400)), (q) => {
       S.scribbles = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderNotes();
     }, (e) => toast("낙서를 불러오지 못했어요: " + e.code)));
-    S.unsubs.push(onSnapshot(query(collection(db, "roundtable"), orderBy("updatedAt", "desc")), (q) => { S.rt = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRt(); }));
+    S.unsubs.push(onSnapshot(query(collection(db, "agenda"), orderBy("createdAt", "desc")), (q) => { S.agenda = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderAgenda(); }, (e) => toast("안건을 불러오지 못했어요: " + e.code)));
+    S.unsubs.push(onSnapshot(query(collection(db, "meetings"), orderBy("createdAt", "desc")), (q) => { S.meetings = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderMeetings(); renderDecisions(); }, (e) => toast("회의록을 불러오지 못했어요: " + e.code)));
+    S.unsubs.push(onSnapshot(query(collection(db, "decisions"), orderBy("createdAt", "desc")), (q) => { S.decisions = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderDecisions(); }, () => {}));
     S.unsubs.push(onSnapshot(collection(db, "users"), (q) => { S.users = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderUsers(); }));
     S.unsubs.push(onSnapshot(collection(db, "admins"), (q) => { S.admins = new Set(q.docs.map((d) => d.id)); renderUsers(); }));
     S.unsubs.push(onSnapshot(query(collection(db, "botlog"), orderBy("at", "desc"), limit(15)), (q) => { S.botlog = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderBotlog(); }, () => {}));
-    renderRt(); renderUsers(); renderBotlog();
+    renderAgenda(); renderMeetings(); renderDecisions(); renderUsers(); renderBotlog();
   }
 }
 boot();

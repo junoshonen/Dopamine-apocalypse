@@ -1,33 +1,48 @@
-# Claude가 낙서를 정리하는 법
+# 도파민 아포칼립스 생존자 네트워크 — Claude 정리 규칙
 
-사용자가 `da-bundle` 덩어리(원탁 > 낙서장 > "정리할 낙서 복사")를 붙여 넣고 정리를 부탁하면, 아래 형식의 `da-patch` JSON 하나를 코드 블록으로 돌려준다. 사용자는 그것을 원탁 > 낙서장 > "정리 결과 반영"에 붙여 넣는다.
+사이트: https://junoshonen.github.io/Dopamine-apocalypse/ (Firebase Firestore)
+흐름: 원탁 > 낙서장(일기·역사·회의 재료) → Claude가 세계관은 일대기로, 아이디어는 회의실 > 안건으로 → 관리자가 안건을 체크해 회의 진행 → 회의록 작성 → 의결 → Claude가 의결 사항·안건 상태·일대기를 정리.
+
+## 하루 한 번 자동 정리 (예약 작업, 또는 사용자가 "지금 정리해줘"라고 할 때)
+
+봇 출입증(서비스 계정 키)은 비공개 저장소 `junoshonen/da-bot-key`의 `key.json`. 키 내용을 출력하거나 채팅·커밋·로그에 옮기지 않는다.
+
+1. `pip install --break-system-packages -q google-auth requests`
+2. `python3 bot/sync.py fetch KEY > /tmp/bundle.json`
+3. bundle을 읽고 아래 기준으로 `/tmp/patch.json`(da-patch)을 쓴다. 할 게 없으면 `{"type":"da-patch","summary":"정리할 것 없음"}`.
+4. `python3 bot/sync.py apply KEY /tmp/bundle.json /tmp/patch.json`
+5. 결과를 두세 줄로 보고한다.
+
+## da-patch 형식
 
 ```json
 {
   "type": "da-patch",
-  "chronicle": { "...": "da-bundle의 chronicle을 고친 전체본 (바꾼 최상위 키만 넣어도 된다)" },
-  "roundtable": [
-    { "id": "기존 자료 id (새 자료면 생략)", "title": "제목", "cat": "회의록|행사 기획|섭외|물류|안전|예산|기타", "body": "전체 본문" }
-  ],
-  "processed": ["정리한 쪽지 id", "..."]
+  "summary": "무엇을 왜 바꿨는지 한두 문장",
+  "chronicle": { "바꾼 최상위 키만": "예: timeline, ideas, bases, glossary, world" },
+  "agenda": [ { "title": "안건 이름", "desc": "한 줄 설명", "from": "낙서장 · 작성자", "sources": ["쪽지 id"] } ],
+  "agenda_status": { "안건 id": "의결 | 보류 | 대기" },
+  "decisions": [ { "text": "의결 내용 한 문장", "meeting": "회의 id", "meetingTitle": "회의 이름", "date": "YYYY-MM-DD", "agendaTitle": "관련 안건" } ],
+  "meetings_done": ["의결 정리를 끝낸 회의 id"],
+  "processed": ["정리한 쪽지 id (버린 것 포함)"]
 }
 ```
+`chronicle`의 키는 통째로 덮어쓴다. 배열(timeline, ideas 등)을 고칠 땐 기존 항목을 모두 포함한 전체 배열을 보낸다.
 
-나누는 기준
-- 일대기(chronicle, 공개): 세계관, 의식, 프로그램, 음악, 연출, 용어, 인물 서사처럼 이야기가 되는 것. `ideas`에 {cat, name, desc, status} 로 넣고, 의미 있는 사건은 `timeline`에 {date, title, text, by}.
-- 회의록에서 **결정된 사항**은 일대기에 반영한다: 확정된 날짜·장소·시간표·DJ 라인업·규칙·프로그램은 `bases`(해당 회차의 when, where, status, summary, arc)와 `ideas`(status를 "확정"으로), `timeline`(결정 기록)에 옮긴다. 일대기는 공개되므로 연락처, 견적·금액, 주소 같은 내부 정보는 옮기지 않는다. "후보", "검토", "확인 필요", "?"처럼 아직 정해지지 않은 것은 옮기지 않는다.
-- 회의록(roundtable, 관리자만): 날짜, 장소 섭외, 견적·예산, 연락처, 물류, 안전, 할 일처럼 실무. 기존 자료에 이어 쓸 땐 같은 id로 본문 전체를 다시 보낸다 (body는 덮어쓰기).
-- `crew`의 역할·서사·특징은 대원들이 직접 채운다. 쪽지에 본인이 쓴 내용이 있을 때만 옮긴다.
-- 정리한 쪽지 id는 모두 `processed`에 넣는다. 버린 쪽지도 넣고, 왜 버렸는지는 채팅으로 알려 준다.
-- 쪽지에 없는 사실을 지어내지 않는다.
+## 나누는 기준
 
-# 하루 한 번 자동 정리 (예약 작업)
+낙서(scribbles)
+- 낙서장은 일기이자 역사다. 그날 있었던 일, 대원들의 이야기, 의미 있는 순간은 일대기 `timeline`에 {date, title, text, by}로 남긴다.
+- 세계관, 의식, 용어, 인물 서사처럼 이야기가 되는 것은 일대기(`world`, `ideas`, `glossary`)에 반영한다.
+- 해 보자는 제안, 정해야 할 것, 실무(날짜·장소·섭외·물류·예산·안전)는 `agenda`로 올린다. 기존 안건과 겹치면 새로 만들지 않는다.
+- 정리한 쪽지 id는 모두 `processed`에. 버린 쪽지와 이유는 보고에 적는다.
 
-예약 작업으로 실행될 때의 순서. 봇 출입증(서비스 계정 키)은 비공개 저장소 `junoshonen/da-bot-key`의 `key.json`에 있다. 키 내용을 출력하거나 채팅·커밋·로그에 옮기지 않는다.
+의결 요청된 회의(meetings_to_decide)
+- `notes`를 읽고 결정된 것을 `decisions`로 뽑는다. `quick`과 `existing_decisions_for_those`에 이미 있는 건 다시 넣지 않는다.
+- 각 안건의 결과를 `agenda_status`로: 결정됨 → "의결", 미뤄짐 → "보류", 다루지 못함 → "대기".
+- 결정 중 공개해도 되는 것(확정된 날짜·장소·시간표·라인업·규칙·프로그램)은 일대기 `bases`, `ideas`(status "확정"), `timeline`에 반영한다. 연락처·금액·주소 같은 내부 정보는 일대기에 옮기지 않는다.
+- 다 정리한 회의 id는 `meetings_done`에.
 
-1. `pip install --break-system-packages -q google-auth requests`
-2. `python3 bot/sync.py fetch KEY > /tmp/bundle.json`
-3. bundle을 읽는다. `roundtable_changed`와 `scribbles`가 둘 다 비었으면 `{"type":"da-patch","summary":"새 회의록·낙서 없음"}`을 반영하고 끝낸다.
-4. 위 "나누는 기준"대로 da-patch를 만든다. 회의록에서는 세계관·서사·프로그램·용어로 남길 만한 것만 일대기로 옮기고, 실무는 그대로 둔다 (회의록을 다시 쓰지 않는다). `summary`에 무엇을 왜 바꿨는지 한두 문장으로 적고, 일대기 `timeline`에 반영 기록(예: "회의록 '○○'에서 3분 생존 보고 규칙 확정")을 남긴다. 기존 항목은 지우지 말고 고치거나 더한다.
-5. `python3 bot/sync.py apply KEY /tmp/bundle.json /tmp/patch.json`
-6. 끝나면 반영 결과를 한 줄로 보고한다.
+공통
+- 쪽지나 회의록에 없는 사실은 지어내지 않는다.
+- `crew`의 역할·서사·특징은 본인이 쓴 내용이 있을 때만 옮긴다.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """도파민 아포칼립스 자동 정리 봇 (하루 한 번, Claude 예약 작업이 실행).
 
-  python3 bot/sync.py fetch KEY.json > bundle.json   새로 바뀐 회의록·정리 안 된 낙서·현재 일대기를 꺼낸다
+  python3 bot/sync.py fetch KEY.json > bundle.json   정리 안 된 낙서, 의결 요청된 회의, 안건, 현재 일대기를 꺼낸다
   python3 bot/sync.py apply KEY.json bundle.json patch.json   Claude가 만든 da-patch를 반영하고 기록을 남긴다
 
 KEY.json 은 Firebase 서비스 계정 키. 절대 공개 저장소에 두지 않는다.
@@ -14,7 +14,6 @@ from google.auth.transport.requests import Request
 
 PROJECT = "dopamine-apocalypse"
 BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents"
-CATS = ["회의록", "행사 기획", "섭외", "물류", "안전", "예산", "기타"]
 
 
 def session(key):
@@ -80,19 +79,31 @@ def set_doc(s, path, data, merge_fields=None):
 def now(): return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def stamp(s, path, fields):
+    """문서의 시각 칸을 서버 시각으로 찍는다."""
+    r = s.post(f"{BASE.rsplit('/documents', 1)[0]}/documents:commit", json={"writes": [{"transform": {
+        "document": f"projects/{PROJECT}/databases/(default)/documents/{path}",
+        "fieldTransforms": [{"fieldPath": f, "setToServerValue": "REQUEST_TIME"} for f in fields]}}]})
+    r.raise_for_status()
+
+
+def new_id(prefix): return prefix + "-" + dt.datetime.now().strftime("%Y%m%d%H%M%S%f")
+
+
 def fetch(key):
     s = session(key)
-    meta = get_doc(s, "meta/bot") or {}
-    since = meta.get("lastRun", "1970-01-01T00:00:00Z")
-    rt = [d for d in list_docs(s, "roundtable") if str(d.get("updatedAt", "")) > since and d.get("updatedBy") != "자동 정리 봇"]
-    scrib = [d for d in list_docs(s, "scribbles") if not d.get("processed")]
-    chron = get_doc(s, "chronicle/main")
+    meetings = [m for m in list_docs(s, "meetings") if m.get("status") == "의결 요청"]
+    mids = {m["id"] for m in meetings}
     bundle = {
-        "type": "da-bundle", "startedAt": now(), "since": since,
-        "roundtable_changed": [{k: d.get(k) for k in ("id", "title", "cat", "body", "updatedAt", "updatedBy")} for d in rt],
-        "scribbles": [{"id": d["id"], "by": d.get("name"), "at": d.get("createdAt"), "text": d.get("text")} for d in scrib],
-        "chronicle": chron, "chronicle_missing": chron is None,
+        "type": "da-bundle", "startedAt": now(),
+        "scribbles": [{"id": d["id"], "by": d.get("name"), "at": d.get("createdAt"), "text": d.get("text")}
+                      for d in list_docs(s, "scribbles") if not d.get("processed")],
+        "meetings_to_decide": [{k: m.get(k) for k in ("id", "title", "date", "agenda", "notes", "quick")} for m in meetings],
+        "existing_decisions_for_those": [{"text": d.get("text"), "meeting": d.get("meeting")} for d in list_docs(s, "decisions") if d.get("meeting") in mids],
+        "agenda": [{k: a.get(k) for k in ("id", "title", "desc", "status")} for a in list_docs(s, "agenda")],
+        "chronicle": get_doc(s, "chronicle/main"),
     }
+    bundle["chronicle_missing"] = bundle["chronicle"] is None
     json.dump(bundle, sys.stdout, ensure_ascii=False, indent=1)
 
 
@@ -105,30 +116,36 @@ def apply(key, bundle_path, patch_path):
     changed = []
     if p.get("chronicle"):
         if before is None:
-            raise SystemExit("일대기 문서가 아직 없습니다. 관리자가 원탁에서 '기획서 #001로 채우기'를 먼저 눌러야 합니다.")
+            raise SystemExit("일대기 문서가 아직 없습니다.")
         after = {**before, **p["chronicle"], "updated": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d")}
         set_doc(s, "chronicle/main", after)
         changed.append("일대기")
-    for d in p.get("roundtable", []):
-        rid = d.get("id") or "bot-" + dt.datetime.now().strftime("%Y%m%d%H%M%S%f")
-        set_doc(s, f"roundtable/{rid}", {"title": d.get("title") or "제목 없음", "cat": d.get("cat") if d.get("cat") in CATS else "기타",
-                                         "body": d.get("body") or "", "updatedBy": "자동 정리 봇"},
-                merge_fields=["title", "cat", "body", "updatedBy"])
-        r = s.post(f"{BASE.rsplit('/documents', 1)[0]}/documents:commit", json={"writes": [{"transform": {
-            "document": f"projects/{PROJECT}/databases/(default)/documents/roundtable/{rid}",
-            "fieldTransforms": [{"fieldPath": "updatedAt", "setToServerValue": "REQUEST_TIME"}]}}]})
-        r.raise_for_status()
-        changed.append(f"회의록:{d.get('title')}")
+    for a in p.get("agenda", []):
+        aid = new_id("ag")
+        set_doc(s, f"agenda/{aid}", {"title": a["title"], "desc": a.get("desc", ""), "status": "대기",
+                                      "from": a.get("from", "낙서장 · Claude 정리"), "sources": a.get("sources", [])})
+        stamp(s, f"agenda/{aid}", ["createdAt"])
+    if p.get("agenda"): changed.append(f"안건 {len(p['agenda'])}개")
+    for aid, st in (p.get("agenda_status") or {}).items():
+        set_doc(s, f"agenda/{aid}", {"status": st}, merge_fields=["status"])
+    for d in p.get("decisions", []):
+        did = new_id("dc")
+        set_doc(s, f"decisions/{did}", {"text": d["text"], "meeting": d.get("meeting", ""), "meetingTitle": d.get("meetingTitle", ""),
+                                         "date": d.get("date", ""), "agendaTitle": d.get("agendaTitle", ""), "by": "Claude 정리"})
+        stamp(s, f"decisions/{did}", ["createdAt"])
+    if p.get("decisions"): changed.append(f"의결 사항 {len(p['decisions'])}건")
+    for mid in p.get("meetings_done", []):
+        set_doc(s, f"meetings/{mid}", {"status": "의결 완료"}, merge_fields=["status"])
     for sid in p.get("processed", []):
         set_doc(s, f"scribbles/{sid}", {"processed": True}, merge_fields=["processed"])
-    if changed or p.get("processed"):
-        log_id = "log-" + dt.datetime.now().strftime("%Y%m%d%H%M%S")
-        set_doc(s, f"botlog/{log_id}", {
+    if changed or p.get("processed") or p.get("meetings_done"):
+        lid = new_id("log")
+        set_doc(s, f"botlog/{lid}", {
             "at": now(), "summary": p.get("summary", ""), "changed": changed,
-            "sources": [d["title"] for d in bundle.get("roundtable_changed", [])] + [f"낙서 {len(p.get('processed', []))}개"],
-            "before": json.dumps(before, ensure_ascii=False) if before else "", "undone": False})
+            "sources": [f"낙서 {len(p.get('processed', []))}개"] + [m["title"] for m in bundle.get("meetings_to_decide", []) if m["id"] in p.get("meetings_done", [])],
+            "before": json.dumps(before, ensure_ascii=False) if (before and p.get("chronicle")) else "", "undone": False})
     set_doc(s, "meta/bot", {"lastRun": bundle["startedAt"], "lastSummary": p.get("summary", "")})
-    print("반영 완료:", ", ".join(changed) or "바뀐 것 없음", f"/ 정리한 낙서 {len(p.get('processed', []))}개")
+    print("반영 완료:", ", ".join(changed) or "바뀐 것 없음", f"/ 정리한 낙서 {len(p.get('processed', []))}개 / 의결 완료 회의 {len(p.get('meetings_done', []))}건")
 
 
 if __name__ == "__main__":
