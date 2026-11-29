@@ -1,0 +1,50 @@
+rules_version = '2';
+// Firebase 콘솔 > Firestore Database > 규칙 탭에 이 내용을 그대로 붙여 넣고 게시한다.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.token.email == "flutoahead@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return isOwner() || (signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)));
+    }
+
+    // 로그인한 사람의 이름·이메일 (관리자 임명 목록에 쓰임)
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // 관리자 명단: 관리자만 추가·해제할 수 있다
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // 낙서장: 로그인한 사람은 읽고 쓰고, 자기 낙서는 지울 수 있다
+    match /scribbles/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 4000
+        && request.resource.data.processed == false;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // 일대기: 누구나 읽고, 관리자만 고친다
+    match /chronicle/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 원탁: 관리자만
+    match /roundtable/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

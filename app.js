@@ -1,0 +1,429 @@
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js";
+import { DEFAULT_CHRONICLE, SEED_ROUNDTABLE } from "./default-data.js";
+
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+const CATS = ["회의록", "행사 기획", "섭외", "물류", "안전", "예산", "기타"];
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const fmt = (ts) => {
+  const d = ts?.toDate ? ts.toDate() : ts ? new Date(ts) : null;
+  if (!d) return "방금";
+  return d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+
+const S = {
+  fb: null, user: null, admin: false, chronicle: normalize(clone(DEFAULT_CHRONICLE)), chronicleSaved: false,
+  scribbles: [], rt: [], users: [], admins: new Set(), filter: "all", sel: null, rtSel: null, rtCat: "전체", unsubs: []
+};
+
+function normalize(c) {
+  const d = DEFAULT_CHRONICLE;
+  for (const k of Object.keys(d)) if (c[k] === undefined) c[k] = clone(d[k]);
+  c.world = { ...clone(d.world), ...(c.world || {}) };
+  return c;
+}
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3200);
+}
+
+/* ───── 장면 ───── */
+function drawScene() {
+  const r = (x, y, w, h, c, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${o ? ` opacity="${o}"` : ""}/>`;
+  let s = "";
+  const sky = [["#18191c", 0, 14], ["#1f2024", 14, 10], ["#2a2a2f", 24, 9], ["#3a3437", 33, 7], ["#57403a", 40, 6], ["#7a4e3a", 46, 4], ["#a2603d", 50, 4]];
+  for (const [c, y, h] of sky) s += r(0, y, 192, h, c);
+  for (const [x, y] of [[8, 3], [33, 9], [61, 4], [92, 11], [131, 5], [163, 8], [181, 2], [48, 19], [176, 18]]) s += r(x, y, 1, 1, "#e9e9e9");
+  // 해
+  [10, 10, 10, 9, 9, 8, 7, 6, 4].forEach((half, i) => s += r(152 - half, 53 - i, half * 2, 1, i > 4 ? "#ffd27a" : "#ffb35c"));
+  // 바다
+  s += r(0, 54, 192, 3, "#4a4446") + r(0, 57, 192, 4, "#3a3a3e") + r(0, 61, 192, 5, "#2f3034");
+  for (const [x, y, w] of [[140, 55, 22], [144, 57, 14], [147, 59, 8], [149, 62, 4], [20, 58, 6], [70, 60, 5], [100, 56, 7]]) s += r(x, y, w, 1, x > 130 ? "#ffb35c" : "#6b6c72", x > 130 ? .8 : .7);
+  // 땅
+  s += r(0, 66, 192, 14, "#38393d") + r(0, 66, 192, 1, "#5a5b61");
+  for (let x = 0; x < 192; x += 16) s += r(x, 71 + (x / 16 % 2) * 4, 9, 1, "#2c2d30");
+  // 고가 다리
+  s += r(0, 4, 192, 7, "#55575d") + r(0, 4, 192, 1, "#7b7d84") + r(0, 11, 192, 3, "#3b3c41") + r(0, 14, 192, 1, "#26272a");
+  for (let x = 0; x < 192; x += 12) s += r(x, 6, 1, 4, "#45474c");
+  for (const px of [16, 112]) {
+    s += r(px, 15, 12, 51, "#4b4d52") + r(px, 15, 2, 51, "#6a6c72") + r(px + 10, 15, 2, 51, "#36373b") + r(px - 2, 15, 16, 3, "#3b3c41");
+    for (let y = 40; y < 46; y += 2) for (let x = 0; x < 12; x += 4) s += r(px + x + ((y / 2) % 2) * 2, y, 2, 2, y % 4 ? "#e9e9e9" : "#1c1d20");
+    s += r(px - 6, 66, 24, 2, "#2a2b2e", .8);
+  }
+  // DJ 부스
+  s += r(38, 58, 22, 7, "#26272a") + r(38, 58, 22, 1, "#8b8d93") + r(32, 52, 6, 14, "#1f2023") + r(60, 52, 6, 14, "#1f2023");
+  for (const x of [33, 61]) s += r(x + 1, 54, 2, 2, "#8b8d93") + r(x + 1, 59, 3, 3, "#8b8d93");
+  s += person(47, 51, "#e9e9e9");
+  // 불씨
+  s += r(80, 64, 10, 2, "#1c1d20") + r(81, 61, 8, 3, "#55575d") + r(82, 66, 1, 2, "#1c1d20") + r(87, 66, 1, 2, "#1c1d20");
+  s += `<g class="f1">${r(83, 55, 4, 6, "#ff7a3d") + r(82, 58, 6, 3, "#ff7a3d") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
+  s += `<g class="f2">${r(84, 54, 3, 7, "#ff7a3d") + r(82, 57, 6, 4, "#ff7a3d") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
+  s += r(74, 52, 22, 16, "#ff7a3d", .08) + r(70, 56, 30, 10, "#ff7a3d", .07);
+  // 솥
+  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#ff7a3d", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
+  // 대원들
+  for (const [x, c] of [[70, "#d9d9d9"], [75, "#bfc0c4"], [104, "#e9e9e9"], [109, "#bfc0c4"], [126, "#d9d9d9"], [160, "#a6a8ae"]]) s += person(x, 58, c);
+  $("#sceneSvg").innerHTML = s;
+  function person(x, y, c) {
+    return r(x, y, 2, 2, c) + r(x - 1, y + 2, 4, 4, c) + r(x - 1, y + 6, 1, 2, c) + r(x + 2, y + 6, 1, 2, c) + r(x - 2, y + 8, 7, 1, "#1c1d20", .6);
+  }
+}
+const scene = $(".scene");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => scene.classList.toggle("flick"), 380);
+
+/* ───── 탭 ───── */
+const VIEWS = ["scribble", "chronicle", "roundtable"];
+function route() {
+  let v = location.hash.slice(1);
+  if (!VIEWS.includes(v)) v = "scribble";
+  if (v === "roundtable" && !S.admin) v = "chronicle";
+  for (const x of VIEWS) {
+    $("#v-" + x).classList.toggle("on", x === v);
+    $("#t-" + x).setAttribute("aria-selected", String(x === v));
+  }
+}
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; }));
+addEventListener("hashchange", route);
+
+/* ───── 머리: 로그인 ───── */
+function renderAuth() {
+  const a = $("#auth");
+  if (!S.fb) { a.innerHTML = `<button class="btn sm" disabled title="Firebase 설정 전입니다">구글로 입장</button>`; return; }
+  if (!S.user) { a.innerHTML = `<button class="btn sm" id="login">구글로 입장</button>`; $("#login").onclick = login; return; }
+  const u = S.user;
+  a.innerHTML = `<div class="me">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<span>${esc(u.displayName || u.email)}</span>${S.admin ? `<span class="badge">관리자</span>` : ""}<button class="btn sm" id="logout">나가기</button></div>`;
+  $("#logout").onclick = () => S.fb.signOut(S.fb.auth);
+}
+async function login() {
+  const { auth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = S.fb;
+  const p = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, p); }
+  catch (e) {
+    if (e.code === "auth/popup-blocked") return signInWithRedirect(auth, p);
+    if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("로그인 실패: " + e.code);
+  }
+}
+
+/* ───── 낙서장 ───── */
+const ta = $("#scribbleText");
+ta.addEventListener("input", () => {
+  $("#count").textContent = `${ta.value.length} / 4000`;
+  try { localStorage.setItem("da-draft", ta.value); } catch {}
+});
+try { ta.value = localStorage.getItem("da-draft") || ""; $("#count").textContent = `${ta.value.length} / 4000`; } catch {}
+$("#throwBtn").addEventListener("click", async () => {
+  const text = ta.value.trim();
+  if (!S.fb) return toast("아직 Firebase 설정 전이라 저장할 곳이 없어요.");
+  if (!S.user) return login();
+  if (!text) return toast("빈 쪽지는 던질 수 없어요.");
+  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  $("#throwBtn").disabled = true;
+  try {
+    await addDoc(collection(db, "scribbles"), {
+      uid: S.user.uid, name: S.user.displayName || S.user.email, text, processed: false, createdAt: serverTimestamp()
+    });
+    ta.value = ""; ta.dispatchEvent(new Event("input")); toast("쪽지를 던졌어요.");
+  } catch (e) { toast("던지기 실패: " + (e.code || e.message)); }
+  $("#throwBtn").disabled = false;
+});
+document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+  S.filter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  renderNotes();
+}));
+function renderNotes() {
+  const box = $("#notes");
+  $("#throwHint").textContent = !S.fb ? "Firebase 설정 전" : !S.user ? "던지려면 구글로 입장하세요" : "";
+  if (!S.fb || !S.user) {
+    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "기록소가 아직 문을 열지 않았어요. 관리자가 Firebase를 연결하면 쪽지가 여기에 쌓입니다." : "구글로 입장하면 대원들이 던진 쪽지를 볼 수 있어요."}</div></div>`;
+    return;
+  }
+  const list = S.scribbles.filter((n) => S.filter === "all" || (S.filter === "wait" && !n.processed) || (S.filter === "done" && n.processed) || (S.filter === "mine" && n.uid === S.user.uid));
+  if (!list.length) { box.innerHTML = `<div class="parch"><div class="txt">아직 여기엔 쪽지가 없어요. 첫 낙서를 던져 주세요.</div></div>`; return; }
+  box.innerHTML = list.map((n, i) => {
+    const rot = ((i * 37) % 7 - 3) * 0.5;
+    const del = n.uid === S.user.uid || S.admin;
+    return `<article class="parch" style="transform:rotate(${rot}deg)">
+      ${del ? `<button class="xbtn" data-del="${esc(n.id)}" aria-label="쪽지 지우기">X</button>` : ""}
+      <div class="meta"><b>${esc(n.name)}</b><span>${esc(fmt(n.createdAt))}</span></div>
+      <div class="txt">${esc(n.text)}</div>
+      ${n.processed ? `<span class="stamp">정리됨</span><div style="height:18px"></div>` : ""}
+    </article>`;
+  }).join("");
+  box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "지울까?"; b.style.width = "auto"; return; }
+    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "scribbles", b.dataset.del)); toast("쪽지를 지웠어요."); }
+    catch (e) { toast("지우기 실패: " + (e.code || e.message)); }
+  }));
+}
+
+/* ───── 일대기 ───── */
+function renderChronicle() {
+  const c = S.chronicle;
+  $("#worldLines").innerHTML = `<b style="font-size:19px">${esc(c.world.slogan)}</b><br>` + c.world.lines.map(esc).join(" ");
+  $("#rules").innerHTML = c.world.principles.map((p) => `<li><b>${esc(p.t)}</b>${esc(p.d)}</li>`).join("");
+  $("#timeline").innerHTML = c.timeline.map((t) => `<li><span class="t">${esc(String(t.date).slice(5).replace("-", "."))}</span><div><span class="s">${esc(t.title)}</span><br><span class="note">${esc(t.text)}${t.by ? ` · ${esc(t.by)}` : ""}</span></div></li>`).join("");
+  $("#bases").innerHTML = c.bases.map((b) => `<h2>재건 거점 ${esc(b.no)} <span class="badge" style="font-size:15px;vertical-align:middle">${esc(b.status)}</span></h2>
+    <p class="lead">${esc(b.summary)}<br>언제: ${esc(b.when)} · 어디: ${esc(b.where)}</p>
+    <div class="win pad"><h3>하루의 흐름</h3><ul class="times">${(b.arc || []).map((a) => `<li><span class="t">${esc(a.time)}</span><div><span class="s">${esc(a.stage)}</span><br><span class="note">${esc(a.text)}</span></div></li>`).join("")}</ul></div>`).join("");
+  $("#ideas").innerHTML = c.ideas.map((d) => `<div class="idea"><span class="st">${esc(d.status)}</span><div class="k">${esc(d.cat)}</div><b>${esc(d.name)}</b><div class="note" style="color:var(--ink)">${esc(d.desc)}</div></div>`).join("");
+  $("#glossary").innerHTML = c.glossary.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("");
+  $("#updated").textContent = `마지막 정리 ${c.updated || "-"}${S.chronicleSaved ? "" : " · 처음 자료를 보여 주는 중"}`;
+  drawMap(); renderProfile();
+}
+
+function layout(W, H) {
+  const crew = S.chronicle.crew, links = S.chronicle.links || [];
+  const cx = W / 2, cy = H / 2 + 10, R = Math.min(W, H) * (crew.length <= 3 ? 0.32 : 0.2);
+  const pos = {}, core = crew.filter((p) => p.core);
+  const angles = [-90, 150, 30];
+  core.forEach((p, i) => { const a = (angles[i] ?? i * 120) * Math.PI / 180; pos[p.id] = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a, d: R }; });
+  const adj = {};
+  for (const l of links) { (adj[l.from] ||= []).push(l.to); (adj[l.to] ||= []).push(l.from); }
+  let frontier = core.map((p) => p.id), guard = 0;
+  while (frontier.length && guard++ < 20) {
+    const next = [];
+    for (const id of frontier) {
+      const kids = (adj[id] || []).filter((k) => !pos[k] && crew.some((p) => p.id === k));
+      kids.forEach((k, i) => {
+        const base = pos[id], spread = 0.55, a = base.a + (i - (kids.length - 1) / 2) * spread, d = base.d + R * 0.9;
+        pos[k] = { x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), a, d };
+        next.push(k);
+      });
+    }
+    frontier = next;
+  }
+  crew.filter((p) => !pos[p.id]).forEach((p, i) => { pos[p.id] = { x: 50 + i * 90, y: H - 30, a: 0, d: 0 }; });
+  for (const p of Object.values(pos)) { p.x = Math.max(54, Math.min(W - 54, p.x)); p.y = Math.max(26, Math.min(H - 26, p.y)); }
+  return pos;
+}
+function drawMap() {
+  const svg = $("#mapSvg"), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const pos = layout(W, H), c = S.chronicle;
+  let s = "";
+  for (const l of c.links || []) {
+    const a = pos[l.from], b = pos[l.to]; if (!a || !b) continue;
+    s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f4f4f2" stroke-width="2" stroke-dasharray="${c.crew.find((p) => p.id === l.from)?.core && c.crew.find((p) => p.id === l.to)?.core ? "0" : "5 4"}"/>`;
+    if (l.label) {
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, w = l.label.length * 13 + 12;
+      s += `<rect x="${mx - w / 2}" y="${my - 11}" width="${w}" height="20" fill="#2a2b2f"/><text x="${mx}" y="${my + 4}" fill="#a6a8ae" font-size="13" text-anchor="middle">${esc(l.label)}</text>`;
+    }
+  }
+  if ((c.crew.filter((p) => p.core)).length === 3 && W > 300) {
+    const [p1, p2, p3] = c.crew.filter((p) => p.core).map((p) => pos[p.id]);
+    s += `<text x="${(p1.x + p2.x + p3.x) / 3}" y="${(p1.y + p2.y + p3.y) / 3 + 6}" fill="#5c5e65" font-size="13" text-anchor="middle">재건의 삼각</text>`;
+  }
+  for (const p of c.crew) {
+    const q = pos[p.id], w = Math.max(84, p.name.length * 17 + 30), h = p.core ? 40 : 32;
+    s += `<g class="node${S.sel === p.id ? " sel" : ""}" tabindex="0" role="button" aria-label="${esc(p.name)}" data-id="${esc(p.id)}">
+      <rect class="box" x="${q.x - w / 2}" y="${q.y - h / 2}" width="${w}" height="${h}" fill="#1c1d20" stroke="#f4f4f2" stroke-width="${p.core ? 3 : 2}"/>
+      <text x="${q.x}" y="${q.y + 5}" fill="#f4f4f2" font-size="${p.core ? 16 : 14}" font-weight="${p.core ? 700 : 400}" text-anchor="middle">${esc(p.name)}</text></g>`;
+  }
+  svg.innerHTML = s;
+  svg.querySelectorAll(".node").forEach((g) => {
+    const pick = () => { S.sel = g.dataset.id; drawMap(); renderProfile(); };
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+}
+const mapRO = new ResizeObserver(() => drawMap()); mapRO.observe($("#mapFig"));
+
+function renderProfile() {
+  const box = $("#profile"), c = S.chronicle, p = c.crew.find((x) => x.id === S.sel);
+  if (!p) {
+    box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">가운데 세 사람이 도파민 아포칼립스를 세웠습니다. 이름을 눌러 그 사람이 폐허에서 살아가는 방식을 보세요.</p>`;
+    return;
+  }
+  const rel = (c.links || []).filter((l) => l.from === p.id || l.to === p.id).map((l) => {
+    const o = c.crew.find((x) => x.id === (l.from === p.id ? l.to : l.from));
+    return o ? `${o.name}${l.label ? ` (${l.label})` : ""}` : "";
+  }).filter(Boolean);
+  const v = (x) => x ? esc(x) : `<span class="empty">아직 비어 있음</span>`;
+  box.innerHTML = `<h3>${esc(p.name)}${p.core ? ` <span class="badge">창립</span>` : ""}</h3>
+    <dl class="profile" style="margin:0"><dt>역할</dt><dd>${v(p.role)}</dd><dt>서사</dt><dd>${v(p.story)}</dd>
+    <dt>특징</dt><dd>${p.traits?.length ? p.traits.map(esc).join(" · ") : v("")}</dd><dt>이어진 사람</dt><dd>${rel.length ? rel.map(esc).join(", ") : v("")}</dd></dl>
+    ${S.admin ? `<details class="edit" style="margin-top:16px"><summary class="btn sm" style="display:inline-block">고치기</summary>
+      <label for="pRole">역할</label><input id="pRole" value="${esc(p.role)}">
+      <label for="pStory">서사</label><textarea id="pStory">${esc(p.story)}</textarea>
+      <label for="pTraits">특징 (쉼표로 구분)</label><input id="pTraits" value="${esc((p.traits || []).join(", "))}">
+      <div class="row"><button class="btn sm" id="pSave" type="button">저장</button></div>
+      <h3 style="margin-top:20px">이어진 생존자 추가</h3>
+      <label for="nName">이름</label><input id="nName" placeholder="새 생존자 이름">
+      <label for="nRel">관계</label><input id="nRel" placeholder="예) 고등학교 동창, 기록병">
+      <div class="row"><button class="btn sm" id="nAdd" type="button">지도에 추가</button>${p.core ? "" : `<button class="btn sm" id="pDel" type="button">이 사람 지우기</button>`}</div></details>` : ""}`;
+  if (!S.admin) return;
+  $("#pSave").onclick = () => {
+    p.role = $("#pRole").value.trim(); p.story = $("#pStory").value.trim();
+    p.traits = $("#pTraits").value.split(",").map((x) => x.trim()).filter(Boolean);
+    saveChronicle("인물을 저장했어요.");
+  };
+  $("#nAdd").onclick = () => {
+    const name = $("#nName").value.trim(); if (!name) return toast("이름을 적어 주세요.");
+    const id = "p" + Date.now().toString(36);
+    c.crew.push({ id, name, core: false, role: "", story: "", traits: [] });
+    (c.links ||= []).push({ from: p.id, to: id, label: $("#nRel").value.trim() });
+    S.sel = id; saveChronicle(`${name} 님을 지도에 추가했어요.`);
+  };
+  const del = $("#pDel");
+  if (del) del.onclick = () => {
+    if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "정말 지울까?"; return; }
+    c.crew = c.crew.filter((x) => x.id !== p.id); c.links = (c.links || []).filter((l) => l.from !== p.id && l.to !== p.id);
+    S.sel = null; saveChronicle("지도에서 지웠어요.");
+  };
+}
+async function saveChronicle(msg) {
+  S.chronicle.updated = today();
+  renderChronicle();
+  if (!S.fb || !S.admin) return toast("관리자만 저장할 수 있어요.");
+  try { await S.fb.setDoc(S.fb.doc(S.fb.db, "chronicle", "main"), S.chronicle); toast(msg); }
+  catch (e) { toast("저장 실패: " + (e.code || e.message)); }
+}
+
+/* ───── 원탁 ───── */
+$("#rtCat").innerHTML = ["전체", ...CATS].map((c) => `<option>${esc(c)}</option>`).join("");
+$("#rtCat").addEventListener("change", (e) => { S.rtCat = e.target.value; renderRt(); });
+$("#rtNew").addEventListener("click", () => { S.rtSel = "new"; renderRt(); $("#rtTitle")?.focus(); });
+function renderRt() {
+  if (!S.admin) return;
+  const list = S.rt.filter((d) => S.rtCat === "전체" || d.cat === S.rtCat);
+  $("#rtList").innerHTML = list.length ? list.map((d) => `<li><button aria-current="${S.rtSel === d.id}" data-id="${esc(d.id)}">${esc(d.title || "제목 없음")}<small>${esc(d.cat)} · ${esc(fmt(d.updatedAt))}${d.updatedBy ? " · " + esc(d.updatedBy) : ""}</small></button></li>`).join("")
+    : `<li class="note" style="padding:10px 0">자료가 없어요.</li>`;
+  $("#rtList").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { S.rtSel = b.dataset.id; renderRt(); }));
+  $("#rtSeed").innerHTML = S.rt.length ? "" : `<p class="note">원탁이 비어 있어요.</p><button class="btn sm" id="seedBtn" type="button">기획서 #001로 채우기</button>`;
+  const sb = $("#seedBtn"); if (sb) sb.onclick = seedRt;
+  const d = S.rtSel === "new" ? { id: null, title: "", cat: "회의록", body: "" } : S.rt.find((x) => x.id === S.rtSel);
+  const ed = $("#rtEditor");
+  if (!d) { ed.innerHTML = `<h3>회의 자료</h3><p class="note" style="margin:0">왼쪽에서 자료를 고르거나 새 자료를 만드세요.</p>`; return; }
+  ed.innerHTML = `<label class="note" for="rtTitle">제목</label><input id="rtTitle" value="${esc(d.title)}">
+    <label class="note" for="rtCatSel" style="display:block;margin-top:10px">분류</label><select id="rtCatSel">${CATS.map((c) => `<option${c === d.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+    <label class="note" for="rtBody" style="display:block;margin-top:10px">내용</label><textarea id="rtBody">${esc(d.body)}</textarea>
+    <div class="row"><button class="btn sm" id="rtSave" type="button">저장</button>${d.id ? `<button class="btn sm" id="rtDel" type="button">지우기</button>` : ""}</div>`;
+  $("#rtSave").onclick = async () => {
+    const { db, doc, collection, setDoc, addDoc, serverTimestamp } = S.fb;
+    const data = { title: $("#rtTitle").value.trim() || "제목 없음", cat: $("#rtCatSel").value, body: $("#rtBody").value, updatedAt: serverTimestamp(), updatedBy: S.user.displayName || S.user.email };
+    try {
+      if (d.id) await setDoc(doc(db, "roundtable", d.id), data, { merge: true });
+      else { const ref = await addDoc(collection(db, "roundtable"), data); S.rtSel = ref.id; }
+      toast("원탁에 저장했어요.");
+    } catch (e) { toast("저장 실패: " + (e.code || e.message)); }
+  };
+  const del = $("#rtDel");
+  if (del) del.onclick = async () => {
+    if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "정말 지울까?"; return; }
+    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "roundtable", d.id)); S.rtSel = null; toast("지웠어요."); }
+    catch (e) { toast("지우기 실패: " + (e.code || e.message)); }
+  };
+}
+async function seedRt() {
+  const { db, doc, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db);
+  for (const d of SEED_ROUNDTABLE) b.set(doc(db, "roundtable", d.id), { title: d.title, cat: d.cat, body: d.body, updatedAt: serverTimestamp(), updatedBy: "기획서 #001" });
+  if (!S.chronicleSaved) b.set(doc(db, "chronicle", "main"), S.chronicle);
+  try { await b.commit(); toast("기획서 #001 자료를 원탁에 올렸어요."); } catch (e) { toast("채우기 실패: " + (e.code || e.message)); }
+}
+
+function renderUsers() {
+  if (!S.admin) return;
+  const owner = (u) => (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
+  $("#users").innerHTML = S.users.length ? S.users.map((u) => {
+    const on = owner(u) || S.admins.has(u.id);
+    return `<li><b>${esc(u.name || "이름 없음")}</b><span class="note">${esc(u.email)}</span><span class="sp"></span>${owner(u) ? `<span class="badge">최고 관리자</span>` : `<button class="btn sm" data-uid="${esc(u.id)}" data-on="${on ? 1 : 0}">${on ? "관리자 해제" : "관리자로 임명"}</button>`}</li>`;
+  }).join("") : `<li class="note">아직 로그인한 사람이 없어요.</li>`;
+  $("#users").querySelectorAll("[data-uid]").forEach((b) => b.addEventListener("click", async () => {
+    const { db, doc, setDoc, deleteDoc, serverTimestamp } = S.fb, u = S.users.find((x) => x.id === b.dataset.uid);
+    try {
+      if (b.dataset.on === "1") { await deleteDoc(doc(db, "admins", u.id)); toast(`${u.name} 님의 관리자 권한을 거뒀어요.`); }
+      else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${u.name} 님을 관리자로 임명했어요.`); }
+    } catch (e) { toast("실패: " + (e.code || e.message)); }
+  }));
+}
+
+/* ───── Claude 연동 ───── */
+$("#copyBundle").addEventListener("click", async () => {
+  if (!S.admin) return;
+  const wait = S.scribbles.filter((n) => !n.processed);
+  const bundle = {
+    type: "da-bundle", made: today(),
+    scribbles: wait.map((n) => ({ id: n.id, by: n.name, at: fmt(n.createdAt), text: n.text })),
+    roundtable: S.rt.map((d) => ({ id: d.id, title: d.title, cat: d.cat })),
+    chronicle: S.chronicle
+  };
+  const text = `도파민 아포칼립스 낙서 정리 요청 (정리 대기 ${wait.length}개)\n` + JSON.stringify(bundle);
+  try { await navigator.clipboard.writeText(text); toast(`쪽지 ${wait.length}개를 복사했어요. Claude에게 붙여 넣으세요.`); }
+  catch { $("#patch").value = text; $("#patch").select(); toast("자동 복사가 막혀서 아래 칸에 넣어 뒀어요. 직접 복사하세요."); }
+});
+$("#applyPatch").addEventListener("click", async () => {
+  const raw = $("#patch").value, a = raw.indexOf("{"), z = raw.lastIndexOf("}");
+  let p;
+  try { p = JSON.parse(raw.slice(a, z + 1)); } catch { return msg("덩어리를 읽지 못했어요. 처음부터 끝까지 그대로 붙여 넣어 주세요."); }
+  if (p.type !== "da-patch") return msg("da-patch 덩어리가 아니에요.");
+  const { db, doc, collection, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db);
+  let n = 0;
+  if (p.chronicle) { b.set(doc(db, "chronicle", "main"), normalize({ ...S.chronicle, ...p.chronicle, updated: today() })); n++; }
+  for (const d of p.roundtable || []) {
+    const ref = d.id ? doc(db, "roundtable", d.id) : doc(collection(db, "roundtable"));
+    b.set(ref, { title: d.title || "제목 없음", cat: CATS.includes(d.cat) ? d.cat : "기타", body: d.body || "", updatedAt: serverTimestamp(), updatedBy: "Claude 정리" }, { merge: true }); n++;
+  }
+  for (const id of p.processed || []) { b.update(doc(db, "scribbles", id), { processed: true }); n++; }
+  try { await b.commit(); $("#patch").value = ""; msg(`반영 완료: 변경 ${n}건`); toast("일대기와 원탁에 반영했어요."); }
+  catch (e) { msg("반영 실패: " + (e.code || e.message)); }
+  function msg(t) { $("#patchMsg").textContent = t; }
+});
+
+/* ───── 설명서 ───── */
+const guide = $("#guide");
+$("#openGuide").addEventListener("click", () => guide.showModal());
+$("#closeGuide").addEventListener("click", () => guide.close());
+guide.addEventListener("click", (e) => { if (e.target === guide) guide.close(); });
+document.querySelectorAll(".ptab").forEach((t) => t.addEventListener("click", () => {
+  document.querySelectorAll(".ptab").forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+  document.querySelectorAll("[data-gp]").forEach((p) => { p.hidden = p.dataset.gp !== t.dataset.g; });
+}));
+
+/* ───── Firebase ───── */
+function stopAll() { S.unsubs.forEach((u) => u()); S.unsubs = []; }
+async function boot() {
+  drawScene(); route(); renderAuth(); renderNotes(); renderChronicle();
+  if (!firebaseConfig) return;
+  try {
+    const [app, auth, fs] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+    const a = app.initializeApp(firebaseConfig);
+    S.fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
+  } catch (e) { console.error(e); toast("Firebase를 불러오지 못했어요."); return; }
+  const { db, auth, onAuthStateChanged, onSnapshot, doc, collection, query, orderBy, limit, setDoc, serverTimestamp } = S.fb;
+  onSnapshot(doc(db, "chronicle", "main"), (d) => {
+    S.chronicleSaved = d.exists();
+    if (d.exists()) S.chronicle = normalize(d.data());
+    renderChronicle();
+  }, () => {});
+  renderAuth();
+  onAuthStateChanged(auth, async (u) => {
+    stopAll(); S.user = u; S.admin = false; S.scribbles = []; S.rt = []; S.users = []; S.admins = new Set();
+    document.body.classList.remove("is-admin");
+    renderAuth(); renderNotes(); renderChronicle(); route();
+    if (!u) return;
+    setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+    S.unsubs.push(onSnapshot(query(collection(db, "scribbles"), orderBy("createdAt", "desc"), limit(400)), (q) => {
+      S.scribbles = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderNotes();
+    }, (e) => toast("쪽지를 불러오지 못했어요: " + e.code)));
+    const isOwner = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified;
+    const setAdmin = (on) => {
+      if (on === S.admin) return;
+      S.admin = on; document.body.classList.toggle("is-admin", on);
+      renderAuth(); renderNotes(); renderChronicle(); route();
+      if (on) startAdmin();
+    };
+    if (isOwner) setAdmin(true);
+    else S.unsubs.push(onSnapshot(doc(db, "admins", u.uid), (d) => setAdmin(d.exists()), () => setAdmin(false)));
+  });
+  function startAdmin() {
+    S.unsubs.push(onSnapshot(query(collection(db, "roundtable"), orderBy("updatedAt", "desc")), (q) => { S.rt = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRt(); }));
+    S.unsubs.push(onSnapshot(collection(db, "users"), (q) => { S.users = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderUsers(); }));
+    S.unsubs.push(onSnapshot(collection(db, "admins"), (q) => { S.admins = new Set(q.docs.map((d) => d.id)); renderUsers(); }));
+    renderRt(); renderUsers();
+  }
+}
+boot();
