@@ -1,0 +1,38 @@
+name: 탐색 엔진
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # 10분마다 대기 요청 확인
+  workflow_dispatch:
+concurrency: { group: scout, cancel-in-progress: false }
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 대기 요청 확인
+        id: check
+        env: { FIREBASE_KEY: "${{ secrets.FIREBASE_KEY }}" }
+        run: |
+          pip install -q google-auth requests
+          printf '%s' "$FIREBASE_KEY" > /tmp/fbkey.json
+          N=$(python3 -c "import sys; sys.path.insert(0,'bot'); import sync; s=sync.session('/tmp/fbkey.json'); print(sum(1 for r in sync.list_docs(s,'scout_requests') if r.get('status')=='대기'))")
+          echo "대기 요청: $N"; echo "n=$N" >> "$GITHUB_OUTPUT"
+      - name: 도구 설치
+        if: steps.check.outputs.n != '0'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          pip install -q osmium shapely pyproj
+      - name: 한국 지도 데이터 캐시
+        if: steps.check.outputs.n != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/osm
+          key: osm-kr-${{ github.run_id }}
+          restore-keys: osm-kr-
+      - name: 탐색
+        if: steps.check.outputs.n != '0'
+        env: { FIREBASE_KEY_FILE: /tmp/fbkey.json }
+        run: python3 scout/engine.py

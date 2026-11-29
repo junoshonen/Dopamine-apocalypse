@@ -239,7 +239,7 @@ async function submitReq(useMe) {
       ...f, place: useMe ? "내 위치 주변" : f.place, lat: c?.lat ?? null, lon: c?.lon ?? null,
       uid: S.user.uid, by: S.user.displayName || S.user.email, status: "대기", agentNote: "", createdAt: serverTimestamp()
     });
-    toast("탐색 요청을 올렸어요. 에이전트가 찾으면 레이더에 떠요.");
+    toast("탐색 요청을 올렸어요. 10~20분 안에 탐색 엔진이 찾아서 레이더에 띄워요.");
     if (c) setCenter(c.lat, c.lon, useMe ? "내 위치" : f.place, f.radius_km);
   } catch (e) { toast("요청 실패: " + e.code); }
 }
@@ -260,7 +260,7 @@ function renderReqs() {
   box.innerHTML = X.reqs.length ? X.reqs.map((r) => `<li style="display:block"><b>${esc(r.place)}</b> <span class="badge">${esc(r.status)}</span>
       <div class="note">반경 ${esc(r.radius_km)}km · ${esc((r.kinds || []).map((k) => KINDS[k] || k).join(", "))}${r.min_area_m2 ? ` · ${esc(r.min_area_m2)}㎡ 이상` : ""} · 주거 ${esc(r.min_res_m)}m 밖${r.need_road ? " · 차 진입" : ""}${r.memo ? ` · ${esc(r.memo)}` : ""}</div>
       <div class="note">${esc(r.by)} · ${esc(fmt(r.createdAt))}${r.agentNote ? ` · 에이전트: ${esc(r.agentNote)}` : ""}</div>
-      <div class="row" style="margin-top:6px">${r.lat != null ? `<button class="btn sm" data-c="${esc(r.id)}" type="button">레이더 중심으로</button>` : `<span class="note">위치를 못 찾아서 에이전트가 지명으로 찾아요</span>`}
+      <div class="row" style="margin-top:6px">${r.lat != null ? `<button class="btn sm" data-c="${esc(r.id)}" type="button">레이더 중심으로</button>` : `<span class="note">탐색 엔진이 지명으로 위치를 찾아요</span>`}
       ${r.uid === S.user?.uid || S.admin ? `<button class="btn sm" data-rdel="${esc(r.id)}" type="button">지우기</button>` : ""}</div></li>`).join("")
     : `<li class="note">아직 탐색 요청이 없어요.</li>`;
   box.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
@@ -286,8 +286,8 @@ function renderAgent() {
   box.hidden = false;
   const site = "https://github.com/junoshonen/Dopamine-apocalypse/blob/main/scout/AGENT.md";
   const order = X.token ? `너는 Dopamine Apocalypse 장소 탐색 에이전트다.\n1) ${site} 를 읽고 그대로 따른다.\n2) 연결 키: ${X.token}\n3) 사이트 탐험 탭의 '대기' 탐색 요청을 하나 골라, 조건대로 장소를 찾고 결과를 보낸다.` : "";
-  box.innerHTML = `<h3>에이전트 연결 <span class="badge">관리자</span></h3>
-    <p class="note" style="margin-top:0">다른 사람 컴퓨터의 에이전트(Claude Code, Codex, Cursor 등)에게 아래 지시문을 주면, 탐색 요청을 읽고 찾은 장소를 이 사이트로 바로 보냅니다. 키가 새면 새로 발급하세요.</p>
+  box.innerHTML = `<h3>외부 에이전트 연결 <span class="badge">관리자 · 선택</span></h3>
+    <p class="note" style="margin-top:0">탐색은 사이트의 탐색 엔진이 합니다. 다른 사람 컴퓨터의 에이전트(Claude Code, Codex 등)도 같이 찾게 하려면 아래 지시문을 주세요. 키가 새면 새로 발급하세요.</p>
     ${X.token ? `<textarea id="agOrder" readonly style="width:100%;min-height:120px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:14px">${D().esc(order)}</textarea>
       <div class="row"><button class="btn sm" id="agCopy" type="button">지시문 복사</button><button class="btn sm" id="agPull" type="button">들어온 결과 지금 합치기</button><button class="btn sm" id="agNew" type="button">키 새로 발급</button></div>`
       : `<div class="row"><button class="btn sm" id="agNew" type="button">연결 키 발급</button></div>`}
