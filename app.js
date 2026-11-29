@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130015959";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130015959";
-import * as SO from "./social.js?v=1130015959";
-import * as EX from "./explore.js?v=1130015959";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130020146";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130020146";
+import * as SO from "./social.js?v=1130020146";
+import * as EX from "./explore.js?v=1130020146";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -200,19 +200,15 @@ function renderPosts() {
 
 /* ───── 일대기 ───── */
 function renderChronicle() {
-  const c = S.chronicle;
-  $("#worldLines").innerHTML = `<b style="font-size:19px">${esc(c.world.slogan)}</b><br>` + c.world.lines.map(esc).join(" ");
-  $("#rules").innerHTML = c.world.principles.map((p) => `<li><b>${esc(p.t)}</b>${esc(p.d)}</li>`).join("");
-  $("#timeline").innerHTML = c.timeline.map((t) => `<li><span class="t">${esc(String(t.date).slice(5).replace("-", "."))}</span><div><span class="s">${esc(t.title)}</span><br><span class="note">${esc(t.text)}${t.by ? ` · ${esc(t.by)}` : ""}</span></div></li>`).join("");
-  $("#bases").innerHTML = c.bases.map((b) => `<h2>재건 거점 ${esc(b.no)} <span class="badge" style="font-size:15px;vertical-align:middle">${esc(b.status)}</span></h2>
-    <p class="lead">${esc(b.summary)}<br>언제: ${esc(b.when)} · 어디: ${esc(b.where)}</p>
-    <div class="win pad"><h3>하루의 흐름</h3><ul class="times">${(b.arc || []).map((a) => `<li><span class="t">${esc(a.time)}</span><div><span class="s">${esc(a.stage)}</span><br><span class="note">${esc(a.text)}</span></div></li>`).join("")}</ul></div>`).join("");
-  $("#ideas").innerHTML = c.ideas.map((d) => `<div class="idea"><span class="st">${esc(d.status)}</span><div class="k">${esc(d.cat)}</div><b>${esc(d.name)}</b><div class="note" style="color:var(--ink)">${esc(d.desc)}</div></div>`).join("");
-  $("#glossary").innerHTML = c.glossary.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("");
-  $("#updated").textContent = `마지막 정리 ${c.updated || "-"}${S.chronicleSaved ? "" : " · 처음 자료를 보여 주는 중"}`;
+  const c = S.chronicle, w = c.world || {};
+  $("#worldSlogan").textContent = w.slogan || "";
+  $("#worldSource").textContent = w.source || "";
+  $("#setting").innerHTML = (w.setting || []).map((x) => `<li><b>${esc(x.t)}</b>${esc(x.d)}</li>`).join("");
+  $("#rules").innerHTML = (w.principles || []).map((p) => `<li><b>${esc(p.t)}</b>${esc(p.d)}</li>`).join("");
+  $("#records").innerHTML = (c.records || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map((t) => `<li><span class="t">${esc(String(t.date).slice(5).replace("-", "."))}</span><div><span class="s">${esc(t.title)}</span><br><span class="note">${esc(t.text || "")}</span></div></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`;
+  $("#updated").textContent = `마지막 정리 ${c.updated || "-"}`;
   drawMap(); renderProfile();
 }
-
 function drawMap() { SO.draw(); }
 function renderProfile() { SO.panel(); }
 
