@@ -15,7 +15,7 @@ const fmt = (ts) => {
 
 const S = {
   fb: null, user: null, admin: false, chronicle: normalize(clone(DEFAULT_CHRONICLE)), chronicleSaved: false,
-  scribbles: [], posts: [], sub: "scribble", rt: [], users: [], admins: new Set(), filter: "all", sel: null, rtSel: null, rtCat: "전체", unsubs: []
+  scribbles: [], posts: [], sub: "scribble", rt: [], users: [], botlog: [], admins: new Set(), filter: "all", sel: null, rtSel: null, rtCat: "전체", unsubs: []
 };
 
 function normalize(c) {
@@ -378,6 +378,24 @@ function renderUsers() {
   }));
 }
 
+function renderBotlog() {
+  if (!S.admin) return;
+  const box = $("#botlog");
+  box.innerHTML = S.botlog.length ? S.botlog.map((l) => `<li style="display:block"><b>${esc(fmt(l.at))}</b> <span class="note">${esc((l.changed || []).join(", ") || "바뀐 것 없음")}</span>${l.undone ? ` <span class="badge">되돌림</span>` : ""}
+      <div>${esc(l.summary || "")}</div>${l.sources?.length ? `<div class="note">읽은 것: ${esc(l.sources.join(", "))}</div>` : ""}
+      ${l.before && !l.undone ? `<div class="row" style="margin-top:6px"><button class="btn sm" data-undo="${esc(l.id)}" type="button">일대기 되돌리기</button></div>` : ""}</li>`).join("")
+    : `<li class="note">아직 자동 정리 기록이 없어요.</li>`;
+  box.querySelectorAll("[data-undo]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "이 정리 전으로 되돌릴까?"; return; }
+    const l = S.botlog.find((x) => x.id === b.dataset.undo), { db, doc, writeBatch } = S.fb, w = writeBatch(db);
+    try {
+      w.set(doc(db, "chronicle", "main"), JSON.parse(l.before));
+      w.update(doc(db, "botlog", l.id), { undone: true });
+      await w.commit(); toast("일대기를 되돌렸어요.");
+    } catch (e) { toast("되돌리기 실패: " + (e.code || e.message)); }
+  }));
+}
+
 /* ───── Claude 연동 ───── */
 $("#copyBundle").addEventListener("click", async () => {
   if (!S.admin) return;
@@ -438,7 +456,7 @@ async function boot() {
   }, () => {});
   renderAuth();
   onAuthStateChanged(auth, async (u) => {
-    stopAll(); S.user = u; S.admin = false; S.scribbles = []; S.posts = []; S.rt = []; S.users = []; S.admins = new Set();
+    stopAll(); S.user = u; S.admin = false; S.botlog = []; S.scribbles = []; S.posts = []; S.rt = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
     if (!u) return;
@@ -463,7 +481,8 @@ async function boot() {
     S.unsubs.push(onSnapshot(query(collection(db, "roundtable"), orderBy("updatedAt", "desc")), (q) => { S.rt = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRt(); }));
     S.unsubs.push(onSnapshot(collection(db, "users"), (q) => { S.users = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderUsers(); }));
     S.unsubs.push(onSnapshot(collection(db, "admins"), (q) => { S.admins = new Set(q.docs.map((d) => d.id)); renderUsers(); }));
-    renderRt(); renderUsers();
+    S.unsubs.push(onSnapshot(query(collection(db, "botlog"), orderBy("at", "desc"), limit(15)), (q) => { S.botlog = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderBotlog(); }, () => {}));
+    renderRt(); renderUsers(); renderBotlog();
   }
 }
 boot();

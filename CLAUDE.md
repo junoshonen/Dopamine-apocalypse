@@ -19,3 +19,14 @@
 - `crew`의 역할·서사·특징은 대원들이 직접 채운다. 쪽지에 본인이 쓴 내용이 있을 때만 옮긴다.
 - 정리한 쪽지 id는 모두 `processed`에 넣는다. 버린 쪽지도 넣고, 왜 버렸는지는 채팅으로 알려 준다.
 - 쪽지에 없는 사실을 지어내지 않는다.
+
+# 하루 한 번 자동 정리 (예약 작업)
+
+예약 작업으로 실행될 때의 순서. 봇 출입증(서비스 계정 키)은 비공개 저장소 `junoshonen/da-bot-key`의 `key.json`에 있다. 키 내용을 출력하거나 채팅·커밋·로그에 옮기지 않는다.
+
+1. `pip install --break-system-packages -q google-auth requests`
+2. `python3 bot/sync.py fetch KEY > /tmp/bundle.json`
+3. bundle을 읽는다. `roundtable_changed`와 `scribbles`가 둘 다 비었으면 `{"type":"da-patch","summary":"새 회의록·낙서 없음"}`을 반영하고 끝낸다.
+4. 위 "나누는 기준"대로 da-patch를 만든다. 회의록에서는 세계관·서사·프로그램·용어로 남길 만한 것만 일대기로 옮기고, 실무는 그대로 둔다 (회의록을 다시 쓰지 않는다). `summary`에 무엇을 왜 바꿨는지 한두 문장으로 적고, 일대기 `timeline`에 반영 기록(예: "회의록 '○○'에서 3분 생존 보고 규칙 확정")을 남긴다. 기존 항목은 지우지 말고 고치거나 더한다.
+5. `python3 bot/sync.py apply KEY /tmp/bundle.json /tmp/patch.json`
+6. 끝나면 반영 결과를 한 줄로 보고한다.

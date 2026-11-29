@@ -53,6 +53,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 자동 정리 기록과 봇 상태: 관리자만 (봇은 서비스 계정으로 규칙과 상관없이 접근)
+    match /botlog/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /meta/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // 원탁 > 회의록: 관리자만
     match /roundtable/{id} {
       allow read, write: if isAdmin();

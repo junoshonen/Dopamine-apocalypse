@@ -1,0 +1,5 @@
+*.key.json
+service-account*.json
+*-firebase-adminsdk-*.json
+bundle.json
+patch.json
