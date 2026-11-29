@@ -1,6 +1,6 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=11300148";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=11300148";
-import * as EX from "./explore.js?v=11300148";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=11300153";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=11300153";
+import * as EX from "./explore.js?v=11300153";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);

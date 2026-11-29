@@ -206,6 +206,10 @@ async function mergeSpots(items, shared = false) {
   for (const sp of items) {
     const ref = doc(db, "spots", `${u.uid}_${enc(sp.id)}`), cur = await getDoc(ref);
     const machine = Object.fromEntries(Object.entries(sp).filter(([k]) => !HUMAN.includes(k) && !["finder", "token", "owner", "shared"].includes(k)));
+    // 사진은 가볍게: 위성사진 경로는 버리고(사이트가 좌표로 그림), 로드뷰는 작은 data URI만 남긴다
+    delete machine.img_sat;
+    machine.img_rv = (Array.isArray(sp.img_rv) ? sp.img_rv : []).filter((u) => typeof u === "string" && u.startsWith("data:image/") && u.length < 250000).slice(0, 2);
+    for (const [k, v] of Object.entries(machine)) if (v === undefined) delete machine[k];
     if (cur.exists()) { await updateDoc(ref, { ...machine, finders: arrayUnion(sp.finder) }); updated++; }
     else { await setDoc(ref, { ...machine, owner: u.uid, ownerName: (D().S.profile?.nick || u.displayName || u.email), shared, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
   }

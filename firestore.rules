@@ -57,7 +57,8 @@ service cloud.firestore {
 
     // 탐험: 찾은 장소. 각자 자기 계정에 저장되고, 주인이 공유하면 대원 모두가 본다
     match /spots/{id} {
-      allow read: if signedIn() && (resource.data.owner == request.auth.uid || resource.data.shared == true || isAdmin());
+      // 아직 없는 문서를 확인할 때(resource == null)도 막지 않아야 저장·합치기가 된다
+      allow read: if signedIn() && (resource == null || resource.data.owner == request.auth.uid || resource.data.shared == true || isAdmin());
       allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
       allow update: if signedIn() && (resource.data.owner == request.auth.uid
         || (resource.data.shared == true && request.resource.data.owner == resource.data.owner && request.resource.data.shared == true));
