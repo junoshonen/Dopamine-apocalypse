@@ -23,17 +23,28 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 낙서장: 로그인한 사람은 읽고 쓰고, 자기 낙서는 지울 수 있다
-    match /scribbles/{id} {
+    // 광장: 로그인한 대원은 읽고 붙이고, 자기 쪽지는 지울 수 있다
+    match /square/{id} {
       allow read: if signedIn();
       allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // 원탁 > 낙서장: 관리자만
+    match /scribbles/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 4000
         && request.resource.data.processed == false;
       allow update: if isAdmin();
-      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
     }
 
     // 일대기: 누구나 읽고, 관리자만 고친다
@@ -42,7 +53,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 원탁: 관리자만
+    // 원탁 > 회의록: 관리자만
     match /roundtable/{id} {
       allow read, write: if isAdmin();
     }

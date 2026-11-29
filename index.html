@@ -147,8 +147,8 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
     <div id="auth"></div>
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="메뉴">
-    <button class="tab" role="tab" id="t-scribble" data-view="scribble">낙서장</button>
     <button class="tab" role="tab" id="t-chronicle" data-view="chronicle">일대기</button>
+    <button class="tab" role="tab" id="t-square" data-view="square">광장</button>
     <button class="tab admin" role="tab" id="t-roundtable" data-view="roundtable">원탁</button>
   </nav>
 </header>
@@ -160,36 +160,8 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 </div>
 
 <main class="wrap">
-  <!-- 낙서장 -->
-  <section class="view band" id="v-scribble" role="tabpanel" aria-labelledby="t-scribble">
-    <div class="sect">
-      <h2>낙서장</h2>
-      <p class="lead">떠오르는 건 뭐든 막 던지세요. 정리는 Claude가 해서 일대기와 원탁에 옮겨 둡니다. 정리된 쪽지에는 도장이 찍혀요.</p>
-      <div class="win pad compose">
-        <label for="scribbleText" class="note">쪽지 쓰기 · 세계관, 프로그램, 음악, 장소, 사람, 아무 말</label>
-        <textarea id="scribbleText" maxlength="4000" placeholder="예) 격리함을 탄약 상자처럼 생긴 철제 박스로 바꾸면 어때"></textarea>
-        <div class="row"><button class="btn" id="throwBtn" type="button">던지기</button><span class="note" id="throwHint"></span><span class="sp"></span><span class="note" id="count">0 / 4000</span></div>
-      </div>
-      <div class="filters" role="group" aria-label="쪽지 거르기">
-        <button class="chip" data-f="all" aria-pressed="true">전체</button>
-        <button class="chip" data-f="wait" aria-pressed="false">정리 대기</button>
-        <button class="chip" data-f="done" aria-pressed="false">정리됨</button>
-        <button class="chip" data-f="mine" aria-pressed="false">내 쪽지</button>
-      </div>
-      <div class="notes" id="notes"></div>
-    </div>
-  </section>
-
   <!-- 일대기 -->
   <section class="view band" id="v-chronicle" role="tabpanel" aria-labelledby="t-chronicle">
-    <div class="sect">
-      <h2>생존자 지도</h2>
-      <p class="lead">도파민 아포칼립스를 세운 세 사람에서 시작해, 연결된 생존자들이 바깥으로 퍼져 나갑니다. 사람을 누르면 그 사람이 폐허에서 살아가는 방식이 나옵니다.</p>
-      <div class="map">
-        <div class="win fig" id="mapFig"><svg id="mapSvg" role="img" aria-label="생존자 관계 지도"></svg></div>
-        <div class="win pad" id="profile"></div>
-      </div>
-    </div>
     <div class="sect grid2">
       <div>
         <h2>세계관</h2>
@@ -215,21 +187,53 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
     </div>
   </section>
 
-  <!-- 원탁 (관리자) -->
-  <section class="view band" id="v-roundtable" role="tabpanel" aria-labelledby="t-roundtable">
+  <!-- 광장 -->
+  <section class="view band" id="v-square" role="tabpanel" aria-labelledby="t-square">
     <div class="sect">
-      <h2>원탁</h2>
-      <p class="lead">관리자만 들어오는 회의실. 날짜, 섭외, 견적, 물류, 안전처럼 세계관 바깥의 실무를 여기 적습니다.</p>
-      <div class="rt">
-        <div class="win pad">
-          <div class="row" style="margin:0 0 10px"><select id="rtCat" aria-label="분류 거르기"></select><button class="btn sm" id="rtNew" type="button">새 자료</button></div>
-          <ul class="rtlist" id="rtList"></ul>
-          <div id="rtSeed"></div>
-        </div>
-        <div class="win pad" id="rtEditor"></div>
+      <h2>생존자 지도</h2>
+      <p class="lead">도파민 아포칼립스를 세운 세 사람에서 시작해, 연결된 생존자들이 바깥으로 퍼져 나갑니다. 사람을 누르면 그 사람이 폐허에서 살아가는 방식이 나옵니다.</p>
+      <div class="map">
+        <div class="win fig" id="mapFig"><svg id="mapSvg" role="img" aria-label="생존자 관계 지도"></svg></div>
+        <div class="win pad" id="profile"></div>
       </div>
     </div>
-    <div class="sect grid2">
+    <div class="sect">
+      <h2>광장</h2>
+      <p class="lead">대원들이 생각을 나누는 곳. 오늘 무엇을 다시 세웠는지, 요즘 붙잡고 있는 생각이 뭔지 쪽지로 붙여 두세요.</p>
+      <div class="win pad compose">
+        <label for="postText" class="note">광장에 생각 붙이기</label>
+        <textarea id="postText" maxlength="2000" placeholder="예) 멸망 4일차. 오늘은 미적분 단원 하나를 끝냈다."></textarea>
+        <div class="row"><button class="btn" id="postBtn" type="button">붙이기</button><span class="note" id="postHint"></span></div>
+      </div>
+      <div class="notes" id="posts" style="margin-top:24px"></div>
+    </div>
+  </section>
+
+  <!-- 원탁 (관리자) -->
+  <section class="view band" id="v-roundtable" role="tabpanel" aria-labelledby="t-roundtable">
+    <p class="lead" style="margin-bottom:10px">원탁 · 관리자만 들어오는 회의실</p>
+    <div class="filters" role="tablist" aria-label="원탁 메뉴" style="margin-top:0">
+      <button class="chip sub" role="tab" data-sub="scribble" aria-pressed="true">낙서장</button>
+      <button class="chip sub" role="tab" data-sub="minutes" aria-pressed="false">회의록</button>
+    </div>
+    <div id="sub-scribble">
+    <div class="sect">
+      <h2>낙서장</h2>
+      <p class="lead">떠오르는 건 뭐든 막 던지세요. 정리는 Claude가 해서 세계관은 일대기로, 실무는 회의록으로 옮겨 둡니다. 정리된 쪽지에는 도장이 찍혀요.</p>
+      <div class="win pad compose">
+        <label for="scribbleText" class="note">쪽지 쓰기 · 세계관, 프로그램, 음악, 장소, 사람, 아무 말</label>
+        <textarea id="scribbleText" maxlength="4000" placeholder="예) 격리함을 탄약 상자처럼 생긴 철제 박스로 바꾸면 어때"></textarea>
+        <div class="row"><button class="btn" id="throwBtn" type="button">던지기</button><span class="note" id="throwHint"></span><span class="sp"></span><span class="note" id="count">0 / 4000</span></div>
+      </div>
+      <div class="filters" role="group" aria-label="쪽지 거르기">
+        <button class="chip" data-f="all" aria-pressed="true">전체</button>
+        <button class="chip" data-f="wait" aria-pressed="false">정리 대기</button>
+        <button class="chip" data-f="done" aria-pressed="false">정리됨</button>
+        <button class="chip" data-f="mine" aria-pressed="false">내 쪽지</button>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
+    <div class="sect">
       <div>
         <h2>Claude 연동</h2>
         <div class="win pad">
@@ -240,13 +244,29 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
           </ol>
         </div>
       </div>
-      <div>
+    </div>
+    </div>
+    <div id="sub-minutes" hidden>
+    <div class="sect">
+      <h2>회의록</h2>
+      <p class="lead">날짜, 섭외, 견적, 물류, 안전처럼 세계관 바깥의 실무를 여기 적습니다.</p>
+      <div class="rt">
+        <div class="win pad">
+          <div class="row" style="margin:0 0 10px"><select id="rtCat" aria-label="분류 거르기"></select><button class="btn sm" id="rtNew" type="button">새 자료</button></div>
+          <ul class="rtlist" id="rtList"></ul>
+          <div id="rtSeed"></div>
+        </div>
+        <div class="win pad" id="rtEditor"></div>
+      </div>
+    </div>
+    <div class="sect">
         <h2>관리자 임명</h2>
         <div class="win pad">
           <p class="note" style="margin-top:0">한 번이라도 로그인한 사람이 여기 나타납니다. 관리자는 원탁에 들어오고, 다른 사람을 관리자로 임명할 수 있습니다.</p>
           <ul class="users" id="users"></ul>
         </div>
       </div>
+    </div>
     </div>
   </section>
 </main>
@@ -257,28 +277,30 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
   <div class="parch scroll-doc">
     <button class="close" id="closeGuide" type="button" aria-label="닫기">X</button>
     <h2>생존자 네트워크 설명서</h2>
-    <p>도파민 아포칼립스의 재건대원들이 각자 폐허에서 살아가는 방식을 남기고 서로 이어지는 곳입니다. 대원은 낙서를 던지고 서사를 읽고, 관리자는 원탁에서 실무를 꾸립니다.</p>
+    <p>도파민 아포칼립스의 재건대원들이 각자 폐허에서 살아가는 방식을 남기고 서로 이어지는 곳입니다. 누구나 일대기에서 서사를 읽고 광장에서 서로 이어지며, 관리자는 원탁에서 낙서를 던지고 실무를 꾸립니다.</p>
     <div class="ptabs" role="tablist">
       <button class="ptab" role="tab" aria-selected="true" data-g="user">일반 이용자</button>
       <button class="ptab" role="tab" aria-selected="false" data-g="admin">관리자</button>
     </div>
     <div data-gp="user">
       <h3>들어오기</h3>
-      <ol><li>오른쪽 위 <b>구글로 입장</b>을 누르고 구글 계정을 고릅니다.</li><li>일대기는 로그인하지 않아도 볼 수 있습니다. 낙서장은 로그인한 대원만 읽고 씁니다.</li></ol>
-      <h3>낙서장</h3>
-      <ol><li>떠오른 걸 쪽지 칸에 적고 <b>던지기</b>를 누릅니다. 완성된 문장일 필요 없습니다.</li><li>던진 쪽지는 모두가 볼 수 있고, 내 쪽지는 X로 지울 수 있습니다.</li><li>Claude가 정리한 쪽지에는 붉은 <b>정리됨</b> 도장이 찍힙니다. 위쪽 버튼으로 정리 대기 / 정리됨 / 내 쪽지만 볼 수 있습니다.</li></ol>
+      <ol><li>오른쪽 위 <b>구글로 입장</b>을 누르고 구글 계정을 고릅니다.</li><li>일대기는 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
       <h3>일대기</h3>
-      <ul><li><b>생존자 지도</b>: 가운데 삼각형은 만든 사람 셋입니다. 이어진 사람을 누르면 역할, 서사, 특징이 나옵니다.</li><li><b>세계관 · 연대기 · 거점 · 아이디어 도감 · 용어집</b>: 낙서가 정리되면 여기에 쌓입니다.</li></ul>
+      <ul><li>도파민 아포칼립스의 서사가 쌓이는 곳입니다. 세계관과 거점의 규칙, 연대기, 재건 거점 회차, 아이디어 도감, 용어집을 볼 수 있습니다.</li></ul>
+      <h3>광장</h3>
+      <ol><li><b>생존자 지도</b>: 가운데 삼각형은 만든 사람 셋입니다. 이어진 사람을 누르면 그 사람이 폐허에서 살아가는 방식(역할, 서사, 특징)이 나옵니다.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
     </div>
     <div data-gp="admin" hidden>
       <h3>관리자가 되는 법</h3>
-      <ol><li>최고 관리자는 소유자 계정 하나입니다.</li><li>다른 사람은 먼저 한 번 로그인해야 합니다. 그 뒤 관리자가 원탁의 <b>관리자 임명</b>에서 임명합니다. 해제도 같은 곳에서 합니다.</li><li>관리자가 되면 메뉴에 <b>원탁</b>이 나타납니다.</li></ol>
-      <h3>원탁: 회의 자료</h3>
-      <ol><li><b>새 자료</b>로 회의록, 행사 기획, 섭외, 물류, 안전 자료를 만듭니다. 분류를 고르고 저장합니다.</li><li>목록에서 자료를 눌러 고치거나 지웁니다. 마지막으로 고친 사람과 시각이 남습니다.</li><li>처음이라 비어 있으면 <b>기획서 #001로 채우기</b>를 눌러 시작 자료를 넣습니다.</li></ol>
+      <ol><li>최고 관리자는 소유자 계정 하나입니다.</li><li>다른 사람은 먼저 한 번 로그인해야 합니다. 그 뒤 관리자가 원탁 &gt; 회의록 아래 <b>관리자 임명</b>에서 임명합니다. 해제도 같은 곳에서 합니다.</li><li>관리자가 되면 메뉴에 <b>원탁</b>이 나타납니다.</li></ol>
+      <h3>원탁 &gt; 낙서장</h3>
+      <ol><li>떠오른 걸 쪽지 칸에 막 적고 <b>던지기</b>를 누릅니다. 관리자끼리만 봅니다.</li><li>Claude가 정리한 쪽지에는 붉은 <b>정리됨</b> 도장이 찍힙니다.</li></ol>
       <h3>Claude 연동: 낙서 정리하기</h3>
-      <ol><li>원탁의 <b>정리할 낙서 복사</b>를 누릅니다.</li><li>Claude 채팅에 붙여 넣고 "정리해줘"라고 합니다.</li><li>Claude가 세계관에 맞는 건 일대기로, 실무는 원탁 자료로 나눠 결과 덩어리를 줍니다.</li><li>그 덩어리를 붙여 넣고 <b>정리 결과 반영</b>을 누르면 일대기와 원탁이 바뀌고 쪽지에 도장이 찍힙니다.</li></ol>
+      <ol><li>낙서장 아래 <b>정리할 낙서 복사</b>를 누릅니다.</li><li>Claude 채팅에 붙여 넣고 "정리해줘"라고 합니다.</li><li>Claude가 세계관은 일대기로, 실무는 회의록으로 나눠 결과 덩어리를 줍니다.</li><li>그 덩어리를 붙여 넣고 <b>정리 결과 반영</b>을 누르면 일대기와 회의록이 바뀌고 쪽지에 도장이 찍힙니다.</li></ol>
+      <h3>원탁 &gt; 회의록</h3>
+      <ol><li><b>새 자료</b>로 회의록, 행사 기획, 섭외, 물류, 안전, 예산 자료를 만들고 분류를 골라 저장합니다.</li><li>목록에서 자료를 눌러 고치거나 지웁니다. 마지막으로 고친 사람과 시각이 남습니다.</li><li>비어 있으면 <b>기획서 #001로 채우기</b>를 눌러 시작 자료를 넣습니다.</li></ol>
       <h3>생존자 지도 고치기</h3>
-      <ul><li>지도에서 사람을 누르면 관리자에게 <b>고치기</b> 칸이 열립니다. 역할, 서사, 특징을 적고 저장합니다.</li><li><b>이어진 생존자 추가</b>로 새 사람과 관계를 적으면 그 사람 바깥으로 가지가 뻗습니다.</li></ul>
+      <ul><li>광장의 지도에서 사람을 누르면 관리자에게 <b>고치기</b> 칸이 열립니다. 역할, 서사, 특징을 적고 저장합니다.</li><li><b>이어진 생존자 추가</b>로 새 사람과 관계를 적으면 그 사람 바깥으로 가지가 뻗습니다.</li></ul>
     </div>
   </div>
 </dialog>
