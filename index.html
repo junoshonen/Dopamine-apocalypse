@@ -24,7 +24,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 a{color:var(--ink)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 /* 머리 */
-header{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:3px solid var(--line)}
+header{position:sticky;top:0;z-index:1100;background:var(--bg2);border-bottom:3px solid var(--line)}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px}
 .logo{font-weight:700;font-size:22px;letter-spacing:1px;line-height:1.1}
 .logo small{display:block;font-weight:400;font-size:13px;color:var(--dim);letter-spacing:0}
@@ -147,7 +147,7 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 .watch{max-width:420px;margin:0 auto}
 #radarSvg{width:100%;height:auto;display:block}
 .blip:focus{outline:none}.blip:focus-visible text{text-decoration:underline}
-#exMap{height:420px;border:3px solid var(--line);background:#1c1d20}
+#exMap{height:420px;border:3px solid var(--line);background:#1c1d20;position:relative;z-index:0;isolation:isolate}
 .leaflet-container{font-family:Galmuri,sans-serif}
 .pin{background:none;border:0}
 .pin-g{display:block;width:22px;height:22px;line-height:20px;text-align:center;background:#1c1d20;color:#f4f4f2;border:2px solid #f4f4f2;font-size:12px}

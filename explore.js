@@ -341,7 +341,7 @@ function renderAgent() {
   if (!X.adminOn) { box.hidden = true; return; }
   box.hidden = false;
   const site = "https://github.com/junoshonen/Dopamine-apocalypse/blob/main/scout/AGENT.md";
-  const order = X.token ? `너는 Dopamine Apocalypse 장소 탐색 에이전트다.\n1) ${site} 를 읽고 그대로 따른다.\n2) 연결 키: ${X.token}\n3) 사이트 탐험 탭의 '대기' 탐색 요청을 하나 골라, 조건대로 장소를 찾고 결과를 보낸다.` : "";
+  const order = X.token ? `너는 Dopamine Apocalypse 장소 탐색 에이전트다.\n1) ${site} 를 읽고 그대로 따른다.\n2) 연결 키: ${X.token}\n3) 내가 정해 주는 지역을 설명서의 방법대로 꼼꼼히 조사하고, 찾은 장소를 사이트로 보낸다.` : "";
   box.innerHTML = `<h3>외부 에이전트 연결 <span class="badge">관리자 · 선택</span></h3>
     <p class="note" style="margin-top:0">탐색은 사이트의 탐색 엔진이 합니다. 다른 사람 컴퓨터의 에이전트(Claude Code, Codex 등)도 같이 찾게 하려면 아래 지시문을 주세요. 키가 새면 새로 발급하세요.</p>
     ${X.token ? `<textarea id="agOrder" readonly style="width:100%;min-height:120px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:14px">${D().esc(order)}</textarea>
