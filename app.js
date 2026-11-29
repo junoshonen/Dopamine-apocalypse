@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130025236";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130025236";
-import * as SO from "./social.js?v=1130025236";
-import * as EX from "./explore.js?v=1130025236";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130025459";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130025459";
+import * as SO from "./social.js?v=1130025459";
+import * as EX from "./explore.js?v=1130025459";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -439,7 +439,7 @@ function renderDesk() {
   if (me) me.textContent = u ? (S.profile?.nick || "내 프로필") : "구글로 등록";
   $("#deskWho").textContent = u ? `접속자: ${myName()}${S.admin ? " · 관리자" : ""}` : "익명 접속";
   const c = S.chronicle, last = (c.records || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
+  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험 검색을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
 }
 function setTask(minimized) {
   const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", chronicle: "일대기", roundtable: "원탁" };

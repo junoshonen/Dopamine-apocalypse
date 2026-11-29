@@ -281,6 +281,7 @@ async function runSearch(f, c, label) {
 }
 async function search(useMe) {
   const { toast } = D(), f = readReqForm();
+  if (!D().S.user) { toast("탐색은 구글로 등록한 대원만 할 수 있어요. 오른쪽 위 '구글로 등록'을 눌러 주세요."); $("#exGate").classList.remove("blink"); void $("#exGate").offsetWidth; $("#exGate").classList.add("blink"); return; }
   if (!f.kinds.length) return toast("종류를 하나 이상 골라 주세요.");
   if (!useMe && !f.place) return toast("지역을 적거나 '내 위치에서 탐색'을 눌러 주세요.");
   const btns = [$("#rqSend"), $("#rqMe")]; btns.forEach((b) => b.disabled = true);
@@ -406,8 +407,8 @@ export async function admin(on) {
 }
 export function render() {
   const { S } = D(), on = !!(S.fb && S.user);
-  $("#exGate").hidden = on; $("#exBody").hidden = !on;
-  if (on) setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); drawRadar(); }, 50);
+  $("#exGate").hidden = on; $("#exBody").hidden = false;
+  setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); drawRadar(); }, 50);
 }
 
 /* ───── 화면 연결 (한 번) ───── */
