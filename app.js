@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130021912";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130021912";
-import * as SO from "./social.js?v=1130021912";
-import * as EX from "./explore.js?v=1130021912";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022142";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022142";
+import * as SO from "./social.js?v=1130022142";
+import * as EX from "./explore.js?v=1130022142";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -81,6 +81,9 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => s
 const VIEWS = ["square", "explore", "chronicle", "roundtable"];
 function route() {
   let v = location.hash.slice(1);
+  const desk = !v || v === "desktop";
+  document.body.classList.toggle("on-desk", desk);
+  if (desk) { renderDesk(); return; }
   if (v === "minutes" || v === "room") v = "room";
   if (v === "scribble" || v === "room") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
@@ -402,6 +405,45 @@ $("#regSave").addEventListener("click", async () => {
   } catch (e) { $("#regMsg").textContent = "저장 실패: " + (e.code || e.message); }
 });
 
+/* ───── 접속 화면과 바탕화면 ───── */
+function renderDesk() {
+  const u = S.user, me = $("#deskMe span");
+  if (me) me.textContent = u ? (S.profile?.nick || "내 프로필") : "구글로 입장";
+  $("#deskWho").textContent = u ? `접속자: ${myName()}${S.admin ? " · 관리자" : ""}` : "익명 접속";
+  const c = S.chronicle, last = (c.records || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 입장하면 광장과 탐험을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
+}
+function drawDeskBg() { const src = $("#sceneSvg"); if (src) $("#deskBg").innerHTML = src.innerHTML; }
+setInterval(() => { const d = new Date(); $("#deskClock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }, 1000);
+document.querySelectorAll(".ico").forEach((b) => b.addEventListener("click", () => {
+  const g = b.dataset.go;
+  if (g === "guide") return guide.showModal();
+  if (g === "me") return S.user ? openReg(false) : login();
+  location.hash = g;
+}));
+$("#toDesk").addEventListener("click", () => { location.hash = "desktop"; });
+$("#toDesk").addEventListener("keydown", (e) => { if (e.key === "Enter") location.hash = "desktop"; });
+async function bootScreen() {
+  let seen = false; try { seen = sessionStorage.getItem("da-boot") === "1"; } catch {}
+  if (seen || location.hash && location.hash !== "#desktop") return;
+  try { sessionStorage.setItem("da-boot", "1"); } catch {}
+  const box = $("#boot"), log = $("#bootLog"); box.hidden = false;
+  let skip = false; const stop = () => { skip = true; }; box.addEventListener("click", stop); addEventListener("keydown", stop, { once: true });
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, skip ? 0 : ms));
+  const line = async (html, ms = 260) => { const p = document.createElement("p"); p.className = "ln"; p.innerHTML = html; log.appendChild(p); await wait(ms); return p; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  await line(`<span class="dim">$</span> connect survivor-net --via relay`, 380);
+  await line(`<span class="dim">[ 0.000]</span> 신호 찾는 중...`, 420);
+  for (const [i, n] of [["1", "폐허 중계소"], ["2", "고가 밑 안테나"], ["3", "서해 등대"]]) await line(`<span class="dim">[ 0.${i}21]</span> 중계 노드 ${i}/3 · ${n} ... <span class="ok">ok</span>`, 300);
+  await line(`<span class="dim">[ 1.402]</span> 도파민 필터 적용 ... <span class="ok">ok</span>`, 300);
+  await line(`<span class="dim">[ 1.877]</span> 감염 신호 차단 ... <span class="ok">ok</span>`, 300);
+  const bar = await line(`<span class="dim">[ 2.115]</span> 암호화 터널 <span class="bar">[··········]</span>`, 0);
+  for (let k = 1; k <= 10; k++) { bar.querySelector(".bar").textContent = `[${"■".repeat(k)}${"·".repeat(10 - k)}]`; await wait(reduce ? 0 : 70); }
+  await line(`<span class="dim">[ 2.903]</span> 신원 확인 ... <span class="hot">${esc(S.user ? myName() : "익명 생존자")}</span>`, 360);
+  await line(`<div class="grant">ACCESS GRANTED</div>`, 700);
+  box.hidden = true; log.innerHTML = "";
+}
+
 /* ───── 새 버전 알림 ───── */
 {
   const mine = (document.querySelector('script[src^="app.js"]')?.getAttribute("src").split("v=")[1]) || "";
@@ -439,7 +481,7 @@ document.querySelectorAll(".ptab").forEach((t) => t.addEventListener("click", ()
 function stopAll() { S.unsubs.forEach((u) => u()); S.unsubs = []; }
 async function boot() {
   window.DA = { S, toast, esc, fmt, login, openReg }; EX.wire(); SO.wire();
-  drawScene(); route(); renderAuth(); renderNotes(); renderPosts(); renderChronicle();
+  drawScene(); drawDeskBg(); bootScreen(); route(); renderAuth(); renderNotes(); renderPosts(); renderChronicle();
   if (!firebaseConfig) return;
   try {
     const [app, auth, fs] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
@@ -463,7 +505,7 @@ async function boot() {
     EX.start(); EX.render(); SO.start();
     setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
     S.fb.getDoc(doc(db, "profiles", u.uid)).then((d) => {
-      S.profile = d.exists() ? d.data() : null; renderAuth();
+      S.profile = d.exists() ? d.data() : null; renderAuth(); renderDesk();
       if (!S.profile?.nick) openReg(true);
     }).catch(() => {});
     S.fb.getDoc(doc(db, "users", u.uid)).then((d) => { S.meCrew = d.data()?.crewId || null; S.myReal = d.data()?.realName || ""; S.hub = null; S.sel = null; drawMap(); renderProfile(); }).catch(() => {});
@@ -476,6 +518,7 @@ async function boot() {
       S.admin = on; document.body.classList.toggle("is-admin", on);
       renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
       if (on) startAdmin();
+      renderDesk();
       EX.admin(on);
     };
     if (isOwner) setAdmin(true);

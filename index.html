@@ -173,6 +173,29 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 .kinds{display:flex;gap:14px;flex-wrap:wrap}.kinds label{color:var(--ink);display:flex;gap:6px;align-items:center}
 .kinds input{width:18px;height:18px;accent-color:#f4f4f2}
 @media(max-width:860px){.ex{grid-template-columns:minmax(0,1fr)}.form2{grid-template-columns:minmax(0,1fr)}#exMap{height:320px}}
+/* 부팅·바탕화면 */
+#boot{position:fixed;inset:0;z-index:3000;background:#0b0c0d;color:#cfd1d4;font:15px/1.7 Galmuri,monospace;padding:clamp(18px,5vw,60px);overflow:hidden;cursor:pointer}
+#boot .ln{white-space:pre-wrap;margin:0}
+#boot .ok{color:#f4f4f2}#boot .dim{color:#6b6d72}#boot .hot{color:#ff7a3d}
+#boot .bar{display:inline-block;letter-spacing:2px}
+#boot .cur{display:inline-block;width:10px;height:18px;background:#f4f4f2;vertical-align:-3px;animation:blink 1s steps(2) infinite}
+#boot .grant{margin-top:18px;font-size:clamp(22px,4vw,34px);font-weight:700;color:#f4f4f2;letter-spacing:3px}
+#boot .skip{position:absolute;right:20px;bottom:16px;color:#6b6d72;font-size:13px}
+#desk{position:fixed;inset:0;z-index:2000;display:none;background:#1d1e21;overflow:hidden}
+body.on-desk #desk{display:block}body.on-desk>header,body.on-desk>main,body.on-desk>footer,body.on-desk>.scene{display:none}
+#desk svg.bg{position:absolute;inset:0;width:100%;height:100%;shape-rendering:crispEdges}
+#desk .shade{position:absolute;inset:0;background:linear-gradient(#0008,#0002 40%,#0006)}
+.icons{position:absolute;top:18px;left:18px;bottom:64px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,108px);gap:10px 18px;align-content:start}
+.ico{width:96px;background:none;border:2px solid transparent;color:#f4f4f2;cursor:pointer;padding:8px 4px;text-align:center;font-size:14px;text-shadow:2px 2px 0 #000}
+.ico svg{width:48px;height:48px;display:block;margin:0 auto 6px;shape-rendering:crispEdges;filter:drop-shadow(3px 3px 0 #000a)}
+.ico:hover,.ico:focus-visible{border-color:#f4f4f2;background:#1c1d2099;outline:none}
+.ico.admin{display:none}body.is-admin .ico.admin{display:block}
+.bar0{position:absolute;left:0;right:0;bottom:0;height:52px;background:#1c1d20;border-top:3px solid #f4f4f2;display:flex;align-items:center;gap:10px;padding:0 10px}
+.bar0 .start{font-weight:700;letter-spacing:1px}
+.bar0 .clock{margin-left:auto;font-size:15px;border:2px solid #5c5e65;padding:4px 10px}
+.deskwin{position:absolute;right:24px;top:24px;width:min(360px,calc(100% - 48px))}
+@media(max-width:600px){.bar0 .start{font-size:13px;white-space:nowrap}#deskWho{display:none}.icons{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;right:18px}.ico{width:auto}.deskwin{display:none}}
+.logo{cursor:pointer}
 @keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:860px){.map,.rt,.grid2{grid-template-columns:minmax(0,1fr)}.rt textarea{min-height:260px}}
@@ -180,9 +203,24 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 </style>
 </head>
 <body>
+<div id="boot" role="dialog" aria-label="접속 중" hidden><div id="bootLog"></div><span class="skip">누르면 건너뛰기</span></div>
+<div id="desk" role="main" aria-label="바탕화면">
+  <svg class="bg" id="deskBg" viewBox="0 0 192 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="shade"></div>
+  <nav class="icons" aria-label="바탕화면 아이콘">
+    <button class="ico" data-go="square" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="9" width="14" height="6" fill="#a6a8ae"/><rect x="3" y="3" width="3" height="3" fill="#f4f4f2"/><rect x="2" y="6" width="5" height="5" fill="#f4f4f2"/><rect x="10" y="3" width="3" height="3" fill="#f4f4f2"/><rect x="9" y="6" width="5" height="5" fill="#f4f4f2"/><rect x="6" y="2" width="4" height="3" fill="#ff7a3d"/></svg>광장</button>
+    <button class="ico" data-go="explore" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#1c1d20"/><rect x="1" y="4" width="1" height="8" fill="#f4f4f2"/><rect x="14" y="4" width="1" height="8" fill="#f4f4f2"/><rect x="4" y="1" width="8" height="1" fill="#f4f4f2"/><rect x="4" y="14" width="8" height="1" fill="#f4f4f2"/><rect x="2" y="2" width="2" height="2" fill="#f4f4f2"/><rect x="12" y="2" width="2" height="2" fill="#f4f4f2"/><rect x="2" y="12" width="2" height="2" fill="#f4f4f2"/><rect x="12" y="12" width="2" height="2" fill="#f4f4f2"/><rect x="7" y="7" width="2" height="2" fill="#f4f4f2"/><rect x="8" y="4" width="1" height="4" fill="#ff7a3d"/><rect x="9" y="3" width="1" height="2" fill="#ff7a3d"/><rect x="4" y="9" width="2" height="2" fill="#a6a8ae"/><rect x="10" y="10" width="2" height="2" fill="#a6a8ae"/></svg>탐험</button>
+    <button class="ico" data-go="chronicle" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#a6a8ae"/><rect x="3" y="2" width="10" height="12" fill="#f4f4f2"/><rect x="2" y="2" width="2" height="12" fill="#ff7a3d"/><rect x="5" y="5" width="6" height="1" fill="#1c1d20"/><rect x="5" y="8" width="6" height="1" fill="#1c1d20"/><rect x="5" y="11" width="4" height="1" fill="#1c1d20"/></svg>일대기</button>
+    <button class="ico admin" data-go="roundtable" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="6" width="10" height="4" fill="#a6a8ae"/><rect x="2" y="7" width="12" height="2" fill="#f4f4f2"/><rect x="4" y="10" width="1" height="4" fill="#a6a8ae"/><rect x="11" y="10" width="1" height="4" fill="#a6a8ae"/><rect x="7" y="2" width="2" height="3" fill="#f4f4f2"/><rect x="1" y="3" width="2" height="3" fill="#f4f4f2"/><rect x="13" y="3" width="2" height="3" fill="#f4f4f2"/></svg>원탁</button>
+    <button class="ico" data-go="guide" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#e6d3a3"/><rect x="2" y="2" width="12" height="2" fill="#cfb47a"/><rect x="2" y="12" width="12" height="2" fill="#cfb47a"/><rect x="5" y="6" width="6" height="1" fill="#3a2914"/><rect x="5" y="9" width="5" height="1" fill="#3a2914"/></svg>설명서</button>
+    <button class="ico" data-go="me" type="button" id="deskMe"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="#f4f4f2"/><rect x="3" y="4" width="4" height="5" fill="#a6a8ae"/><rect x="4" y="5" width="2" height="2" fill="#1c1d20"/><rect x="8" y="5" width="5" height="1" fill="#1c1d20"/><rect x="8" y="7" width="4" height="1" fill="#1c1d20"/><rect x="8" y="9" width="5" height="1" fill="#1c1d20"/><rect x="3" y="10" width="10" height="1" fill="#ff7a3d"/></svg><span>내 프로필</span></button>
+  </nav>
+  <div class="deskwin win pad" id="deskNote"></div>
+  <div class="bar0"><span class="start">▣ DOPAMINE APOCALYPSE</span><span class="note" id="deskWho"></span><span class="clock" id="deskClock">--:--</span></div>
+</div>
 <header>
   <div class="wrap top">
-    <div class="logo">DOPAMINE APOCALYPSE<small>생존자 네트워크 · 재건 거점 기록소</small></div>
+    <div class="logo" id="toDesk" role="link" tabindex="0" title="바탕화면으로">DOPAMINE APOCALYPSE<small>생존자 네트워크 · 재건 거점 기록소</small></div>
     <div class="sp"></div>
     <button class="btn sm" id="openGuide" type="button">설명서</button>
     <div id="auth"></div>
@@ -404,6 +442,8 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
       <ol><li>오른쪽 위 <b>구글로 입장</b>을 누르고 구글 계정을 고릅니다.</li><li>일대기는 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
       <h3>일대기</h3>
       <ul><li>이 세계의 설정, 이 세계의 규칙, 그리고 재건의 기록이 쌓이는 곳입니다.</li></ul>
+      <h3>바탕화면</h3>
+      <ul><li>사이트에 들어오면 생존자 네트워크에 접속하는 화면이 지나가고 바탕화면이 떠요. 화면을 누르면 접속 장면을 건너뛸 수 있어요.</li><li>아이콘을 눌러 광장, 탐험, 일대기, 설명서로 들어가고, 위쪽 DOPAMINE APOCALYPSE 글자를 누르면 바탕화면으로 돌아와요.</li></ul>
       <h3>탐험</h3>
       <ol><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울려요.</li><li>탐색 결과는 내 화면에만 떠요. 나만의 검색 엔진이에요. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있어요.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있어요.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하세요.</li></ol>
       <h3>광장</h3>
@@ -452,6 +492,6 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1130021912"></script>
+<script type="module" src="app.js?v=1130022142"></script>
 </body>
 </html>
