@@ -1,6 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130015429";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130015429";
-import * as EX from "./explore.js?v=1130015429";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130015959";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130015959";
+import * as SO from "./social.js?v=1130015959";
+import * as EX from "./explore.js?v=1130015959";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -212,127 +213,9 @@ function renderChronicle() {
   drawMap(); renderProfile();
 }
 
-// 마인드맵: 가운데는 나(로그인한 사람과 연결된 인물), 이어진 사람들이 바깥 고리로 퍼진다
-const nameOf = (p) => (p.uid && S.profiles?.[p.uid]?.nick) || p.name;
-const realOf = (p) => { const pr = p.uid && S.profiles?.[p.uid]; return pr ? (pr.showReal && pr.real ? pr.real : "") : ""; };
-function hub() {
-  const crew = S.chronicle.crew;
-  if (S.hub && crew.some((p) => p.id === S.hub)) return S.hub;
-  if (S.meCrew && crew.some((p) => p.id === S.meCrew)) return S.meCrew;
-  return (crew.find((p) => p.core) || crew[0])?.id;
-}
-function layout(W, H) {
-  const crew = S.chronicle.crew, links = S.chronicle.links || [], center = hub();
-  const cx = W / 2, cy = H / 2, ring = Math.min(W, H) * 0.3;
-  const adj = {};
-  for (const l of links) { (adj[l.from] ||= []).push(l.to); (adj[l.to] ||= []).push(l.from); }
-  const pos = {};
-  if (!center) return pos;
-  pos[center] = { x: cx, y: cy, a: -Math.PI / 2, depth: 0 };
-  const first = (adj[center] || []).filter((k, i, arr) => arr.indexOf(k) === i && crew.some((p) => p.id === k));
-  first.forEach((k, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(first.length, 1); pos[k] = { x: cx + ring * Math.cos(a), y: cy + ring * Math.sin(a), a, depth: 1 }; });
-  let frontier = first, depth = 1;
-  while (frontier.length && depth < 6) {
-    const next = [], step = ring * 0.75, spread = Math.max(0.25, 0.9 / depth);
-    for (const id of frontier) {
-      const kids = (adj[id] || []).filter((k, i, arr) => arr.indexOf(k) === i && !pos[k] && !next.includes(k) && crew.some((p) => p.id === k));
-      kids.forEach((k, i) => {
-        const base = pos[id], a = base.a + (i - (kids.length - 1) / 2) * spread, d = ring + step * depth;
-        pos[k] = { x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), a, depth: depth + 1 };
-        next.push(k);
-      });
-    }
-    frontier = next; depth++;
-  }
-  crew.filter((p) => !pos[p.id]).forEach((p, i) => { pos[p.id] = { x: 60 + i * 100, y: H - 26, a: 0, depth: 9 }; });
-  for (const p of Object.values(pos)) { p.x = Math.max(54, Math.min(W - 54, p.x)); p.y = Math.max(26, Math.min(H - 26, p.y)); }
-  return pos;
-}
-function drawMap() {
-  const svg = $("#mapSvg"), W = svg.clientWidth, H = svg.clientHeight;
-  if (!W || !H) return;
-  const pos = layout(W, H), c = S.chronicle;
-  let s = "";
-  for (const l of c.links || []) {
-    const a = pos[l.from], b = pos[l.to]; if (!a || !b) continue;
-    const solid = c.crew.find((p) => p.id === l.from)?.core && c.crew.find((p) => p.id === l.to)?.core, hb = hub();
-    if (l.from === hb || l.to === hb) s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f4f4f2" stroke-width="2" stroke-dasharray="${solid ? "0" : "5 4"}"/>`;
-    else {
-      // 가운데를 거치지 않는 관계는 바깥으로 휘어 그린다
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, cxm = W / 2, cym = H / 2;
-      let vx = mx - cxm, vy = my - cym, L = Math.hypot(vx, vy);
-      if (L < 1) { vx = -(b.y - a.y); vy = b.x - a.x; L = Math.hypot(vx, vy) || 1; }
-      const bend = Math.min(W, H) * 0.42, qx = mx + vx / L * bend, qy = my + vy / L * bend;
-      s += `<path d="M${a.x},${a.y} Q${qx},${qy} ${b.x},${b.y}" fill="none" stroke="#a6a8ae" stroke-width="2" stroke-dasharray="${solid ? "0" : "5 4"}"/>`;
-    }
-    if (l.label) {
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, w = l.label.length * 13 + 12;
-      s += `<rect x="${mx - w / 2}" y="${my - 11}" width="${w}" height="20" fill="#2a2b2f"/><text x="${mx}" y="${my + 4}" fill="#a6a8ae" font-size="13" text-anchor="middle">${esc(l.label)}</text>`;
-    }
-  }
-  for (const p of c.crew) {
-    const q = pos[p.id]; if (!q) continue;
-    const isHub = p.id === hub(), label = nameOf(p), w = Math.max(84, label.length * 17 + 30) + (isHub ? 16 : 0), h = isHub ? 48 : p.core ? 40 : 32;
-    s += `<g class="node${S.sel === p.id ? " sel" : ""}" tabindex="0" role="button" aria-label="${esc(nameOf(p))}" data-id="${esc(p.id)}">
-      ${isHub ? `<rect x="${q.x - w / 2 - 6}" y="${q.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" fill="none" stroke="#a6a8ae" stroke-width="2" stroke-dasharray="3 3"/>` : ""}
-      <rect class="box" x="${q.x - w / 2}" y="${q.y - h / 2}" width="${w}" height="${h}" fill="${isHub ? "#f4f4f2" : "#1c1d20"}" stroke="#f4f4f2" stroke-width="${isHub || p.core ? 3 : 2}"/>
-      <text x="${q.x}" y="${q.y + 5}" fill="${isHub ? "#1c1d20" : "#f4f4f2"}" font-size="${isHub ? 17 : p.core ? 16 : 14}" font-weight="${isHub || p.core ? 700 : 400}" text-anchor="middle">${esc(label)}</text>
-      ${isHub && p.id === S.meCrew ? `<rect x="${q.x + w / 2 - 14}" y="${q.y - h / 2 - 12}" width="28" height="20" fill="#1c1d20" stroke="#f4f4f2" stroke-width="2"/><text x="${q.x + w / 2}" y="${q.y - h / 2 + 3}" fill="#f4f4f2" font-size="12" text-anchor="middle">나</text>` : ""}</g>`;
-  }
-  svg.innerHTML = s;
-  svg.querySelectorAll(".node").forEach((g) => {
-    const pick = () => { S.sel = g.dataset.id; S.hub = g.dataset.id; drawMap(); renderProfile(); };
-    g.addEventListener("click", pick);
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-  });
-}
-const mapRO = new ResizeObserver(() => drawMap()); mapRO.observe($("#mapFig"));
+function drawMap() { SO.draw(); }
+function renderProfile() { SO.panel(); }
 
-function renderProfile() {
-  const box = $("#profile"), c = S.chronicle, p = c.crew.find((x) => x.id === (S.sel || hub()));
-  if (!p) {
-    box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">가운데 세 사람이 도파민 아포칼립스를 세웠습니다. 이름을 눌러 그 사람이 폐허에서 살아가는 방식을 보세요.</p>`;
-    return;
-  }
-  const rel = (c.links || []).filter((l) => l.from === p.id || l.to === p.id).map((l) => {
-    const o = c.crew.find((x) => x.id === (l.from === p.id ? l.to : l.from));
-    return o ? `${nameOf(o)}${l.label ? ` (${l.label})` : ""}` : "";
-  }).filter(Boolean);
-  const v = (x) => x ? esc(x) : `<span class="empty">아직 비어 있음</span>`;
-  const back = S.meCrew && hub() !== S.meCrew ? `<div class="row" style="margin-top:0"><button class="btn sm" id="toMe" type="button">나를 가운데로</button></div>` : "";
-  box.innerHTML = back + `<h3>${esc(nameOf(p))}${p.core ? ` <span class="badge">창립</span>` : ""}${p.id === S.meCrew ? ` <span class="badge">나</span>` : ""}</h3>
-    <dl class="profile" style="margin:0">${realOf(p) ? `<dt>본명</dt><dd>${esc(realOf(p))}</dd>` : ""}<dt>역할</dt><dd>${v(p.role)}</dd><dt>서사</dt><dd>${v(p.story)}</dd>
-    <dt>특징</dt><dd>${p.traits?.length ? p.traits.map(esc).join(" · ") : v("")}</dd><dt>이어진 사람</dt><dd>${rel.length ? rel.map(esc).join(", ") : v("")}</dd>${p.source ? `<dt>출처</dt><dd class="note">${esc(p.source)}</dd>` : ""}</dl>
-    ${S.admin ? `<details class="edit" style="margin-top:16px"><summary class="btn sm" style="display:inline-block">고치기</summary>
-      <label for="pRole">역할</label><input id="pRole" value="${esc(p.role)}">
-      <label for="pStory">서사</label><textarea id="pStory">${esc(p.story)}</textarea>
-      <label for="pTraits">특징 (쉼표로 구분)</label><input id="pTraits" value="${esc((p.traits || []).join(", "))}">
-      <div class="row"><button class="btn sm" id="pSave" type="button">저장</button></div>
-      <h3 style="margin-top:20px">이어진 생존자 추가</h3>
-      <label for="nName">이름</label><input id="nName" placeholder="새 생존자 이름">
-      <label for="nRel">관계</label><input id="nRel" placeholder="예) 고등학교 동창, 기록병">
-      <div class="row"><button class="btn sm" id="nAdd" type="button">지도에 추가</button>${p.core ? "" : `<button class="btn sm" id="pDel" type="button">이 사람 지우기</button>`}</div></details>` : ""}`;
-  const tm = $("#toMe"); if (tm) tm.onclick = () => { S.hub = S.meCrew; S.sel = S.meCrew; drawMap(); renderProfile(); };
-  if (!S.admin) return;
-  $("#pSave").onclick = () => {
-    p.role = $("#pRole").value.trim(); p.story = $("#pStory").value.trim();
-    p.traits = $("#pTraits").value.split(",").map((x) => x.trim()).filter(Boolean);
-    saveChronicle("인물을 저장했어요.");
-  };
-  $("#nAdd").onclick = () => {
-    const name = $("#nName").value.trim(); if (!name) return toast("이름을 적어 주세요.");
-    const id = "p" + Date.now().toString(36);
-    c.crew.push({ id, name, core: false, role: "", story: "", traits: [] });
-    (c.links ||= []).push({ from: p.id, to: id, label: $("#nRel").value.trim() });
-    S.sel = id; saveChronicle(`${name} 님을 지도에 추가했어요.`);
-  };
-  const del = $("#pDel");
-  if (del) del.onclick = () => {
-    if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "정말 지울까?"; return; }
-    c.crew = c.crew.filter((x) => x.id !== p.id); c.links = (c.links || []).filter((l) => l.from !== p.id && l.to !== p.id);
-    S.sel = null; saveChronicle("지도에서 지웠어요.");
-  };
-}
 async function saveChronicle(msg) {
   S.chronicle.updated = today();
   renderChronicle();
@@ -502,6 +385,7 @@ function renderBotlog() {
 function openReg(first) {
   const d = $("#reg"), pr = S.profile || {};
   $("#regTitle").textContent = first ? "생존자 등록" : "내 프로필";
+  for (const k of ["prevJob", "role", "tools", "food", "hobby", "bio"]) $("#reg-" + k).value = pr[k] || "";
   $("#regNick").value = pr.nick || ""; $("#regReal").value = S.myReal || pr.real || ""; $("#regShow").checked = !!pr.showReal;
   $("#regClose").hidden = first; $("#regMsg").textContent = "";
   d.dataset.first = first ? "1" : ""; d.showModal(); $("#regNick").focus();
@@ -515,10 +399,11 @@ $("#regSave").addEventListener("click", async () => {
   const { db, doc, setDoc, serverTimestamp } = S.fb;
   try {
     // 본명은 보여 주기를 켰을 때만 공개 프로필에 쓰고, 아니면 본인·관리자만 보는 곳에 둔다
-    await setDoc(doc(db, "profiles", S.user.uid), { nick, real: showReal ? real : "", showReal: showReal && !!real, updatedAt: serverTimestamp() });
+    const extra = Object.fromEntries(["prevJob", "role", "tools", "food", "hobby", "bio"].map((k) => [k, $("#reg-" + k).value.trim().slice(0, 200)]));
+    await setDoc(doc(db, "profiles", S.user.uid), { nick, real: showReal ? real : "", showReal: showReal && !!real, ...extra, updatedAt: serverTimestamp() });
     await setDoc(doc(db, "users", S.user.uid), { nick, realName: real }, { merge: true }).catch(() => {});
     S.myReal = real;
-    S.profile = { nick, real, showReal: showReal && !!real }; $("#reg").close(); renderAuth(); drawMap(); renderProfile();
+    S.profile = { nick, real, showReal: showReal && !!real, ...extra }; $("#reg").close(); renderAuth(); drawMap(); renderProfile();
     toast(`${nick} 님, 생존자 네트워크에 등록됐어요.`);
   } catch (e) { $("#regMsg").textContent = "저장 실패: " + (e.code || e.message); }
 });
@@ -559,7 +444,7 @@ document.querySelectorAll(".ptab").forEach((t) => t.addEventListener("click", ()
 /* ───── Firebase ───── */
 function stopAll() { S.unsubs.forEach((u) => u()); S.unsubs = []; }
 async function boot() {
-  window.DA = { S, toast, esc, fmt, login }; EX.wire();
+  window.DA = { S, toast, esc, fmt, login, openReg }; EX.wire(); SO.wire();
   drawScene(); route(); renderAuth(); renderNotes(); renderPosts(); renderChronicle();
   if (!firebaseConfig) return;
   try {
@@ -579,9 +464,9 @@ async function boot() {
     stopAll(); S.user = u; S.profile = null; S.admin = false; S.meCrew = null; S.hub = null; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
-    EX.stop(); EX.render();
+    EX.stop(); EX.render(); SO.stop();
     if (!u) return;
-    EX.start(); EX.render();
+    EX.start(); EX.render(); SO.start();
     setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
     S.fb.getDoc(doc(db, "profiles", u.uid)).then((d) => {
       S.profile = d.exists() ? d.data() : null; renderAuth();

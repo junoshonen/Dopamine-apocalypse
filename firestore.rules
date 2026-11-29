@@ -25,6 +25,28 @@ service cloud.firestore {
         && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 16;
     }
 
+    // 생존자끼리의 관계: 요청 → 상대가 수락해야 이어진다. 둘 중 누구든 끊을 수 있다
+    match /relations/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.users
+        && request.resource.data.users.size() == 2
+        && request.resource.data.type == null
+        && request.resource.data.pending.from == request.auth.uid;
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.users
+        && request.resource.data.users == resource.data.users
+        && (
+          // 요청을 보내거나 취소하는 것 (관계 종류는 그대로)
+          (request.resource.data.type == resource.data.type
+            && (request.resource.data.pending == null || request.resource.data.pending.from == request.auth.uid))
+          // 상대가 보낸 요청을 수락하는 것
+          || (resource.data.pending != null && resource.data.pending.from != request.auth.uid
+            && request.resource.data.type == resource.data.pending.type && request.resource.data.pending == null)
+        );
+      allow delete: if signedIn() && request.auth.uid in resource.data.users;
+    }
+
     // 관리자 명단: 관리자만 추가·해제할 수 있다
     match /admins/{uid} {
       allow read: if signedIn();

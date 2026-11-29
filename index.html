@@ -155,6 +155,7 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
 .sat{position:relative;max-width:360px;display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1;border:2px solid var(--mid);overflow:hidden}
 .sat img{width:100%;height:100%;display:block}
 .sat-ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #ff3b30;border-radius:50%}
+.regf label{display:block;font-size:14px;margin-top:8px}.regf input{width:100%;padding:8px 10px;font-size:16px;background:#f6ecd0;border:2px solid #3a2914;color:#3a2914}
 .form2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px}
 .form2 label{display:block;font-size:14px;color:var(--dim)}
 .form2 input[type=text],.form2 input[type=number],.form2 select,#fStatus,#rdRadius{width:100%;background:#111214;border:2px solid var(--mid);padding:8px 10px;font-size:16px}
@@ -220,11 +221,15 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
   <section class="view band" id="v-square" role="tabpanel" aria-labelledby="t-square">
     <div class="sect">
       <h2>생존자 지도</h2>
-      <p class="lead">가운데에는 내가 있고, 나와 이어진 생존자들이 바깥으로 퍼져 나갑니다. 다른 사람을 누르면 그 사람이 가운데로 오고, 그 사람이 폐허에서 살아가는 방식이 나옵니다.</p>
+      <p class="lead">가운데에는 내가 있고, 나와 이어진 생존자들이 바깥으로 퍼져 나갑니다. 생존자를 찾거나 눌러서 친구로 추가하고, 원하면 가족·연인·부부·동료로 관계를 정하세요. 관계는 선으로 이어집니다.</p>
+      <div class="win pad" id="relReq" hidden style="margin-bottom:16px"></div>
+      <div class="row" style="margin:0 0 14px"><input id="pfSearch" type="search" placeholder="생존자 찾기 (닉네임)" aria-label="생존자 찾기" style="flex:1;min-width:200px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:16px"></div>
+      <div class="row" id="pfResults" style="margin:-6px 0 14px"></div>
       <div class="map">
         <div class="win fig" id="mapFig"><svg id="mapSvg" role="img" aria-label="생존자 관계 지도"></svg></div>
         <div class="win pad" id="profile"></div>
       </div>
+      <p class="note legend">선: <span style="color:#f4f4f2">── 친구</span> · <span style="color:#f4f4f2">══ 가족</span> · <span style="color:#ff7a3d">- - 연인</span> · <span style="color:#ff7a3d">━━ 부부</span> · <span style="color:#a6a8ae">··· 동료</span> · <span style="color:#a6a8ae">- - 요청 중</span></p>
     </div>
     <div class="sect">
       <h2>광장</h2>
@@ -400,7 +405,7 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
       <h3>탐험</h3>
       <ol><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울려요.</li><li>탐색 결과는 내 화면에만 떠요. 나만의 검색 엔진이에요. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있어요.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있어요.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하세요.</li></ol>
       <h3>광장</h3>
-      <ol><li><b>생존자 지도</b>: 로그인하면 <b>내가 가운데</b>에 오고, 나와 이어진 생존자들이 바깥으로 퍼져요. 다른 사람을 누르면 그 사람이 가운데로 오면서 역할, 서사, 특징이 나옵니다. <b>나를 가운데로</b>를 누르면 돌아와요.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
+      <ol><li><b>생존자 지도</b>: 로그인하면 <b>내가 가운데</b>에 오고, 나와 이어진 생존자들이 바깥으로 퍼져요. 다른 사람을 누르면 그 사람이 가운데로 오면서 역할, 서사, 특징이 나옵니다. <b>나를 가운데로</b>를 누르면 돌아와요.</li><li><b>생존자 찾기</b>에 닉네임을 치거나 지도에서 사람을 눌러 프로필을 봐요. <b>친구 추가</b>를 누르면 요청이 가고, 상대가 수락하면 선이 이어져요. 관계는 친구·가족·연인·부부·동료 중에 고를 수 있고, 나중에 <b>관계 바꾸기</b>도 돼요(이것도 상대가 수락해야 바뀌어요). <b>끊기</b>로 언제든 끊을 수 있어요.</li><li>받은 요청은 광장 맨 위에 떠요.</li><li>내 프로필(멸망 이전의 직업, 현재의 역할, 주로 쓰는 도구, 좋아하는 음식, 취미, 한마디)은 오른쪽 위 내 이름을 눌러 언제든 고칠 수 있어요.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
     </div>
     <div data-gp="admin" hidden>
       <h3>관리자가 되는 법</h3>
@@ -428,12 +433,23 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
     <label for="regReal"><b>본명</b> (선택)</label>
     <input id="regReal" maxlength="30" autocomplete="name" style="width:100%;padding:10px;font-size:16px;background:#f6ecd0;border:2px solid #3a2914;color:#3a2914;margin:6px 0 8px">
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="regShow" style="width:20px;height:20px;accent-color:#3a2914"> 내 프로필에 본명을 보여 주기</label>
+    <details style="margin:14px 0 4px"><summary style="cursor:pointer;font-weight:700">프로필 더 적기 (선택)</summary>
+      <p class="note" style="color:#3a2914;opacity:.8;margin:6px 0">적은 건 광장에서 다른 생존자들이 볼 수 있어요. 쓰고 싶은 것만 쓰세요.</p>
+      <div class="regf">
+        <label for="reg-prevJob">멸망 이전의 직업</label><input id="reg-prevJob" maxlength="200" placeholder="예) 의대생">
+        <label for="reg-role">현재의 역할</label><input id="reg-role" maxlength="200" placeholder="예) 거점 DJ, 기록병">
+        <label for="reg-tools">주로 쓰는 도구</label><input id="reg-tools" maxlength="200" placeholder="예) CDJ, 필름카메라, 펜">
+        <label for="reg-food">좋아하는 음식</label><input id="reg-food" maxlength="200" placeholder="예) 오뎅탕">
+        <label for="reg-hobby">취미</label><input id="reg-hobby" maxlength="200" placeholder="예) 낚시">
+        <label for="reg-bio">한마디</label><input id="reg-bio" maxlength="200" placeholder="예) 오늘도 하나 다시 세운다">
+      </div>
+    </details>
     <p class="note" style="color:#3a2914;opacity:.8">본명은 원할 때만 써요. 보여 주기를 끄면 다른 대원에게는 닉네임만 보여요. 오른쪽 위 내 이름을 누르면 언제든 바꿀 수 있어요.</p>
     <div class="row"><button class="ptab" id="regSave" type="button" aria-selected="true">등록</button><span id="regMsg" class="note" style="color:#a3261c"></span></div>
   </div>
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1130015429"></script>
+<script type="module" src="app.js?v=1130015959"></script>
 </body>
 </html>
