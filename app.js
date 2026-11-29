@@ -1,6 +1,6 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130015358";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130015358";
-import * as EX from "./explore.js?v=1130015358";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130015429";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130015429";
+import * as EX from "./explore.js?v=1130015429";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -529,7 +529,11 @@ $("#regSave").addEventListener("click", async () => {
   const check = async () => {
     try {
       const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
-      if (v && mine && v !== mine && !$("#newVer")) {
+      if (v && mine && v !== mine) {
+        // 아무것도 쓰는 중이 아니면 바로 새로고침 (Daily Anatomy처럼), 쓰는 중이면 안내만
+        const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || $("#mtEditor")?.dataset.dirty === "1" || document.querySelector("dialog[open]");
+        if (!typing) return location.reload();
+        if ($("#newVer")) return;
         const b = document.createElement("div");
         b.id = "newVer"; b.className = "toast win on"; b.style.bottom = "70px";
         b.innerHTML = `사이트가 업데이트됐어요. <button class="btn sm" type="button">새로고침</button>`;
@@ -538,7 +542,7 @@ $("#regSave").addEventListener("click", async () => {
       }
     } catch {}
   };
-  setInterval(check, 3 * 60 * 1000);
+  setInterval(check, 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 }
 
