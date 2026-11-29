@@ -326,7 +326,7 @@ body.on-desk #win,#win[hidden]{display:none}
     <div class="sect">
       <h2>탐험</h2>
       <p class="lead">다음 거점이 될 곳을 찾는다. 조건을 적고 탐색을 누르면, 미리 뽑아 둔 전국 후보에서 조건에 맞는 곳이 레이더에 바로 뜬다.</p>
-      <div id="exGate"><div class="parch"><div class="txt">구글로 입장한 대원만 탐험할 수 있어요.</div></div></div>
+      <div id="exGate"><div class="parch"><div class="txt">구글로 등록한 대원만 탐험할 수 있어요.</div></div></div>
       <div id="exBody" hidden>
         <div class="sect grid2" style="margin-bottom:28px">
           <div>
@@ -454,9 +454,9 @@ body.on-desk #win,#win[hidden]{display:none}
         <div class="win pad"><ul class="users" id="botlog"></ul></div>
       </div>
       <div class="sect">
-        <h2>관리자 임명</h2>
+        <h2>대원 관리</h2>
         <div class="win pad">
-          <p class="note" style="margin-top:0">한 번이라도 로그인한 사람이 여기 나타납니다. 관리자는 원탁에 들어오고, 다른 사람을 관리자로 임명할 수 있습니다.</p>
+          <p class="note" style="margin-top:0">한 번이라도 로그인한 사람이 여기 나타납니다. 관리자는 원탁에 들어오고, 다른 사람을 관리자로 임명할 수 있습니다. <b>추방</b>하면 그 사람은 사이트에 로그인해도 쫓겨나고, 광장·주소록에서 보이지 않습니다. 추방 해제로 되돌릴 수 있어요.</p>
           <ul class="users" id="users"></ul>
         </div>
       </div>
@@ -477,7 +477,7 @@ body.on-desk #win,#win[hidden]{display:none}
     </div>
     <div data-gp="user">
       <h3>들어오기</h3>
-      <ol><li>오른쪽 위 <b>구글로 입장</b>을 누르고 구글 계정을 고릅니다.</li><li>일대기는 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
+      <ol><li>오른쪽 위 <b>구글로 등록</b>을 누르고 구글 계정을 고릅니다.</li><li>일대기는 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
       <h3>일대기</h3>
       <ul><li>이 세계의 설정, 이 세계의 규칙, 그리고 재건의 기록이 쌓이는 곳입니다.</li></ul>
       <h3>바탕화면</h3>
@@ -489,7 +489,7 @@ body.on-desk #win,#win[hidden]{display:none}
     </div>
     <div data-gp="admin" hidden>
       <h3>관리자가 되는 법</h3>
-      <ol><li>최고 관리자는 소유자 계정 하나입니다.</li><li>다른 사람은 먼저 한 번 로그인해야 합니다. 그 뒤 관리자가 원탁 &gt; 회의실 맨 아래 <b>관리자 임명</b>에서 임명합니다. 해제도 같은 곳에서 합니다.</li><li>관리자가 되면 메뉴에 <b>원탁</b>이 나타납니다.</li></ol>
+      <ol><li>최고 관리자는 소유자 계정 하나입니다.</li><li>다른 사람은 먼저 한 번 로그인해야 합니다. 그 뒤 관리자가 원탁 &gt; 회의실 맨 아래 <b>대원 관리</b>에서 임명합니다. 해제도 같은 곳에서 합니다.</li><li>문제를 일으킨 사람은 같은 곳에서 <b>추방</b>합니다. 두 번 눌러야 실행되고, 추방된 사람은 로그인해도 바로 쫓겨나며 광장·주소록에서 사라집니다. 관리자였다면 권한도 함께 거둡니다. <b>추방 해제</b>로 되돌릴 수 있습니다. 최고 관리자와 나 자신은 추방할 수 없습니다.</li><li>관리자가 되면 메뉴에 <b>원탁</b>이 나타납니다.</li></ol>
       <h3>원탁의 흐름</h3>
       <ol><li><b>낙서장</b>: 일기, 역사, 아이디어, 세계관 뭐든 던집니다.</li><li>Claude가 매일 새벽 읽고, 세계관과 이야기는 <b>일대기</b>에, 아이디어는 회의실의 <b>안건</b>에 올립니다. 정리된 쪽지에는 도장이 찍혀요.</li><li>회의실의 안건·회의록·의결 사항 탭은 모두 체크박스로 골라 <b>선택 삭제</b>할 수 있고, 안건은 <b>선택 보류 / 되살리기</b>도 됩니다.</li><li><b>안건</b>: 다룰 안건을 체크하고 <b>회의 진행</b>을 누르면 회의록이 생깁니다.</li><li><b>회의록</b>: 위에는 안건, 아래 칸에 회의에서 한 이야기를 적고 <b>저장</b>합니다. 결정된 건 <b>결정: …</b>으로 적어 두면 좋아요.</li><li>회의가 끝나면 <b>의결</b>을 누릅니다. "결정:"으로 적은 줄은 바로 <b>의결 사항</b>에 올라가고, 나머지는 Claude가 새벽에 읽어서 의결 사항·안건 상태·일대기를 정리합니다.</li></ol>
       <h3>탐험: 외부 에이전트 연결 (선택)</h3>
@@ -503,6 +503,13 @@ body.on-desk #win,#win[hidden]{display:none}
   </div>
 </dialog>
 
+<dialog id="banned" aria-label="추방 안내">
+  <div class="parch scroll-doc" style="text-align:center">
+    <h2>출입이 막힌 계정이에요</h2>
+    <p>이 계정은 생존자 네트워크에서 추방되었습니다. 잘못된 것 같으면 관리자에게 직접 연락하세요.</p>
+    <p><button class="btn" id="bannedOk" type="button">알겠어요</button></p>
+  </div>
+</dialog>
 <dialog id="reg" aria-labelledby="regTitle">
   <div class="parch scroll-doc">
     <button class="close" id="regClose" type="button" aria-label="닫기">X</button>
@@ -530,6 +537,6 @@ body.on-desk #win,#win[hidden]{display:none}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1130023919"></script>
+<script type="module" src="app.js?v=1130025236"></script>
 </body>
 </html>

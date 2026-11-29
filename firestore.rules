@@ -2,9 +2,12 @@ rules_version = '2';
 // Firebase 콘솔 > Firestore Database > 규칙 탭에 이 내용을 그대로 붙여 넣고 게시한다.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function signedIn() { return request.auth != null; }
+    // 추방된 계정은 로그인해도 아무것도 쓰거나 읽지 못한다 (최고 관리자는 예외)
+    function signedIn() {
+      return request.auth != null && (isOwner() || !exists(/databases/$(db)/documents/bans/$(request.auth.uid)));
+    }
     function isOwner() {
-      return signedIn() && request.auth.token.email == "flutoahead@gmail.com"
+      return request.auth != null && request.auth.token.email == "flutoahead@gmail.com"
         && request.auth.token.email_verified == true;
     }
     function isAdmin() {
@@ -50,6 +53,12 @@ service cloud.firestore {
     // 관리자 명단: 관리자만 추가·해제할 수 있다
     match /admins/{uid} {
       allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // 추방 명단: 누구나 읽고(광장에서 숨기려고), 관리자만 추가·해제한다
+    match /bans/{uid} {
+      allow read: if true;
       allow write: if isAdmin();
     }
 

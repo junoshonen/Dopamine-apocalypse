@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130023919";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130023919";
-import * as SO from "./social.js?v=1130023919";
-import * as EX from "./explore.js?v=1130023919";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130025236";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130025236";
+import * as SO from "./social.js?v=1130025236";
+import * as EX from "./explore.js?v=1130025236";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -15,7 +15,7 @@ const fmt = (ts) => {
 };
 
 const PICK = { agenda: new Set(), meetings: new Set(), decisions: new Set(), scribbles: new Set() };
-const S = {
+const S = { bans: new Set(), profilesAll: {},
   fb: null, user: null, admin: false, chronicle: normalize(clone(DEFAULT_CHRONICLE)), chronicleSaved: false,
   scribbles: [], posts: [], sub: "scribble", agenda: [], meetings: [], decisions: [], agF: "open", mt: "agenda", mtSel: null, users: [], botlog: [], admins: new Set(), filter: "all", sel: null, unsubs: []
 };
@@ -110,8 +110,8 @@ document.querySelectorAll(".sub").forEach((b) => b.addEventListener("click", () 
 /* ───── 머리: 로그인 ───── */
 function renderAuth() {
   const a = $("#auth");
-  if (!S.fb) { a.innerHTML = `<button class="btn sm" disabled title="Firebase 설정 전입니다">구글로 입장</button>`; return; }
-  if (!S.user) { a.innerHTML = `<button class="btn sm" id="login">구글로 입장</button>`; $("#login").onclick = login; return; }
+  if (!S.fb) { a.innerHTML = `<button class="btn sm" disabled title="Firebase 설정 전입니다">구글로 등록</button>`; return; }
+  if (!S.user) { a.innerHTML = `<button class="btn sm" id="login">구글로 등록</button>`; $("#login").onclick = login; return; }
   const u = S.user;
   a.innerHTML = `<div class="me">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="btn sm" id="myProfile" type="button" title="내 프로필">${esc(myName())}</button>${S.admin ? `<span class="badge">관리자</span>` : ""}<button class="btn sm" id="logout">나가기</button></div>`;
   $("#logout").onclick = () => S.fb.signOut(S.fb.auth);
@@ -190,9 +190,9 @@ $("#postBtn").addEventListener("click", async () => {
 });
 function renderPosts() {
   const box = $("#posts");
-  $("#postHint").textContent = !S.fb ? "Firebase 설정 전" : !S.user ? "붙이려면 구글로 입장하세요" : "";
+  $("#postHint").textContent = !S.fb ? "Firebase 설정 전" : !S.user ? "붙이려면 구글로 등록하세요" : "";
   if (!S.fb || !S.user) {
-    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "광장이 아직 열리지 않았어요. 관리자가 Firebase를 연결하면 대원들의 쪽지가 여기에 붙습니다." : "구글로 입장하면 대원들이 붙인 생각을 읽을 수 있어요."}</div></div>`;
+    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "광장이 아직 열리지 않았어요. 관리자가 Firebase를 연결하면 대원들의 쪽지가 여기에 붙습니다." : "구글로 등록하면 대원들이 붙인 생각을 읽을 수 있어요."}</div></div>`;
     return;
   }
   if (!S.posts.length) { box.innerHTML = `<div class="parch"><div class="txt">광장이 아직 조용해요. 첫 생각을 붙여 주세요.</div></div>`; return; }
@@ -353,16 +353,38 @@ function renderDecisions() {
 function renderUsers() {
   if (!S.admin) return;
   const owner = (u) => (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
-  $("#users").innerHTML = S.users.length ? S.users.map((u) => {
-    const on = owner(u) || S.admins.has(u.id);
-    return `<li><b>${esc(u.nick || u.name || "이름 없음")}</b>${u.nick && u.name ? ` <span class="note">(${esc(u.name)})</span>` : ""}<span class="note">${esc(u.email)}</span><span class="sp"></span>${owner(u) ? `<span class="badge">최고 관리자</span>` : `<button class="btn sm" data-uid="${esc(u.id)}" data-on="${on ? 1 : 0}">${on ? "관리자 해제" : "관리자로 임명"}</button>`}</li>`;
+  const nm = (u) => u.nick || S.profilesAll?.[u.id]?.nick || u.name || "이름 없음";
+  const list = [...S.users].sort((a, b) => (S.bans.has(a.id) ? 1 : 0) - (S.bans.has(b.id) ? 1 : 0));
+  $("#users").innerHTML = list.length ? list.map((u) => {
+    const on = owner(u) || S.admins.has(u.id), banned = S.bans.has(u.id), self = u.id === S.user?.uid;
+    const real = u.name && u.name !== nm(u) ? ` <span class="note">(${esc(u.name)})</span>` : "";
+    let btns;
+    if (owner(u)) btns = `<span class="badge">최고 관리자</span>`;
+    else if (banned) btns = `<span class="badge">추방됨</span><button class="btn sm" data-unban="${esc(u.id)}">추방 해제</button>`;
+    else btns = `<button class="btn sm" data-uid="${esc(u.id)}" data-on="${on ? 1 : 0}">${on ? "관리자 해제" : "관리자로 임명"}</button>${self ? "" : `<button class="btn sm" data-ban="${esc(u.id)}">추방</button>`}`;
+    return `<li${banned ? ' style="opacity:.6"' : ""}><b>${esc(nm(u))}</b>${real}<span class="note">${esc(u.email)}</span><span class="sp"></span>${btns}</li>`;
   }).join("") : `<li class="note">아직 로그인한 사람이 없어요.</li>`;
+  const { db, doc, setDoc, deleteDoc, serverTimestamp } = S.fb, find = (id) => S.users.find((x) => x.id === id);
   $("#users").querySelectorAll("[data-uid]").forEach((b) => b.addEventListener("click", async () => {
-    const { db, doc, setDoc, deleteDoc, serverTimestamp } = S.fb, u = S.users.find((x) => x.id === b.dataset.uid);
+    const u = find(b.dataset.uid);
     try {
-      if (b.dataset.on === "1") { await deleteDoc(doc(db, "admins", u.id)); toast(`${u.name} 님의 관리자 권한을 거뒀어요.`); }
-      else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${u.name} 님을 관리자로 임명했어요.`); }
+      if (b.dataset.on === "1") { await deleteDoc(doc(db, "admins", u.id)); toast(`${nm(u)} 님의 관리자 권한을 거뒀어요.`); }
+      else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${nm(u)} 님을 관리자로 임명했어요.`); }
     } catch (e) { toast("실패: " + (e.code || e.message)); }
+  }));
+  $("#users").querySelectorAll("[data-ban]").forEach((b) => b.addEventListener("click", async () => {
+    const u = find(b.dataset.ban);
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 추방?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "추방"; } }, 4000); return; }
+    try {
+      await setDoc(doc(db, "bans", u.id), { name: nm(u), email: u.email || "", by: S.user.email, at: serverTimestamp() });
+      if (S.admins.has(u.id)) await deleteDoc(doc(db, "admins", u.id));
+      toast(`${nm(u)} 님을 추방했어요.`);
+    } catch (e) { toast("실패: " + (e.code || e.message)); }
+  }));
+  $("#users").querySelectorAll("[data-unban]").forEach((b) => b.addEventListener("click", async () => {
+    const u = find(b.dataset.unban);
+    try { await deleteDoc(doc(db, "bans", u.id)); toast(`${nm(u)} 님의 추방을 풀었어요.`); }
+    catch (e) { toast("실패: " + (e.code || e.message)); }
   }));
 }
 
@@ -414,10 +436,10 @@ $("#regSave").addEventListener("click", async () => {
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
   const u = S.user, me = $("#deskMe span");
-  if (me) me.textContent = u ? (S.profile?.nick || "내 프로필") : "구글로 입장";
+  if (me) me.textContent = u ? (S.profile?.nick || "내 프로필") : "구글로 등록";
   $("#deskWho").textContent = u ? `접속자: ${myName()}${S.admin ? " · 관리자" : ""}` : "익명 접속";
   const c = S.chronicle, last = (c.records || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 입장하면 광장과 탐험을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
+  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
 }
 function setTask(minimized) {
   const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", chronicle: "일대기", roundtable: "원탁" };
@@ -504,7 +526,19 @@ async function boot() {
     S.fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
   } catch (e) { console.error(e); toast("Firebase를 불러오지 못했어요."); return; }
   const { db, auth, onAuthStateChanged, onSnapshot, doc, collection, query, orderBy, limit, setDoc, serverTimestamp } = S.fb;
-  onSnapshot(collection(db, "profiles"), (q) => { S.profiles = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); drawMap(); renderProfile(); }, () => {});
+  S.bans = new Set(); S.profilesAll = {};
+  const applyProfiles = () => { S.profiles = Object.fromEntries(Object.entries(S.profilesAll).filter(([id]) => !S.bans.has(id))); drawMap(); renderProfile(); };
+  onSnapshot(collection(db, "profiles"), (q) => { S.profilesAll = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); applyProfiles(); }, () => {});
+  onSnapshot(collection(db, "bans"), (q) => {
+    S.bans = new Set(q.docs.map((d) => d.id)); applyProfiles(); renderUsers();
+    const u = S.user;
+    if (u && S.bans.has(u.uid) && !((u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified)) kickOut();
+  }, () => {});
+  function kickOut() {
+    S.fb.signOut(auth).catch(() => {});
+    const d = $("#banned"); if (d && !d.open) d.showModal();
+  }
+  $("#bannedOk").onclick = () => $("#banned").close();
   onSnapshot(doc(db, "chronicle", "main"), (d) => {
     S.chronicleSaved = d.exists();
     if (d.exists()) S.chronicle = normalize(d.data());
@@ -517,6 +551,11 @@ async function boot() {
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
     EX.stop(); EX.render(); SO.stop();
     if (!u) return;
+    const ownerAcc = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified;
+    if (!ownerAcc) {
+      const bd = await S.fb.getDoc(doc(db, "bans", u.uid)).catch(() => null);
+      if (bd?.exists()) return kickOut();
+    }
     EX.start(); EX.render(); SO.start();
     setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
     S.fb.getDoc(doc(db, "profiles", u.uid)).then((d) => {

@@ -128,7 +128,7 @@ async function relAct(act, uid, type) {
 }
 function relControls(uid) {
   const { S, esc } = D(), me = S.user?.uid;
-  if (!me) return `<p class="note">구글로 입장하면 친구 추가를 할 수 있어요.</p>`;
+  if (!me) return `<p class="note">구글로 등록하면 친구 추가를 할 수 있어요.</p>`;
   if (uid === me) return `<div class="row"><button class="btn sm" id="editMe" type="button">내 프로필 고치기</button></div>`;
   const r = relWith(uid), sel = (id, cur) => `<select id="${id}" style="background:#111214;border:2px solid var(--mid);padding:6px;font-size:16px">${TYPES.map((t) => `<option${t === cur ? " selected" : ""}>${t}</option>`).join("")}</select>`;
   if (!r) return `<div class="row">${sel("relType", "친구")}<button class="btn sm" data-ra="add" type="button">친구 추가</button></div>`;
@@ -163,7 +163,7 @@ function setTab(t) {
 function renderBook() {
   const list = $("#bookList"); if (!list) return;
   const { S, esc } = D(), me = S.user?.uid;
-  if (!me) { list.innerHTML = `<li class="note">구글로 입장하면 주소록을 쓸 수 있어요.</li>`; $("#bookFind").innerHTML = ""; return; }
+  if (!me) { list.innerHTML = `<li class="note">구글로 등록하면 주소록을 쓸 수 있어요.</li>`; $("#bookFind").innerHTML = ""; return; }
   const sel = (id, cur) => `<select data-rt="${esc(id)}" aria-label="관계" style="background:#111214;border:2px solid var(--mid);padding:6px;font-size:15px">${TYPES.map((t) => `<option${t === cur ? " selected" : ""}>${t}</option>`).join("")}</select>`;
   const mine = G.rels.filter((r) => r.users.includes(me)), nick = (u) => S.profiles?.[u]?.nick || "생존자";
   const order = (r) => (r.type ? TYPES.indexOf(r.type) : 9);
@@ -203,7 +203,7 @@ function renderSearch() {
 export function panel() {
   const box = $("#profile"); if (!box) return;
   const { S, esc } = D(), P = people(), id = G.sel || hubId(P), p = P.get(id), me = S.user?.uid;
-  if (!p) { box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">구글로 입장하면 내가 가운데에 와요.</p>`; return; }
+  if (!p) { box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">구글로 등록하면 내가 가운데에 와요.</p>`; return; }
   const pr = p.prof || {}, c = p.crew;
   const back = me && id !== me && P.has(me) ? `<div class="row" style="margin-top:0"><button class="btn sm" id="toMe" type="button">나를 가운데로</button></div>` : "";
   const rows = FIELDS.filter(([k]) => pr[k]).map(([k, t]) => `<dt>${t}</dt><dd>${esc(pr[k])}</dd>`).join("");
