@@ -3,4 +3,5 @@
 V=$(date +%m%d%H%M)
 sed -i "s#<script type=\"module\" src=\"app.js[^\"]*\"></script>#<script type=\"module\" src=\"app.js?v=$V\"></script>#" index.html
 sed -i -E "s#from \"\./(firebase-config|default-data|explore)\.js(\?v=[0-9]+)?\"#from \"./\1.js?v=$V\"#g" app.js
+printf "%s" "$V" > version.txt
 echo "버전 $V"

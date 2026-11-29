@@ -523,6 +523,25 @@ $("#regSave").addEventListener("click", async () => {
   } catch (e) { $("#regMsg").textContent = "저장 실패: " + (e.code || e.message); }
 });
 
+/* ───── 새 버전 알림 ───── */
+{
+  const mine = (document.querySelector('script[src^="app.js"]')?.getAttribute("src").split("v=")[1]) || "";
+  const check = async () => {
+    try {
+      const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
+      if (v && mine && v !== mine && !$("#newVer")) {
+        const b = document.createElement("div");
+        b.id = "newVer"; b.className = "toast win on"; b.style.bottom = "70px";
+        b.innerHTML = `사이트가 업데이트됐어요. <button class="btn sm" type="button">새로고침</button>`;
+        b.querySelector("button").onclick = () => location.reload();
+        document.body.appendChild(b);
+      }
+    } catch {}
+  };
+  setInterval(check, 3 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+}
+
 /* ───── 설명서 ───── */
 const guide = $("#guide");
 $("#openGuide").addEventListener("click", () => guide.showModal());
