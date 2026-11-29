@@ -20,7 +20,14 @@ jobs:
       - name: 도구 설치
         run: pip install -q osmium shapely pyproj
       - name: 한국 지도 데이터 받기 (Geofabrik)
-        run: curl -sSL --retry 3 -o kr.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf && ls -lh kr.osm.pbf
+        run: |
+          UA="DopamineApocalypse-tiles/1.0 (+https://github.com/junoshonen/Dopamine-apocalypse)"
+          for U in https://download.geofabrik.de/asia/south-korea-latest.osm.pbf https://download.openstreetmap.fr/extracts/asia/south_korea-latest.osm.pbf; do
+            echo "받는 곳: $U"
+            if curl -fSL --retry 3 --retry-delay 10 -A "$UA" -o kr.osm.pbf "$U"; then break; fi
+            echo "실패, 다음 곳 시도"; rm -f kr.osm.pbf
+          done
+          ls -lh kr.osm.pbf
       - name: 전국 후보 뽑기 (SPEC B3 기준)
         run: python3 scout/build_tiles.py kr.osm.pbf out
       - name: tiles 브랜치에 올리기
