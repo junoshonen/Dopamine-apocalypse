@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022735";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022735";
-import * as SO from "./social.js?v=1130022735";
-import * as EX from "./explore.js?v=1130022735";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130022914";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130022914";
+import * as SO from "./social.js?v=1130022914";
+import * as EX from "./explore.js?v=1130022914";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -81,9 +81,11 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => s
 const VIEWS = ["square", "explore", "chronicle", "roundtable"];
 function route() {
   let v = location.hash.slice(1);
-  const desk = !v || v === "desktop";
+  const desk = !v || v === "desktop" || v === "min";
   document.body.classList.toggle("on-desk", desk);
-  if (desk) { renderDesk(); return; }
+  if (desk) { $("#win").hidden = true; renderDesk(); setTask(v === "min"); return; }
+  const wasHidden = $("#win").hidden; $("#win").hidden = false;
+  if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
   if (v === "scribble" || v === "room") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
@@ -96,6 +98,10 @@ function route() {
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
   }
   if (v === "explore") EX.render();
+  const names = { square: "광장", explore: "탐험", chronicle: "일대기", roundtable: "원탁" };
+  S.lastView = v; $("#winTitle").innerHTML = `${names[v]}<span class="wt-sub"> — DOPAMINE APOCALYPSE</span>`;
+  $("#winIcon").innerHTML = document.querySelector(`.ico[data-go="${v}"] svg`)?.outerHTML || "";
+  setTask(false);
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; }));
 addEventListener("hashchange", route);
@@ -413,6 +419,17 @@ function renderDesk() {
   const c = S.chronicle, last = (c.records || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
   $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 입장하면 광장과 탐험을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
 }
+function setTask(minimized) {
+  const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", chronicle: "일대기", roundtable: "원탁" };
+  t.hidden = !S.lastView; t.textContent = S.lastView ? `▢ ${names[S.lastView]}` : "";
+  t.style.opacity = minimized || document.body.classList.contains("on-desk") ? ".7" : "1";
+}
+$("#taskBtn").addEventListener("click", () => { location.hash = document.body.classList.contains("on-desk") ? S.lastView : "min"; });
+$("#winMin").addEventListener("click", () => { location.hash = "min"; });
+$("#winClose").addEventListener("click", () => { S.lastView = null; location.hash = "desktop"; });
+$("#winMax").addEventListener("click", () => { $("#win").classList.toggle("restored"); setTimeout(() => EX.render(), 50); });
+// 페이지 내용을 창 안으로 옮긴다
+for (const sel of ["header", ".scene", "main", "footer"]) { const el = document.querySelector(`body > ${sel}`); if (el) $("#winBody").appendChild(el); }
 function drawDeskBg() { const src = $("#sceneSvg"); if (src) $("#deskBg").innerHTML = src.innerHTML; }
 setInterval(() => { const d = new Date(); $("#deskClock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }, 1000);
 document.querySelectorAll(".ico").forEach((b) => b.addEventListener("click", () => {
