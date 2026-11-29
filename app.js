@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130023125";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130023125";
-import * as SO from "./social.js?v=1130023125";
-import * as EX from "./explore.js?v=1130023125";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130023438";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130023438";
+import * as SO from "./social.js?v=1130023438";
+import * as EX from "./explore.js?v=1130023438";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -449,7 +449,7 @@ async function bootScreen() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   await line(`<span class="dim">$</span> connect survivor-net --via relay`, 380);
   await line(`<span class="dim">[ 0.000]</span> 신호 찾는 중...`, 420);
-  for (const [i, n] of [["1", "폐허 중계소"], ["2", "고가 밑 안테나"], ["3", "서해 등대"]]) await line(`<span class="dim">[ 0.${i}21]</span> 중계 노드 ${i}/3 · ${n} ... <span class="ok">ok</span>`, 300);
+  for (const [i, n] of [["1", "마포대교 교각 밑"], ["2", "시화방조제"], ["3", "관악산 송신탑"]]) await line(`<span class="dim">[ 0.${i}21]</span> 중계 노드 ${i}/3 · ${n} ... <span class="ok">ok</span>`, 300);
   await line(`<span class="dim">[ 1.402]</span> 도파민 필터 적용 ... <span class="ok">ok</span>`, 300);
   await line(`<span class="dim">[ 1.877]</span> 감염 신호 차단 ... <span class="ok">ok</span>`, 300);
   const bar = await line(`<span class="dim">[ 2.115]</span> 암호화 터널 <span class="bar">[··········]</span>`, 0);
