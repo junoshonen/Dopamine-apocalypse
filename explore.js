@@ -12,7 +12,7 @@ const HUMAN = ["status", "notes", "public_title", "public_story"];
 const enc = (id) => String(id).replace(/\//g, "_");
 
 const X = {
-  spots: [], reqs: [], center: null, centerLabel: "", radiusKm: 3, filter: { kinds: new Set(["bridge", "abandoned", "open"]), status: "열린 곳", minArea: 0 },
+  spots: [], reqs: [], center: null, centerLabel: "", radiusKm: 3, filter: { kinds: new Set(["bridge", "abandoned", "open"]), status: "열린 곳", minArea: 0, scope: "전체" }, mine: [], shared: [],
   sel: null, sound: false, map: null, layer: null, unsubs: [], started: false, adminOn: false, token: null
 };
 
@@ -33,7 +33,9 @@ const km = (m) => m >= 1000 ? (m / 1000).toFixed(1) + "km" : Math.round(m) + "m"
 /* ───── 걸러진 장소 ───── */
 function visible() {
   const f = X.filter;
+  const uid = D().S.user?.uid;
   return X.spots.filter((s) => f.kinds.has(kindGroup(s.kind))
+    && (f.scope === "전체" || (f.scope === "내 탐색" ? s.owner === uid : s.shared))
     && (f.status === "전체" || (f.status === "열린 곳" ? s.status !== "탈락" : s.status === f.status))
     && (!f.minArea || (s.area_m2 || 0) >= f.minArea));
 }
@@ -161,12 +163,15 @@ function openCard(docId) {
     </tbody></table>
     <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">카카오 로드뷰</a></div>
     <p class="note">사유지·공공부지일 수 있어요. 들어가기 전에 출입 허가를 꼭 확인하세요.</p>
+    <div class="row">${s.owner === D().S.user?.uid ? `<button class="btn sm" id="spShare" type="button">${s.shared ? "공유 끄기 (나만 보기)" : "대원들과 공유"}</button>` : ""}<span class="note">${s.shared ? `대원들과 공유됨 · ${esc(s.ownerName || "")}` : "나만 보는 탐색 결과"}</span></div>
     <label class="note" for="spStatus">상태</label>
     <select id="spStatus" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px">${STATUSES.map((x) => `<option${x === s.status ? " selected" : ""}>${x}</option>`).join("")}</select>
     <h3 style="margin-top:14px">답사 기록</h3>
     <ul class="users">${(s.notes || []).map((n) => `<li style="display:block">${esc(typeof n === "string" ? n : n.text)}<br><span class="note">${esc(n.by || "")} ${esc(n.at || "")}</span></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`}</ul>
     <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div>`;
   const ref = () => D().S.fb.doc(D().S.fb.db, "spots", s._doc);
+  const sh = $("#spShare");
+  if (sh) sh.onclick = () => D().S.fb.updateDoc(ref(), { shared: !s.shared }).then(() => D().toast(s.shared ? "나만 보도록 바꿨어요." : "대원들과 공유했어요."), (er) => D().toast("실패: " + er.code));
   $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨어요."), (er) => D().toast("실패: " + er.code));
   $("#spNoteBtn").onclick = () => {
     const t = $("#spNote").value.trim(); if (!t) return;
@@ -186,14 +191,14 @@ function check(sp) {
   if (!STATUSES.includes(sp.status)) return `알 수 없는 status: ${sp.status}`;
   return "";
 }
-async function mergeSpots(items) {
-  const { db, doc, getDoc, setDoc, updateDoc, arrayUnion } = D().S.fb;
+async function mergeSpots(items, shared = false) {
+  const { db, doc, getDoc, setDoc, updateDoc, arrayUnion } = D().S.fb, u = D().S.user;
   let added = 0, updated = 0;
   for (const sp of items) {
-    const ref = doc(db, "spots", enc(sp.id)), cur = await getDoc(ref);
-    const machine = Object.fromEntries(Object.entries(sp).filter(([k]) => !HUMAN.includes(k) && k !== "finder" && k !== "token"));
+    const ref = doc(db, "spots", `${u.uid}_${enc(sp.id)}`), cur = await getDoc(ref);
+    const machine = Object.fromEntries(Object.entries(sp).filter(([k]) => !HUMAN.includes(k) && !["finder", "token", "owner", "shared"].includes(k)));
     if (cur.exists()) { await updateDoc(ref, { ...machine, finders: arrayUnion(sp.finder) }); updated++; }
-    else { await setDoc(ref, { ...machine, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
+    else { await setDoc(ref, { ...machine, owner: u.uid, ownerName: u.displayName || u.email, shared, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
   }
   return { added, updated };
 }
@@ -204,7 +209,7 @@ async function pullInbox() {
   if (q.empty) return;
   const ok = [], bad = [];
   for (const d of q.docs) { const sp = d.data(), e = check(sp); (e ? bad : ok).push({ d, sp, e }); }
-  const r = await mergeSpots(ok.map((x) => x.sp));
+  const r = await mergeSpots(ok.map((x) => x.sp), true);
   for (const x of [...ok, ...bad]) await deleteDoc(x.d.ref);
   D().toast(`에이전트 결과 합침: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 버림 ${bad.length}건` : ""}`);
 }
@@ -316,12 +321,17 @@ function renderAgent() {
 }
 
 /* ───── 시작·정지 ───── */
-export function stop() { X.unsubs.forEach((u) => u()); X.unsubs = []; X.spots = []; X.reqs = []; X.adminOn = false; X.token = null; }
+export function stop() { X.unsubs.forEach((u) => u()); X.unsubs = []; X.spots = []; X.mine = []; X.shared = []; X.reqs = []; X.adminOn = false; X.token = null; }
 export function start() {
   const { S } = D(); stop();
   const { db, collection, onSnapshot, query, orderBy } = S.fb;
-  X.unsubs.push(onSnapshot(collection(db, "spots"), (q) => { X.spots = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); drawRadar(); drawMap(); if (X.sel) openCard(X.sel); }, (e) => D().toast("장소를 불러오지 못했어요: " + e.code)));
-  X.unsubs.push(onSnapshot(query(collection(db, "scout_requests"), orderBy("createdAt", "desc")), (q) => { X.reqs = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderReqs(); }, () => {}));
+  const { where } = S.fb, uid = S.user.uid;
+  const join = () => { const m = new Map(); for (const x of [...X.shared, ...X.mine]) m.set(x._doc, x); X.spots = [...m.values()]; drawRadar(); drawMap(); if (X.sel) openCard(X.sel); };
+  X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("owner", "==", uid)), (q) => { X.mine = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, (e) => D().toast("내 탐색 결과를 불러오지 못했어요: " + e.code)));
+  X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("shared", "==", true)), (q) => { X.shared = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, () => {}));
+  X.unsubs.push(onSnapshot(query(collection(db, "scout_requests"), where("uid", "==", uid)), (q) => {
+    X.reqs = q.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)); renderReqs();
+  }, () => {}));
   renderAgent();
 }
 export async function admin(on) {
@@ -350,6 +360,7 @@ export function wire() {
   $("#rdSound").addEventListener("click", (e) => { X.sound = !X.sound; e.target.textContent = X.sound ? "소리 끄기" : "소리 켜기"; e.target.setAttribute("aria-pressed", String(X.sound)); if (X.sound) beep(1320); });
   document.querySelectorAll("[name=fKind]").forEach((c) => c.addEventListener("change", () => { c.checked ? X.filter.kinds.add(c.value) : X.filter.kinds.delete(c.value); drawRadar(); drawMap(); }));
   $("#fStatus").addEventListener("change", (e) => { X.filter.status = e.target.value; drawRadar(); drawMap(); });
+  $("#fScope").addEventListener("change", (e) => { X.filter.scope = e.target.value; drawRadar(); drawMap(); });
   $("#fArea").addEventListener("input", (e) => { X.filter.minArea = +e.target.value || 0; drawRadar(); drawMap(); });
   $("#fStatus").innerHTML = ["열린 곳", "전체", ...STATUSES].map((s) => `<option>${s}</option>`).join("");
   drawRadar();

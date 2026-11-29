@@ -243,15 +243,17 @@ def main():
             rk = min(float(r.get("radius_km") or 3), 20)
             spots = search(extract(lat, lon, rk, "/tmp/area.osm.pbf"), lat, lon, rk, r, r.get("place", ""))
             added = updated = 0
+            owner = r.get("uid")
+            if not owner: raise RuntimeError("요청한 사람 정보가 없음")
             for sp in spots:
-                did = sp["id"].replace("/", "_"); cur = sync.get_doc(s, f"spots/{did}")
-                sp.update({"found_by": "사이트 탐색 엔진", "request_id": rid, "requested_by": r.get("by", "")})
+                did = f"{owner}_" + sp["id"].replace("/", "_"); cur = sync.get_doc(s, f"spots/{did}")
+                sp.update({"found_by": "사이트 탐색 엔진", "request_id": rid, "owner": owner, "ownerName": r.get("by", "")})
                 if cur:
-                    keep = {k: cur[k] for k in ("status", "notes", "public_title", "public_story") if k in cur}
-                    finders = list(dict.fromkeys((cur.get("finders") or []) + ["탐색 엔진"]))
+                    keep = {k: cur[k] for k in ("status", "notes", "public_title", "public_story", "shared") if k in cur}
+                    finders = list(dict.fromkeys((cur.get("finders") or []) + [r.get("by") or "탐색 엔진"]))
                     sync.set_doc(s, f"spots/{did}", {**cur, **{k: v for k, v in sp.items() if v is not None}, **keep, "finders": finders}); updated += 1
                 else:
-                    sync.set_doc(s, f"spots/{did}", {**{k: v for k, v in sp.items() if v is not None}, "notes": [], "public_title": "", "public_story": "", "finders": ["탐색 엔진"]}); added += 1
+                    sync.set_doc(s, f"spots/{did}", {**{k: v for k, v in sp.items() if v is not None}, "shared": False, "notes": [], "public_title": "", "public_story": "", "finders": [r.get("by") or "탐색 엔진"]}); added += 1
             note = f"후보 {len(spots)}곳 (새 {added}, 갱신 {updated})"
             sync.set_doc(s, f"scout_requests/{rid}", {"status": "완료", "agentNote": note, "found": len(spots), "lat": lat, "lon": lon}, merge_fields=["status", "agentNote", "found", "lat", "lon"])
             print(rid, note)
