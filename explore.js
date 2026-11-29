@@ -1,0 +1,357 @@
+// 탐험 탭: 탐색 요청(조건 입력) → 외부 에이전트가 찾아서 보냄 → 레이더·지도에 표시
+// app.js가 window.DA = { S, toast, esc, fmt, login } 를 넘겨 준다.
+const D = () => window.DA;
+const $ = (s) => document.querySelector(s);
+const KINDS = { bridge: "다리 밑", abandoned: "폐시설", open: "나대지·공터" };
+const OPEN_KINDS = ["brownfield", "greenfield", "grass", "meadow", "quarry", "landfill", "sand", "shingle", "grassland", "bare_rock", "scree", "parking"];
+const kindGroup = (k) => k === "bridge" ? "bridge" : k === "abandoned" ? "abandoned" : "open";
+const GLYPH = { bridge: "▲", abandoned: "■", open: "●" };
+const STATUSES = ["후보", "답사예정", "답사함", "거점확정", "탈락"];
+const REQUIRED = ["id", "kind", "lat", "lon", "finder", "found_at", "status"];
+const HUMAN = ["status", "notes", "public_title", "public_story"];
+const enc = (id) => String(id).replace(/\//g, "_");
+
+const X = {
+  spots: [], reqs: [], center: null, centerLabel: "", radiusKm: 3, filter: { kinds: new Set(["bridge", "abandoned", "open"]), status: "열린 곳", minArea: 0 },
+  sel: null, sound: false, map: null, layer: null, unsubs: [], started: false, adminOn: false, token: null
+};
+
+/* ───── 거리·방위 ───── */
+const R = 6371000, rad = (d) => d * Math.PI / 180;
+function dist(a, b) {
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function bearing(a, b) {
+  const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+const km = (m) => m >= 1000 ? (m / 1000).toFixed(1) + "km" : Math.round(m) + "m";
+
+/* ───── 걸러진 장소 ───── */
+function visible() {
+  const f = X.filter;
+  return X.spots.filter((s) => f.kinds.has(kindGroup(s.kind))
+    && (f.status === "전체" || (f.status === "열린 곳" ? s.status !== "탈락" : s.status === f.status))
+    && (!f.minArea || (s.area_m2 || 0) >= f.minArea));
+}
+
+/* ───── 레이더 ───── */
+let blips = [], lastAng = 0, t0 = performance.now(), audio = null;
+function beep(freq = 1320, len = 0.06, vol = 0.08) {
+  if (!X.sound) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = "square"; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + len);
+  } catch {}
+}
+function drawRadar() {
+  const svg = $("#radarSvg"); if (!svg) return;
+  const S = 400, C = S / 2, Rr = 160;
+  const list = X.center ? visible().map((s) => ({ s, d: dist(X.center, s), b: bearing(X.center, s) })).filter((o) => o.d <= X.radiusKm * 1000) : [];
+  blips = list;
+  let g = `<defs><radialGradient id="face" cx="50%" cy="45%"><stop offset="0" stop-color="#2b2d31"/><stop offset="1" stop-color="#141517"/></radialGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f2" stop-opacity="0"/><stop offset="1" stop-color="#f4f4f2" stop-opacity=".35"/></linearGradient></defs>`;
+  // 시계 몸통과 용두
+  g += `<rect x="${C - 14}" y="6" width="28" height="18" fill="#5c5e65" stroke="#f4f4f2" stroke-width="3"/><rect x="${C - 6}" y="0" width="12" height="8" fill="#a6a8ae"/>`;
+  g += `<circle cx="${C}" cy="${C + 6}" r="${Rr + 26}" fill="#3a3b40" stroke="#f4f4f2" stroke-width="4"/><circle cx="${C}" cy="${C + 6}" r="${Rr + 8}" fill="url(#face)" stroke="#a6a8ae" stroke-width="2"/>`;
+  const cy = C + 6;
+  for (let i = 0; i < 60; i++) {
+    const a = rad(i * 6), long = i % 5 === 0, r1 = Rr + 6, r2 = long ? Rr - 6 : Rr;
+    g += `<line x1="${C + r1 * Math.sin(a)}" y1="${cy - r1 * Math.cos(a)}" x2="${C + r2 * Math.sin(a)}" y2="${cy - r2 * Math.cos(a)}" stroke="#a6a8ae" stroke-width="${long ? 3 : 1}"/>`;
+  }
+  for (let k = 1; k <= 4; k++) {
+    const r = Rr * k / 4;
+    g += `<circle cx="${C}" cy="${cy}" r="${r}" fill="none" stroke="#5c5e65" stroke-width="2" stroke-dasharray="${k === 4 ? "0" : "4 4"}"/>`;
+    g += `<text x="${C + 4}" y="${cy - r + 14}" fill="#a6a8ae" font-size="12">${km(X.radiusKm * 1000 * k / 4)}</text>`;
+  }
+  g += `<line x1="${C}" y1="${cy - Rr}" x2="${C}" y2="${cy + Rr}" stroke="#2f3034"/><line x1="${C - Rr}" y1="${cy}" x2="${C + Rr}" y2="${cy}" stroke="#2f3034"/>`;
+  g += `<text x="${C}" y="${cy - Rr - 12}" fill="#f4f4f2" font-size="14" text-anchor="middle" font-weight="700">N</text>`;
+  g += `<g id="sweepArm"><path d="M${C},${cy} L${C},${cy - Rr} A${Rr},${Rr} 0 0,1 ${C + Rr * Math.sin(rad(28))},${cy - Rr * Math.cos(rad(28))} Z" fill="url(#sweep)" transform="rotate(-28 ${C} ${cy})"/><line x1="${C}" y1="${cy}" x2="${C}" y2="${cy - Rr}" stroke="#f4f4f2" stroke-width="3"/></g>`;
+  for (const o of list) {
+    const r = Rr * o.d / (X.radiusKm * 1000), x = C + r * Math.sin(rad(o.b)), y = cy - r * Math.cos(rad(o.b)), grp = kindGroup(o.s.kind);
+    const col = o.s.status === "거점확정" ? "#ff7a3d" : "#f4f4f2";
+    g += `<g class="blip" data-id="${D().esc(o.s._doc)}" tabindex="0" role="button" aria-label="${D().esc(o.s.name || KINDS[grp])} ${km(o.d)}" style="cursor:pointer">
+      <circle cx="${x}" cy="${y}" r="16" fill="transparent"/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
+  }
+  g += `<circle cx="${C}" cy="${cy}" r="6" fill="#f4f4f2"/>`;
+  svg.innerHTML = g;
+  svg.querySelectorAll(".blip").forEach((b) => {
+    const pick = () => openCard(b.dataset.id);
+    b.addEventListener("click", pick);
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  const near = list.slice().sort((a, b) => a.d - b.d)[0];
+  $("#radarRead").textContent = !X.center ? "중심을 고르면 레이더가 돌아요." :
+    `${X.centerLabel} · 반경 ${X.radiusKm}km · 블립 ${list.length}개${near ? ` · 가장 가까운 곳 ${km(near.d)}` : ""}`;
+}
+function spin(now) {
+  const svg = $("#radarSvg");
+  if (svg && !$("#v-explore").classList.contains("on")) return requestAnimationFrame(spin);
+  const period = 3600, ang = ((now - t0) % period) / period * 360;
+  const arm = document.getElementById("sweepArm");
+  if (arm) arm.setAttribute("transform", `rotate(${ang} 200 206)`);
+  if (ang < lastAng) beep(660, 0.03, 0.03);
+  svg?.querySelectorAll(".blip").forEach((el, i) => {
+    const o = blips[i]; if (!o) return;
+    const crossed = lastAng <= ang ? (o.b > lastAng && o.b <= ang) : (o.b > lastAng || o.b <= ang);
+    const t = el.querySelector(".bl");
+    if (crossed) { t.setAttribute("opacity", "1"); el.dataset.lit = now; beep(o.d < X.radiusKm * 333 ? 1760 : 1320); }
+    else if (el.dataset.lit && now - el.dataset.lit > 1600) t.setAttribute("opacity", ".35");
+  });
+  lastAng = ang;
+  requestAnimationFrame(spin);
+}
+
+/* ───── 지도 ───── */
+function ensureMap() {
+  if (X.map || !window.L) return;
+  X.map = L.map("exMap", { zoomControl: true, attributionControl: true }).setView([37.55, 126.98], 10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(X.map);
+  X.layer = L.layerGroup().addTo(X.map);
+  X.ring = null;
+}
+function drawMap() {
+  ensureMap(); if (!X.map) return;
+  X.layer.clearLayers();
+  for (const s of visible()) {
+    const grp = kindGroup(s.kind);
+    const icon = L.divIcon({ className: "pin", html: `<span class="pin-g${s.status === "거점확정" ? " pin-on" : ""}">${GLYPH[grp]}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] });
+    L.marker([s.lat, s.lon], { icon, title: s.name || KINDS[grp] }).on("click", () => openCard(s._doc)).addTo(X.layer);
+  }
+  if (X.ring) { X.ring.remove(); X.ring = null; }
+  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#1c1d20", weight: 2, fill: false, dashArray: "6 6" }).addTo(X.map);
+}
+
+/* ───── 위성사진 (Esri, z18 3×3) ───── */
+function satHTML(lat, lon) {
+  const z = 18, n = 2 ** z, fx = (lon + 180) / 360 * n, la = rad(lat);
+  const fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n;
+  const tx = Math.floor(fx), ty = Math.floor(fy), px = (fx - tx + 1) / 3 * 100, py = (fy - ty + 1) / 3 * 100;
+  let imgs = "";
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+    imgs += `<img alt="" loading="lazy" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty + dy}/${tx + dx}">`;
+  return `<div class="sat">${imgs}<span class="sat-ring" style="left:${px}%;top:${py}%"></span></div><div class="note">위성사진 © Esri, Maxar, Earthstar Geographics</div>`;
+}
+
+/* ───── 장소 카드 ───── */
+function openCard(docId) {
+  X.sel = docId; drawRadar();
+  const s = X.spots.find((x) => x._doc === docId), box = $("#spotCard"), { esc } = D();
+  if (!s) { box.innerHTML = ""; return; }
+  const grp = kindGroup(s.kind), name = s.name || s.public_title || `${KINDS[grp]} · ${s.region || ""}`.trim();
+  const d = X.center ? km(dist(X.center, s)) : "";
+  const kakao = `https://map.kakao.com/link/map/${encodeURIComponent(name || "후보")},${s.lat},${s.lon}`;
+  const rv = s.rv_url || `https://map.kakao.com/link/roadview/${s.road_lat ?? s.lat},${s.road_lon ?? s.lon}`;
+  const rvImgs = (s.img_rv || []).filter((u) => /^data:image\//.test(u)).map((u) => `<img alt="로드뷰" src="${esc(u)}" style="width:100%;margin-top:6px">`).join("");
+  box.innerHTML = `<h3>${GLYPH[grp]} ${esc(name)} <span class="badge">${esc(s.status)}</span></h3>
+    ${satHTML(s.lat, s.lon)}${rvImgs}
+    <table style="margin-top:10px"><tbody>
+      <tr><th>종류</th><td>${esc(KINDS[grp])} (${esc(s.kind)})</td></tr>
+      ${s.area_m2 ? `<tr><th>면적</th><td>${Math.round(s.area_m2).toLocaleString()}㎡</td></tr>` : ""}
+      ${s.score != null ? `<tr><th>점수</th><td>${esc(s.score)}</td></tr>` : ""}
+      ${s.road ? `<tr><th>진입 도로</th><td>${esc(s.road)}${s.road_dist_m != null ? ` · ${Math.round(s.road_dist_m)}m` : ""}</td></tr>` : ""}
+      ${s.near_res_bld_m != null ? `<tr><th>가까운 주거</th><td>${s.near_res_bld_m >= 9999 ? "반경 안에 없음" : km(s.near_res_bld_m)}</td></tr>` : ""}
+      ${d ? `<tr><th>중심에서</th><td>${d}</td></tr>` : ""}
+      <tr><th>찾은 사람</th><td>${esc((s.finders || [s.finder]).join(", "))}${s.found_by ? ` · ${esc(s.found_by)}` : ""}</td></tr>
+    </tbody></table>
+    <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">카카오 로드뷰</a></div>
+    <p class="note">사유지·공공부지일 수 있어요. 들어가기 전에 출입 허가를 꼭 확인하세요.</p>
+    <label class="note" for="spStatus">상태</label>
+    <select id="spStatus" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px">${STATUSES.map((x) => `<option${x === s.status ? " selected" : ""}>${x}</option>`).join("")}</select>
+    <h3 style="margin-top:14px">답사 기록</h3>
+    <ul class="users">${(s.notes || []).map((n) => `<li style="display:block">${esc(typeof n === "string" ? n : n.text)}<br><span class="note">${esc(n.by || "")} ${esc(n.at || "")}</span></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`}</ul>
+    <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div>`;
+  const ref = () => D().S.fb.doc(D().S.fb.db, "spots", s._doc);
+  $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨어요."), (er) => D().toast("실패: " + er.code));
+  $("#spNoteBtn").onclick = () => {
+    const t = $("#spNote").value.trim(); if (!t) return;
+    const u = D().S.user;
+    D().S.fb.updateDoc(ref(), { notes: D().S.fb.arrayUnion({ text: t, by: u.displayName || u.email, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") }) })
+      .then(() => D().toast("기록을 남겼어요."), (er) => D().toast("실패: " + er.code));
+  };
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ───── 검사와 합치기 ───── */
+function check(sp) {
+  if (!sp || typeof sp !== "object") return "항목이 객체가 아님";
+  for (const k of REQUIRED) if (sp[k] === undefined || sp[k] === "") return `필수 칸 없음: ${k}`;
+  if (typeof sp.lat !== "number" || typeof sp.lon !== "number" || sp.lat < 32 || sp.lat > 39.5 || sp.lon < 124 || sp.lon > 132.5) return "좌표가 한국 범위를 벗어남";
+  if (!["bridge", "abandoned", ...OPEN_KINDS].includes(sp.kind)) return `알 수 없는 kind: ${sp.kind}`;
+  if (!STATUSES.includes(sp.status)) return `알 수 없는 status: ${sp.status}`;
+  return "";
+}
+async function mergeSpots(items) {
+  const { db, doc, getDoc, setDoc, updateDoc, arrayUnion } = D().S.fb;
+  let added = 0, updated = 0;
+  for (const sp of items) {
+    const ref = doc(db, "spots", enc(sp.id)), cur = await getDoc(ref);
+    const machine = Object.fromEntries(Object.entries(sp).filter(([k]) => !HUMAN.includes(k) && k !== "finder" && k !== "token"));
+    if (cur.exists()) { await updateDoc(ref, { ...machine, finders: arrayUnion(sp.finder) }); updated++; }
+    else { await setDoc(ref, { ...machine, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
+  }
+  return { added, updated };
+}
+async function pullInbox() {
+  if (!X.adminOn || !X.token) return;
+  const { db, collection, getDocs, deleteDoc } = D().S.fb;
+  const q = await getDocs(collection(db, "spot_inbox", X.token, "items"));
+  if (q.empty) return;
+  const ok = [], bad = [];
+  for (const d of q.docs) { const sp = d.data(), e = check(sp); (e ? bad : ok).push({ d, sp, e }); }
+  const r = await mergeSpots(ok.map((x) => x.sp));
+  for (const x of [...ok, ...bad]) await deleteDoc(x.d.ref);
+  D().toast(`에이전트 결과 합침: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 버림 ${bad.length}건` : ""}`);
+}
+
+/* ───── 탐색 요청 ───── */
+async function geocode(q) {
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&accept-language=ko&q=${encodeURIComponent(q)}`);
+  const j = await r.json();
+  return j[0] ? { lat: +j[0].lat, lon: +j[0].lon, label: j[0].display_name.split(",")[0] } : null;
+}
+function readReqForm() {
+  const kinds = [...document.querySelectorAll("[name=rqKind]:checked")].map((c) => c.value);
+  return {
+    place: $("#rqPlace").value.trim(), radius_km: +$("#rqRadius").value || 3, kinds,
+    min_area_m2: +$("#rqArea").value || 0, min_res_m: +$("#rqRes").value || 100, need_road: $("#rqRoad").checked, memo: $("#rqMemo").value.trim()
+  };
+}
+async function submitReq(useMe) {
+  const { S, toast } = D();
+  if (!S.user) return D().login();
+  const f = readReqForm();
+  if (!f.kinds.length) return toast("종류를 하나 이상 골라 주세요.");
+  let c = null;
+  try {
+    if (useMe) c = await myPos();
+    else if (f.place) c = await geocode(f.place);
+  } catch {}
+  if (!useMe && !f.place) return toast("지역을 적거나 '내 위치로'를 눌러 주세요.");
+  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  try {
+    await addDoc(collection(db, "scout_requests"), {
+      ...f, place: useMe ? "내 위치 주변" : f.place, lat: c?.lat ?? null, lon: c?.lon ?? null,
+      uid: S.user.uid, by: S.user.displayName || S.user.email, status: "대기", agentNote: "", createdAt: serverTimestamp()
+    });
+    toast("탐색 요청을 올렸어요. 에이전트가 찾으면 레이더에 떠요.");
+    if (c) setCenter(c.lat, c.lon, useMe ? "내 위치" : f.place, f.radius_km);
+  } catch (e) { toast("요청 실패: " + e.code); }
+}
+function myPos() {
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no();
+    navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), () => no(), { timeout: 8000, maximumAge: 60000 });
+  });
+}
+function setCenter(lat, lon, label, rkm) {
+  X.center = { lat, lon }; X.centerLabel = label || "중심"; if (rkm) X.radiusKm = rkm;
+  $("#rdRadius").value = String(X.radiusKm);
+  drawRadar(); drawMap();
+  if (X.map) X.map.setView([lat, lon], X.radiusKm <= 2 ? 14 : X.radiusKm <= 5 ? 13 : 11);
+}
+function renderReqs() {
+  const { esc, fmt, S } = D(), box = $("#rqList");
+  box.innerHTML = X.reqs.length ? X.reqs.map((r) => `<li style="display:block"><b>${esc(r.place)}</b> <span class="badge">${esc(r.status)}</span>
+      <div class="note">반경 ${esc(r.radius_km)}km · ${esc((r.kinds || []).map((k) => KINDS[k] || k).join(", "))}${r.min_area_m2 ? ` · ${esc(r.min_area_m2)}㎡ 이상` : ""} · 주거 ${esc(r.min_res_m)}m 밖${r.need_road ? " · 차 진입" : ""}${r.memo ? ` · ${esc(r.memo)}` : ""}</div>
+      <div class="note">${esc(r.by)} · ${esc(fmt(r.createdAt))}${r.agentNote ? ` · 에이전트: ${esc(r.agentNote)}` : ""}</div>
+      <div class="row" style="margin-top:6px">${r.lat != null ? `<button class="btn sm" data-c="${esc(r.id)}" type="button">레이더 중심으로</button>` : `<span class="note">위치를 못 찾아서 에이전트가 지명으로 찾아요</span>`}
+      ${r.uid === S.user?.uid || S.admin ? `<button class="btn sm" data-rdel="${esc(r.id)}" type="button">지우기</button>` : ""}</div></li>`).join("")
+    : `<li class="note">아직 탐색 요청이 없어요.</li>`;
+  box.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
+    const r = X.reqs.find((x) => x.id === b.dataset.c); setCenter(r.lat, r.lon, r.place, r.radius_km);
+    X.filter.kinds = new Set(r.kinds?.length ? r.kinds : ["bridge", "abandoned", "open"]); X.filter.minArea = r.min_area_m2 || 0; syncFilterUI(); drawRadar(); drawMap();
+  }));
+  box.querySelectorAll("[data-rdel]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말?"; return; }
+    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "scout_requests", b.dataset.rdel)); } catch (e) { D().toast("실패: " + e.code); }
+  }));
+}
+
+/* ───── 걸러 보기 ───── */
+function syncFilterUI() {
+  document.querySelectorAll("[name=fKind]").forEach((c) => { c.checked = X.filter.kinds.has(c.value); });
+  $("#fStatus").value = X.filter.status; $("#fArea").value = X.filter.minArea || "";
+}
+
+/* ───── 에이전트 연결 (관리자) ───── */
+function renderAgent() {
+  const box = $("#agentBox"); if (!box) return;
+  if (!X.adminOn) { box.hidden = true; return; }
+  box.hidden = false;
+  const site = "https://github.com/junoshonen/Dopamine-apocalypse/blob/main/scout/AGENT.md";
+  const order = X.token ? `너는 Dopamine Apocalypse 장소 탐색 에이전트다.\n1) ${site} 를 읽고 그대로 따른다.\n2) 연결 키: ${X.token}\n3) 사이트 탐험 탭의 '대기' 탐색 요청을 하나 골라, 조건대로 장소를 찾고 결과를 보낸다.` : "";
+  box.innerHTML = `<h3>에이전트 연결 <span class="badge">관리자</span></h3>
+    <p class="note" style="margin-top:0">다른 사람 컴퓨터의 에이전트(Claude Code, Codex, Cursor 등)에게 아래 지시문을 주면, 탐색 요청을 읽고 찾은 장소를 이 사이트로 바로 보냅니다. 키가 새면 새로 발급하세요.</p>
+    ${X.token ? `<textarea id="agOrder" readonly style="width:100%;min-height:120px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:14px">${D().esc(order)}</textarea>
+      <div class="row"><button class="btn sm" id="agCopy" type="button">지시문 복사</button><button class="btn sm" id="agPull" type="button">들어온 결과 지금 합치기</button><button class="btn sm" id="agNew" type="button">키 새로 발급</button></div>`
+      : `<div class="row"><button class="btn sm" id="agNew" type="button">연결 키 발급</button></div>`}
+    <details style="margin-top:12px"><summary class="btn sm" style="display:inline-block">결과 파일 직접 올리기</summary>
+      <p class="note">spots_*.json (배열) 파일을 고르면 형식을 검사하고 합칩니다.</p><input type="file" id="spFile" accept=".json,application/json"></details>`;
+  const nb = $("#agNew");
+  nb.onclick = async () => {
+    if (X.token && nb.dataset.armed !== "1") { nb.dataset.armed = "1"; nb.textContent = "이전 키는 못 쓰게 돼요. 발급할까?"; return; }
+    try { await pullInbox(); } catch {}
+    const tok = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+    try { await D().S.fb.setDoc(D().S.fb.doc(D().S.fb.db, "secret", "agent"), { token: tok, at: new Date().toISOString() }); X.token = tok; renderAgent(); D().toast("연결 키를 발급했어요."); }
+    catch (e) { D().toast("발급 실패: " + e.code); }
+  };
+  const cp = $("#agCopy");
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($("#agOrder").value); D().toast("지시문을 복사했어요."); } catch { $("#agOrder").select(); D().toast("자동 복사가 막혀서 선택해 뒀어요. Ctrl+C로 복사하세요."); } };
+  const pl = $("#agPull");
+  if (pl) pl.onclick = () => pullInbox().catch((e) => D().toast("합치기 실패: " + (e.code || e.message)));
+  $("#spFile").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    let arr; try { arr = JSON.parse(await f.text()); } catch { return D().toast("JSON을 읽지 못했어요."); }
+    if (!Array.isArray(arr)) return D().toast("파일이 배열 형식이 아니에요.");
+    const errs = arr.map((x, i) => [i, check(x)]).filter(([, e2]) => e2);
+    if (errs.length) return D().toast(`형식 오류 ${errs.length}건 (첫 오류: ${errs[0][0] + 1}번째 항목, ${errs[0][1]})`);
+    try { const r = await mergeSpots(arr); D().toast(`새 장소 ${r.added}곳, 갱신 ${r.updated}곳`); } catch (er) { D().toast("올리기 실패: " + (er.code || er.message)); }
+  };
+}
+
+/* ───── 시작·정지 ───── */
+export function stop() { X.unsubs.forEach((u) => u()); X.unsubs = []; X.spots = []; X.reqs = []; X.adminOn = false; X.token = null; }
+export function start() {
+  const { S } = D(); stop();
+  const { db, collection, onSnapshot, query, orderBy } = S.fb;
+  X.unsubs.push(onSnapshot(collection(db, "spots"), (q) => { X.spots = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); drawRadar(); drawMap(); if (X.sel) openCard(X.sel); }, (e) => D().toast("장소를 불러오지 못했어요: " + e.code)));
+  X.unsubs.push(onSnapshot(query(collection(db, "scout_requests"), orderBy("createdAt", "desc")), (q) => { X.reqs = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderReqs(); }, () => {}));
+  renderAgent();
+}
+export async function admin(on) {
+  X.adminOn = on;
+  if (on) {
+    try { const d = await D().S.fb.getDoc(D().S.fb.doc(D().S.fb.db, "secret", "agent")); X.token = d.exists() ? d.data().token : null; } catch { X.token = null; }
+    pullInbox().catch(() => {});
+  }
+  renderAgent();
+}
+export function render() {
+  const { S } = D(), on = !!(S.fb && S.user);
+  $("#exGate").hidden = on; $("#exBody").hidden = !on;
+  if (on) setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); drawRadar(); }, 50);
+}
+
+/* ───── 화면 연결 (한 번) ───── */
+export function wire() {
+  $("#rqSend").addEventListener("click", () => submitReq(false));
+  $("#rqMe").addEventListener("click", () => submitReq(true));
+  $("#rdMe").addEventListener("click", async () => {
+    try { const c = await myPos(); setCenter(c.lat, c.lon, "내 위치"); }
+    catch { D().toast("위치를 못 읽었어요. 요청 목록에서 중심을 고르세요."); }
+  });
+  $("#rdRadius").addEventListener("change", (e) => { X.radiusKm = +e.target.value; drawRadar(); drawMap(); });
+  $("#rdSound").addEventListener("click", (e) => { X.sound = !X.sound; e.target.textContent = X.sound ? "소리 끄기" : "소리 켜기"; e.target.setAttribute("aria-pressed", String(X.sound)); if (X.sound) beep(1320); });
+  document.querySelectorAll("[name=fKind]").forEach((c) => c.addEventListener("change", () => { c.checked ? X.filter.kinds.add(c.value) : X.filter.kinds.delete(c.value); drawRadar(); drawMap(); }));
+  $("#fStatus").addEventListener("change", (e) => { X.filter.status = e.target.value; drawRadar(); drawMap(); });
+  $("#fArea").addEventListener("input", (e) => { X.filter.minArea = +e.target.value || 0; drawRadar(); drawMap(); });
+  $("#fStatus").innerHTML = ["열린 곳", "전체", ...STATUSES].map((s) => `<option>${s}</option>`).join("");
+  drawRadar();
+  requestAnimationFrame(spin);
+}

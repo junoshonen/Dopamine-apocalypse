@@ -1,5 +1,6 @@
 import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js";
 import { DEFAULT_CHRONICLE } from "./default-data.js";
+import * as EX from "./explore.js";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -75,7 +76,7 @@ const scene = $(".scene");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => scene.classList.toggle("flick"), 380);
 
 /* ───── 탭 ───── */
-const VIEWS = ["chronicle", "square", "roundtable"];
+const VIEWS = ["chronicle", "square", "explore", "roundtable"];
 function route() {
   let v = location.hash.slice(1);
   if (v === "minutes" || v === "room") v = "room";
@@ -89,6 +90,7 @@ function route() {
     $("#v-" + x).classList.toggle("on", x === v);
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
   }
+  if (v === "explore") EX.render();
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; }));
 addEventListener("hashchange", route);
@@ -486,6 +488,7 @@ document.querySelectorAll(".ptab").forEach((t) => t.addEventListener("click", ()
 /* ───── Firebase ───── */
 function stopAll() { S.unsubs.forEach((u) => u()); S.unsubs = []; }
 async function boot() {
+  window.DA = { S, toast, esc, fmt, login }; EX.wire();
   drawScene(); route(); renderAuth(); renderNotes(); renderPosts(); renderChronicle();
   if (!firebaseConfig) return;
   try {
@@ -504,7 +507,9 @@ async function boot() {
     stopAll(); S.user = u; S.admin = false; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
+    EX.stop(); EX.render();
     if (!u) return;
+    EX.start(); EX.render();
     setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
     S.unsubs.push(onSnapshot(query(collection(db, "square"), orderBy("createdAt", "desc"), limit(300)), (q) => {
       S.posts = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderPosts();
@@ -515,6 +520,7 @@ async function boot() {
       S.admin = on; document.body.classList.toggle("is-admin", on);
       renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
       if (on) startAdmin();
+      EX.admin(on);
     };
     if (isOwner) setAdmin(true);
     else S.unsubs.push(onSnapshot(doc(db, "admins", u.uid), (d) => setAdmin(d.exists()), () => setAdmin(false)));

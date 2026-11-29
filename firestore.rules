@@ -47,6 +47,35 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 탐험: 찾은 장소 (로그인한 대원이 보고 상태·기록을 고친다)
+    match /spots/{id} {
+      allow read, create, update: if signedIn();
+      allow delete: if isAdmin();
+    }
+
+    // 탐험: 탐색 요청. 에이전트가 로그인 없이 읽고, 상태와 메모 칸만 고칠 수 있다
+    match /scout_requests/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "agentNote", "agentUpdatedAt"]);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // 에이전트 연결 키: 관리자만
+    match /secret/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // 에이전트가 보낸 결과 받는 곳: 경로에 맞는 연결 키가 있어야 쓸 수 있다. 관리자가 합친다
+    match /spot_inbox/{tok}/items/{id} {
+      allow create: if exists(/databases/$(db)/documents/secret/agent)
+        && tok == get(/databases/$(db)/documents/secret/agent).data.token
+        && request.resource.data.keys().hasAll(["id", "kind", "lat", "lon", "finder", "found_at", "status"])
+        && request.resource.data.lat is number && request.resource.data.lon is number;
+      allow read, delete: if isAdmin();
+    }
+
     // 일대기: 누구나 읽고, 관리자만 고친다
     match /chronicle/{id} {
       allow read: if true;
