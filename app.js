@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130041241";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130041241";
-import * as SO from "./social.js?v=1130041241";
-import * as EX from "./explore.js?v=1130041241";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130041417";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130041417";
+import * as SO from "./social.js?v=1130041417";
+import * as EX from "./explore.js?v=1130041417";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -113,8 +113,7 @@ function renderAuth() {
   if (!S.fb) { a.innerHTML = `<button class="btn sm" disabled title="Firebase 설정 전입니다">구글로 등록</button>`; return; }
   if (!S.user) { a.innerHTML = `<button class="btn sm" id="login">구글로 등록</button>`; $("#login").onclick = login; return; }
   const u = S.user;
-  a.innerHTML = `<div class="me">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="btn sm" id="myProfile" type="button" title="내 프로필">${esc(myName())}</button>${S.admin ? `<span class="badge">관리자</span>` : ""}<button class="btn sm" id="logout">나가기</button></div>`;
-  $("#logout").onclick = () => S.fb.signOut(S.fb.auth);
+  a.innerHTML = `<div class="me">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button class="btn sm" id="myProfile" type="button" title="내 프로필">${esc(myName())}</button>${S.admin ? `<span class="badge">관리자</span>` : ""}</div>`;
   $("#myProfile").onclick = () => openReg(false);
 }
 async function login() {
@@ -417,6 +416,12 @@ function openReg(first) {
 }
 $("#reg").addEventListener("cancel", (e) => { if ($("#reg").dataset.first) e.preventDefault(); });
 $("#regClose").addEventListener("click", () => $("#reg").close());
+$("#regLogout").addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 로그아웃?"; setTimeout(() => { delete b.dataset.sure; b.textContent = "로그아웃"; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = "로그아웃";
+  $("#reg").close(); S.fb.signOut(S.fb.auth);
+});
 $("#regSave").addEventListener("click", async () => {
   const nick = $("#regNick").value.trim(), real = $("#regReal").value.trim(), showReal = $("#regShow").checked;
   if (!nick) return ($("#regMsg").textContent = "닉네임을 정해 주세요.");
