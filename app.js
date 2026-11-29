@@ -210,28 +210,37 @@ function renderChronicle() {
   drawMap(); renderProfile();
 }
 
+// 마인드맵: 가운데는 나(로그인한 사람과 연결된 인물), 이어진 사람들이 바깥 고리로 퍼진다
+function hub() {
+  const crew = S.chronicle.crew;
+  if (S.hub && crew.some((p) => p.id === S.hub)) return S.hub;
+  if (S.meCrew && crew.some((p) => p.id === S.meCrew)) return S.meCrew;
+  return (crew.find((p) => p.core) || crew[0])?.id;
+}
 function layout(W, H) {
-  const crew = S.chronicle.crew, links = S.chronicle.links || [];
-  const cx = W / 2, cy = H / 2 + 10, R = Math.min(W, H) * (crew.length <= 3 ? 0.32 : 0.2);
-  const pos = {}, core = crew.filter((p) => p.core);
-  const angles = [-90, 150, 30];
-  core.forEach((p, i) => { const a = (angles[i] ?? i * 120) * Math.PI / 180; pos[p.id] = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a, d: R }; });
+  const crew = S.chronicle.crew, links = S.chronicle.links || [], center = hub();
+  const cx = W / 2, cy = H / 2, ring = Math.min(W, H) * 0.3;
   const adj = {};
   for (const l of links) { (adj[l.from] ||= []).push(l.to); (adj[l.to] ||= []).push(l.from); }
-  let frontier = core.map((p) => p.id), guard = 0;
-  while (frontier.length && guard++ < 20) {
-    const next = [];
+  const pos = {};
+  if (!center) return pos;
+  pos[center] = { x: cx, y: cy, a: -Math.PI / 2, depth: 0 };
+  const first = (adj[center] || []).filter((k, i, arr) => arr.indexOf(k) === i && crew.some((p) => p.id === k));
+  first.forEach((k, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(first.length, 1); pos[k] = { x: cx + ring * Math.cos(a), y: cy + ring * Math.sin(a), a, depth: 1 }; });
+  let frontier = first, depth = 1;
+  while (frontier.length && depth < 6) {
+    const next = [], step = ring * 0.75, spread = Math.max(0.25, 0.9 / depth);
     for (const id of frontier) {
-      const kids = (adj[id] || []).filter((k) => !pos[k] && crew.some((p) => p.id === k));
+      const kids = (adj[id] || []).filter((k, i, arr) => arr.indexOf(k) === i && !pos[k] && !next.includes(k) && crew.some((p) => p.id === k));
       kids.forEach((k, i) => {
-        const base = pos[id], spread = 0.55, a = base.a + (i - (kids.length - 1) / 2) * spread, d = base.d + R * 0.9;
-        pos[k] = { x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), a, d };
+        const base = pos[id], a = base.a + (i - (kids.length - 1) / 2) * spread, d = ring + step * depth;
+        pos[k] = { x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), a, depth: depth + 1 };
         next.push(k);
       });
     }
-    frontier = next;
+    frontier = next; depth++;
   }
-  crew.filter((p) => !pos[p.id]).forEach((p, i) => { pos[p.id] = { x: 50 + i * 90, y: H - 30, a: 0, d: 0 }; });
+  crew.filter((p) => !pos[p.id]).forEach((p, i) => { pos[p.id] = { x: 60 + i * 100, y: H - 26, a: 0, depth: 9 }; });
   for (const p of Object.values(pos)) { p.x = Math.max(54, Math.min(W - 54, p.x)); p.y = Math.max(26, Math.min(H - 26, p.y)); }
   return pos;
 }
@@ -242,25 +251,33 @@ function drawMap() {
   let s = "";
   for (const l of c.links || []) {
     const a = pos[l.from], b = pos[l.to]; if (!a || !b) continue;
-    s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f4f4f2" stroke-width="2" stroke-dasharray="${c.crew.find((p) => p.id === l.from)?.core && c.crew.find((p) => p.id === l.to)?.core ? "0" : "5 4"}"/>`;
+    const solid = c.crew.find((p) => p.id === l.from)?.core && c.crew.find((p) => p.id === l.to)?.core, hb = hub();
+    if (l.from === hb || l.to === hb) s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f4f4f2" stroke-width="2" stroke-dasharray="${solid ? "0" : "5 4"}"/>`;
+    else {
+      // 가운데를 거치지 않는 관계는 바깥으로 휘어 그린다
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, cxm = W / 2, cym = H / 2;
+      let vx = mx - cxm, vy = my - cym, L = Math.hypot(vx, vy);
+      if (L < 1) { vx = -(b.y - a.y); vy = b.x - a.x; L = Math.hypot(vx, vy) || 1; }
+      const bend = Math.min(W, H) * 0.42, qx = mx + vx / L * bend, qy = my + vy / L * bend;
+      s += `<path d="M${a.x},${a.y} Q${qx},${qy} ${b.x},${b.y}" fill="none" stroke="#a6a8ae" stroke-width="2" stroke-dasharray="${solid ? "0" : "5 4"}"/>`;
+    }
     if (l.label) {
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, w = l.label.length * 13 + 12;
       s += `<rect x="${mx - w / 2}" y="${my - 11}" width="${w}" height="20" fill="#2a2b2f"/><text x="${mx}" y="${my + 4}" fill="#a6a8ae" font-size="13" text-anchor="middle">${esc(l.label)}</text>`;
     }
   }
-  if ((c.crew.filter((p) => p.core)).length === 3 && W > 300) {
-    const [p1, p2, p3] = c.crew.filter((p) => p.core).map((p) => pos[p.id]);
-    s += `<text x="${(p1.x + p2.x + p3.x) / 3}" y="${(p1.y + p2.y + p3.y) / 3 + 6}" fill="#5c5e65" font-size="13" text-anchor="middle">재건의 삼각</text>`;
-  }
   for (const p of c.crew) {
-    const q = pos[p.id], w = Math.max(84, p.name.length * 17 + 30), h = p.core ? 40 : 32;
+    const q = pos[p.id]; if (!q) continue;
+    const isHub = p.id === hub(), w = Math.max(84, p.name.length * 17 + 30) + (isHub ? 16 : 0), h = isHub ? 48 : p.core ? 40 : 32;
     s += `<g class="node${S.sel === p.id ? " sel" : ""}" tabindex="0" role="button" aria-label="${esc(p.name)}" data-id="${esc(p.id)}">
-      <rect class="box" x="${q.x - w / 2}" y="${q.y - h / 2}" width="${w}" height="${h}" fill="#1c1d20" stroke="#f4f4f2" stroke-width="${p.core ? 3 : 2}"/>
-      <text x="${q.x}" y="${q.y + 5}" fill="#f4f4f2" font-size="${p.core ? 16 : 14}" font-weight="${p.core ? 700 : 400}" text-anchor="middle">${esc(p.name)}</text></g>`;
+      ${isHub ? `<rect x="${q.x - w / 2 - 6}" y="${q.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" fill="none" stroke="#a6a8ae" stroke-width="2" stroke-dasharray="3 3"/>` : ""}
+      <rect class="box" x="${q.x - w / 2}" y="${q.y - h / 2}" width="${w}" height="${h}" fill="${isHub ? "#f4f4f2" : "#1c1d20"}" stroke="#f4f4f2" stroke-width="${isHub || p.core ? 3 : 2}"/>
+      <text x="${q.x}" y="${q.y + 5}" fill="${isHub ? "#1c1d20" : "#f4f4f2"}" font-size="${isHub ? 17 : p.core ? 16 : 14}" font-weight="${isHub || p.core ? 700 : 400}" text-anchor="middle">${esc(p.name)}</text>
+      ${isHub && p.id === S.meCrew ? `<rect x="${q.x + w / 2 - 14}" y="${q.y - h / 2 - 12}" width="28" height="20" fill="#1c1d20" stroke="#f4f4f2" stroke-width="2"/><text x="${q.x + w / 2}" y="${q.y - h / 2 + 3}" fill="#f4f4f2" font-size="12" text-anchor="middle">나</text>` : ""}</g>`;
   }
   svg.innerHTML = s;
   svg.querySelectorAll(".node").forEach((g) => {
-    const pick = () => { S.sel = g.dataset.id; drawMap(); renderProfile(); };
+    const pick = () => { S.sel = g.dataset.id; S.hub = g.dataset.id; drawMap(); renderProfile(); };
     g.addEventListener("click", pick);
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
   });
@@ -268,7 +285,7 @@ function drawMap() {
 const mapRO = new ResizeObserver(() => drawMap()); mapRO.observe($("#mapFig"));
 
 function renderProfile() {
-  const box = $("#profile"), c = S.chronicle, p = c.crew.find((x) => x.id === S.sel);
+  const box = $("#profile"), c = S.chronicle, p = c.crew.find((x) => x.id === (S.sel || hub()));
   if (!p) {
     box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">가운데 세 사람이 도파민 아포칼립스를 세웠습니다. 이름을 눌러 그 사람이 폐허에서 살아가는 방식을 보세요.</p>`;
     return;
@@ -278,7 +295,8 @@ function renderProfile() {
     return o ? `${o.name}${l.label ? ` (${l.label})` : ""}` : "";
   }).filter(Boolean);
   const v = (x) => x ? esc(x) : `<span class="empty">아직 비어 있음</span>`;
-  box.innerHTML = `<h3>${esc(p.name)}${p.core ? ` <span class="badge">창립</span>` : ""}</h3>
+  const back = S.meCrew && hub() !== S.meCrew ? `<div class="row" style="margin-top:0"><button class="btn sm" id="toMe" type="button">나를 가운데로</button></div>` : "";
+  box.innerHTML = back + `<h3>${esc(p.name)}${p.core ? ` <span class="badge">창립</span>` : ""}${p.id === S.meCrew ? ` <span class="badge">나</span>` : ""}</h3>
     <dl class="profile" style="margin:0"><dt>역할</dt><dd>${v(p.role)}</dd><dt>서사</dt><dd>${v(p.story)}</dd>
     <dt>특징</dt><dd>${p.traits?.length ? p.traits.map(esc).join(" · ") : v("")}</dd><dt>이어진 사람</dt><dd>${rel.length ? rel.map(esc).join(", ") : v("")}</dd>${p.source ? `<dt>출처</dt><dd class="note">${esc(p.source)}</dd>` : ""}</dl>
     ${S.admin ? `<details class="edit" style="margin-top:16px"><summary class="btn sm" style="display:inline-block">고치기</summary>
@@ -290,6 +308,7 @@ function renderProfile() {
       <label for="nName">이름</label><input id="nName" placeholder="새 생존자 이름">
       <label for="nRel">관계</label><input id="nRel" placeholder="예) 고등학교 동창, 기록병">
       <div class="row"><button class="btn sm" id="nAdd" type="button">지도에 추가</button>${p.core ? "" : `<button class="btn sm" id="pDel" type="button">이 사람 지우기</button>`}</div></details>` : ""}`;
+  const tm = $("#toMe"); if (tm) tm.onclick = () => { S.hub = S.meCrew; S.sel = S.meCrew; drawMap(); renderProfile(); };
   if (!S.admin) return;
   $("#pSave").onclick = () => {
     p.role = $("#pRole").value.trim(); p.story = $("#pStory").value.trim();
@@ -504,13 +523,14 @@ async function boot() {
   }, () => {});
   renderAuth();
   onAuthStateChanged(auth, async (u) => {
-    stopAll(); S.user = u; S.admin = false; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
+    stopAll(); S.user = u; S.admin = false; S.meCrew = null; S.hub = null; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
     EX.stop(); EX.render();
     if (!u) return;
     EX.start(); EX.render();
     setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+    S.fb.getDoc(doc(db, "users", u.uid)).then((d) => { S.meCrew = d.data()?.crewId || null; S.hub = null; S.sel = null; drawMap(); renderProfile(); }).catch(() => {});
     S.unsubs.push(onSnapshot(query(collection(db, "square"), orderBy("createdAt", "desc"), limit(300)), (q) => {
       S.posts = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderPosts();
     }, (e) => toast("광장을 불러오지 못했어요: " + e.code)));
