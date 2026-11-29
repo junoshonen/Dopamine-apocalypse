@@ -245,7 +245,7 @@ function renderProfile() {
   const v = (x) => x ? esc(x) : `<span class="empty">아직 비어 있음</span>`;
   box.innerHTML = `<h3>${esc(p.name)}${p.core ? ` <span class="badge">창립</span>` : ""}</h3>
     <dl class="profile" style="margin:0"><dt>역할</dt><dd>${v(p.role)}</dd><dt>서사</dt><dd>${v(p.story)}</dd>
-    <dt>특징</dt><dd>${p.traits?.length ? p.traits.map(esc).join(" · ") : v("")}</dd><dt>이어진 사람</dt><dd>${rel.length ? rel.map(esc).join(", ") : v("")}</dd></dl>
+    <dt>특징</dt><dd>${p.traits?.length ? p.traits.map(esc).join(" · ") : v("")}</dd><dt>이어진 사람</dt><dd>${rel.length ? rel.map(esc).join(", ") : v("")}</dd>${p.source ? `<dt>출처</dt><dd class="note">${esc(p.source)}</dd>` : ""}</dl>
     ${S.admin ? `<details class="edit" style="margin-top:16px"><summary class="btn sm" style="display:inline-block">고치기</summary>
       <label for="pRole">역할</label><input id="pRole" value="${esc(p.role)}">
       <label for="pStory">서사</label><textarea id="pStory">${esc(p.story)}</textarea>
