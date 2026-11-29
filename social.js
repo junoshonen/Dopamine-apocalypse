@@ -15,7 +15,7 @@ const STYLE = {
 const FIELDS = [["prevJob", "멸망 이전의 직업"], ["role", "현재의 역할"], ["tools", "주로 쓰는 도구"], ["food", "좋아하는 음식"], ["hobby", "취미"], ["bio", "한마디"]];
 const pairId = (a, b) => [a, b].sort().join("_");
 
-const G = { rels: [], unsub: null, hub: null, sel: null, q: "" };
+const G = { rels: [], unsub: null, hub: null, sel: null, q: "", bq: "", tab: "map" };
 
 /* ───── 사람(노드) 모으기 ───── */
 function people() {
@@ -110,7 +110,7 @@ export function draw() {
     g.addEventListener("click", pick);
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
   });
-  renderRequests(); renderSearch();
+  renderRequests(); renderSearch(); renderBook();
 }
 
 /* ───── 관계 ───── */
@@ -143,13 +143,50 @@ function renderRequests() {
   const { S, esc } = D(), me = S.user?.uid;
   const inbox = me ? G.rels.filter((r) => r.pending && r.pending.from !== me && r.users.includes(me)) : [];
   box.hidden = !inbox.length;
+  const rc = $("#reqCount"); if (rc) rc.textContent = inbox.length ? `· 요청 ${inbox.length}` : "";
   box.innerHTML = `<h3>받은 요청 ${inbox.length}</h3><ul class="users">${inbox.map((r) => {
     const other = r.users.find((u) => u !== me), nick = S.profiles?.[other]?.nick || "생존자";
     return `<li><b>${esc(nick)}</b><span class="note">'${esc(r.pending.type)}'${r.type ? ` (지금: ${esc(r.type)})` : ""}</span><span class="sp"></span><button class="btn sm" data-acc="${esc(other)}">수락</button><button class="btn sm" data-dec="${esc(other)}">거절</button><button class="btn sm" data-see="${esc(other)}">보기</button></li>`;
   }).join("")}</ul>`;
   box.querySelectorAll("[data-acc]").forEach((b) => b.onclick = () => relAct("accept", b.dataset.acc));
   box.querySelectorAll("[data-dec]").forEach((b) => b.onclick = () => relAct("decline", b.dataset.dec));
-  box.querySelectorAll("[data-see]").forEach((b) => b.onclick = () => { G.sel = G.hub = b.dataset.see; draw(); panel(); });
+  box.querySelectorAll("[data-see]").forEach((b) => b.onclick = () => { G.sel = G.hub = b.dataset.see; setTab("map"); draw(); panel(); });
+}
+
+/* ───── 주소록 ───── */
+function setTab(t) {
+  G.tab = t;
+  document.querySelectorAll(".sq").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sq === t)));
+  $("#sq-map").hidden = t !== "map"; $("#sq-book").hidden = t !== "book";
+  if (t === "map") setTimeout(draw, 30); else renderBook();
+}
+function renderBook() {
+  const list = $("#bookList"); if (!list) return;
+  const { S, esc } = D(), me = S.user?.uid;
+  if (!me) { list.innerHTML = `<li class="note">구글로 입장하면 주소록을 쓸 수 있어요.</li>`; $("#bookFind").innerHTML = ""; return; }
+  const sel = (id, cur) => `<select data-rt="${esc(id)}" aria-label="관계" style="background:#111214;border:2px solid var(--mid);padding:6px;font-size:15px">${TYPES.map((t) => `<option${t === cur ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  const mine = G.rels.filter((r) => r.users.includes(me)), nick = (u) => S.profiles?.[u]?.nick || "생존자";
+  const order = (r) => (r.type ? TYPES.indexOf(r.type) : 9);
+  const rows = mine.slice().sort((a, b) => order(a) - order(b) || nick(a.users.find((u) => u !== me)).localeCompare(nick(b.users.find((u) => u !== me)))).map((r) => {
+    const o = r.users.find((u) => u !== me), p = S.profiles?.[o] || {}, info = [p.showReal && p.real, p.role, p.prevJob].filter(Boolean).join(" · ");
+    let act;
+    if (!r.type && r.pending?.from === me) act = `<span class="note">'${esc(r.pending.type)}' 요청 보냄</span><button class="btn sm" data-b="decline" data-u="${esc(o)}">취소</button>`;
+    else if (r.pending && r.pending.from !== me) act = `<span class="note">'${esc(r.pending.type)}' 요청 받음</span><button class="btn sm" data-b="accept" data-u="${esc(o)}">수락</button><button class="btn sm" data-b="decline" data-u="${esc(o)}">거절</button>`;
+    else act = `${sel(o, r.type)}<button class="btn sm" data-b="change" data-u="${esc(o)}">바꾸기</button><button class="btn sm" data-b="cut" data-u="${esc(o)}">삭제</button>${r.pending?.from === me ? `<span class="note">'${esc(r.pending.type)}'(으)로 변경 요청 중</span>` : ""}`;
+    return `<li style="display:block"><div class="row" style="margin:0"><b>${esc(nick(o))}</b>${r.type ? ` <span class="badge">${esc(r.type)}</span>` : ""}<span class="note">${esc(info)}</span><span class="sp"></span><button class="btn sm" data-see="${esc(o)}">지도에서 보기</button></div>
+      <div class="row" style="margin-top:6px">${act}</div></li>`;
+  });
+  list.innerHTML = `<h3 style="margin:0 0 6px">이어진 생존자 ${mine.filter((r) => r.type).length}</h3>` + (rows.join("") || `<li class="note">아직 이어진 생존자가 없어요. 위에서 찾아 친구로 추가해 보세요.</li>`);
+  const q = G.bq.trim().toLowerCase(), linked = new Set(mine.flatMap((r) => r.users));
+  const hits = q ? Object.entries(S.profiles || {}).filter(([u, p]) => u !== me && !linked.has(u) && p.nick && (p.nick.toLowerCase().includes(q) || (p.showReal && (p.real || "").toLowerCase().includes(q)))).slice(0, 10) : [];
+  $("#bookFind").innerHTML = q ? (hits.map(([u, p]) => `<li><b>${esc(p.nick)}</b><span class="note">${esc([p.showReal && p.real, p.role].filter(Boolean).join(" · "))}</span><span class="sp"></span>${sel(u, "친구")}<button class="btn sm" data-b="add" data-u="${esc(u)}">친구 추가</button></li>`).join("") || `<li class="note">찾는 생존자가 없거나 이미 이어져 있어요.</li>`) : "";
+  for (const box of [list, $("#bookFind")]) {
+    box.querySelectorAll("[data-b]").forEach((b) => b.onclick = async () => {
+      if (b.dataset.b === "cut" && b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말 삭제?"; return; }
+      await relAct(b.dataset.b, b.dataset.u, box.querySelector(`[data-rt="${b.dataset.u}"]`)?.value);
+    });
+    box.querySelectorAll("[data-see]").forEach((b) => b.onclick = () => { G.sel = G.hub = b.dataset.see; setTab("map"); panel(); });
+  }
 }
 
 /* ───── 생존자 찾기 ───── */
@@ -199,5 +236,7 @@ export function start() {
 export function stop() { G.unsub?.(); G.unsub = null; G.rels = []; G.hub = null; G.sel = null; }
 export function wire() {
   $("#pfSearch").addEventListener("input", (e) => { G.q = e.target.value; renderSearch(); });
+  $("#bookSearch").addEventListener("input", (e) => { G.bq = e.target.value; renderBook(); });
+  document.querySelectorAll(".sq").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.sq)));
   new ResizeObserver(() => draw()).observe($("#mapFig"));
 }

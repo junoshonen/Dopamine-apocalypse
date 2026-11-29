@@ -279,10 +279,14 @@ body.on-desk #win,#win[hidden]{display:none}
 
   <!-- 광장 -->
   <section class="view band" id="v-square" role="tabpanel" aria-labelledby="t-square">
+    <div class="filters" role="tablist" aria-label="광장 메뉴" style="margin-top:0">
+      <button class="chip sq" role="tab" data-sq="map" aria-pressed="true">생존자 지도</button>
+      <button class="chip sq" role="tab" data-sq="book" aria-pressed="false">주소록 <span id="reqCount"></span></button>
+    </div>
+    <div id="sq-map">
     <div class="sect">
       <h2>생존자 지도</h2>
       <p class="lead">가운데에는 내가 있고, 나와 이어진 생존자들이 바깥으로 퍼져 나갑니다. 생존자를 찾거나 눌러서 친구로 추가하고, 원하면 가족·연인·부부·동료로 관계를 정하세요. 관계는 선으로 이어집니다.</p>
-      <div class="win pad" id="relReq" hidden style="margin-bottom:16px"></div>
       <div class="row" style="margin:0 0 14px"><input id="pfSearch" type="search" placeholder="생존자 찾기 (닉네임)" aria-label="생존자 찾기" style="flex:1;min-width:200px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:16px"></div>
       <div class="row" id="pfResults" style="margin:-6px 0 14px"></div>
       <div class="map">
@@ -300,6 +304,20 @@ body.on-desk #win,#win[hidden]{display:none}
         <div class="row"><button class="btn" id="postBtn" type="button">붙이기</button><span class="note" id="postHint"></span></div>
       </div>
       <div class="notes" id="posts" style="margin-top:24px"></div>
+    </div>
+    </div>
+    <div id="sq-book" hidden>
+      <div class="sect">
+        <h2>주소록</h2>
+        <p class="lead">나와 이어진 생존자들. 관계를 바꾸거나 끊고, 새 생존자를 찾아 친구로 추가할 수 있어요.</p>
+        <div class="win pad" id="relReq" hidden style="margin-bottom:16px"></div>
+        <div class="win pad" style="margin-bottom:16px">
+          <h3>친구 추가</h3>
+          <div class="row" style="margin-top:0"><input id="bookSearch" type="search" placeholder="닉네임으로 찾기" aria-label="친구 찾기" style="flex:1;min-width:200px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:16px"></div>
+          <ul class="users" id="bookFind"></ul>
+        </div>
+        <div class="win pad"><ul class="users" id="bookList"></ul></div>
+      </div>
     </div>
   </section>
 
@@ -467,7 +485,7 @@ body.on-desk #win,#win[hidden]{display:none}
       <h3>탐험</h3>
       <ol><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울려요.</li><li>탐색 결과는 내 화면에만 떠요. 나만의 검색 엔진이에요. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있어요.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있어요.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하세요.</li></ol>
       <h3>광장</h3>
-      <ol><li><b>생존자 지도</b>: 로그인하면 <b>내가 가운데</b>에 오고, 나와 이어진 생존자들이 바깥으로 퍼져요. 다른 사람을 누르면 그 사람이 가운데로 오면서 역할, 서사, 특징이 나옵니다. <b>나를 가운데로</b>를 누르면 돌아와요.</li><li><b>생존자 찾기</b>에 닉네임을 치거나 지도에서 사람을 눌러 프로필을 봐요. <b>친구 추가</b>를 누르면 요청이 가고, 상대가 수락하면 선이 이어져요. 관계는 친구·가족·연인·부부·동료 중에 고를 수 있고, 나중에 <b>관계 바꾸기</b>도 돼요(이것도 상대가 수락해야 바뀌어요). <b>끊기</b>로 언제든 끊을 수 있어요.</li><li>받은 요청은 광장 맨 위에 떠요.</li><li>내 프로필(멸망 이전의 직업, 현재의 역할, 주로 쓰는 도구, 좋아하는 음식, 취미, 한마디)은 오른쪽 위 내 이름을 눌러 언제든 고칠 수 있어요.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
+      <ol><li><b>생존자 지도</b>: 로그인하면 <b>내가 가운데</b>에 오고, 나와 이어진 생존자들이 바깥으로 퍼져요. 다른 사람을 누르면 그 사람이 가운데로 오면서 역할, 서사, 특징이 나옵니다. <b>나를 가운데로</b>를 누르면 돌아와요.</li><li><b>생존자 찾기</b>에 닉네임을 치거나 지도에서 사람을 눌러 프로필을 봐요. <b>친구 추가</b>를 누르면 요청이 가고, 상대가 수락하면 선이 이어져요. 관계는 친구·가족·연인·부부·동료 중에 고를 수 있고, 나중에 <b>관계 바꾸기</b>도 돼요(이것도 상대가 수락해야 바뀌어요). <b>끊기</b>로 언제든 끊을 수 있어요.</li><li><b>주소록</b> 탭은 내 친구 목록이에요. 받은 요청 수락·거절, 관계 바꾸기, 삭제, 새 친구 찾아서 추가를 여기서 해요. 받은 요청이 있으면 주소록 버튼에 숫자가 떠요.</li><li>내 프로필(멸망 이전의 직업, 현재의 역할, 주로 쓰는 도구, 좋아하는 음식, 취미, 한마디)은 오른쪽 위 내 이름을 눌러 언제든 고칠 수 있어요.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
     </div>
     <div data-gp="admin" hidden>
       <h3>관리자가 되는 법</h3>
@@ -512,6 +530,6 @@ body.on-desk #win,#win[hidden]{display:none}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1130023717"></script>
+<script type="module" src="app.js?v=1130023919"></script>
 </body>
 </html>
