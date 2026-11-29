@@ -216,6 +216,43 @@ body.on-desk #win,#win[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:860px){.map,.rt,.grid2{grid-template-columns:minmax(0,1fr)}.rt textarea{min-height:260px}}
 @media(max-width:600px){.scene{height:auto}.scene svg{position:relative;display:block;height:200px}.say{position:static;transform:none;width:auto;margin:0 12px 14px}.logo{font-size:18px}.times li{grid-template-columns:4.8em minmax(0,1fr)}.fig{min-height:320px}}
+.st-s{display:none}
+/* ───── 휴대폰: 긴 글은 깨끗한 기본 글꼴, 제목·버튼만 픽셀 글꼴, 겹테두리 줄이기 ───── */
+@media(max-width:600px){
+  body{font:15px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  h1,h2,h3,.logo,.btn,.chip,.badge,.st,.stamp,.titlebar,.bar0,.task,.ico,.ptab,.close,#boot,.parch .meta b,.users li>b{font-family:Galmuri,monospace}
+  h2{font-size:22px;margin-bottom:10px}h3{font-size:17px}
+  .lead{font-size:14px;margin-bottom:14px}.note{font-size:13px}
+  .wrap{padding:0 14px}.sect{margin-bottom:30px}
+  #win,#win.restored{left:0;right:0;top:0;bottom:46px;border:0;box-shadow:none}
+  .titlebar{height:36px}
+  header .logo{display:none}
+  .top{flex-wrap:nowrap;gap:6px;padding-block:8px}
+  .top .sp{display:none}
+  #auth{margin-left:auto;min-width:0}
+  .me{gap:6px}.me img{display:none}
+  .btn.sm{min-height:34px;padding:2px 8px;font-size:13px;box-shadow:2px 2px 0 #000}
+  #myProfile{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:12px;padding:0 4px}
+  .win{border-width:2px;box-shadow:none}
+  .pad{padding:14px 12px}
+  .win .win{border:0;box-shadow:none}
+  .parch .txt{font-size:15px}
+  .chip{min-height:36px;padding:2px 10px;font-size:14px}
+  .bar0{height:46px;gap:8px;padding:0 8px}
+  .st-l{display:none}.st-s{display:inline}
+  .bar0 .clock{font-size:13px;padding:2px 8px}
+  .task{font-size:13px;max-width:50vw}
+  dialog{max-width:calc(100% - 16px)}
+  .scroll-doc{padding:22px 16px;max-height:88vh}
+  .scroll-doc h2{font-size:20px;padding-right:48px}
+  .scroll-doc h3{font-size:16px}
+  .close{top:12px;right:12px;min-width:36px;min-height:36px}
+  .ptab{min-height:36px;padding:2px 12px;font-size:14px}
+  footer{font-size:12px;padding:16px 0 24px}
+  .scene svg{height:130px}
+  input,textarea,select{font-size:16px!important}
+}
 </style>
 </head>
 <body>
@@ -232,7 +269,7 @@ body.on-desk #win,#win[hidden]{display:none}
     <button class="ico" data-go="me" type="button" id="deskMe"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="#f4f4f2"/><rect x="3" y="4" width="4" height="5" fill="#a6a8ae"/><rect x="4" y="5" width="2" height="2" fill="#1c1d20"/><rect x="8" y="5" width="5" height="1" fill="#1c1d20"/><rect x="8" y="7" width="4" height="1" fill="#1c1d20"/><rect x="8" y="9" width="5" height="1" fill="#1c1d20"/><rect x="3" y="10" width="10" height="1" fill="#ff7a3d"/></svg><span>내 프로필</span></button>
   </nav>
   <div class="deskwin win pad" id="deskNote"></div>
-  <div class="bar0"><span class="start">▣ DOPAMINE APOCALYPSE</span><button class="task" id="taskBtn" type="button" hidden></button><span class="note" id="deskWho"></span><span class="clock" id="deskClock">--:--</span></div>
+  <div class="bar0"><span class="start">▣ <span class="st-l">DOPAMINE APOCALYPSE</span><span class="st-s">DA</span></span><button class="task" id="taskBtn" type="button" hidden></button><span class="note" id="deskWho"></span><span class="clock" id="deskClock">--:--</span></div>
 </div>
 <div id="win" role="dialog" aria-labelledby="winTitle" hidden>
   <div class="titlebar"><span id="winIcon" aria-hidden="true"></span><span id="winTitle">광장</span><span class="sp"></span>
@@ -538,6 +575,6 @@ body.on-desk #win,#win[hidden]{display:none}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1130025459"></script>
+<script type="module" src="app.js?v=1130040931"></script>
 </body>
 </html>
