@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130021619";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130021619";
-import * as SO from "./social.js?v=1130021619";
-import * as EX from "./explore.js?v=1130021619";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130021858";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130021858";
+import * as SO from "./social.js?v=1130021858";
+import * as EX from "./explore.js?v=1130021858";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -201,8 +201,6 @@ function renderPosts() {
 /* ───── 일대기 ───── */
 function renderChronicle() {
   const c = S.chronicle, w = c.world || {};
-  $("#worldSlogan").textContent = w.slogan || "";
-  $("#worldSource").textContent = w.source || "";
   $("#setting").innerHTML = (w.setting || []).map((x) => `<li><b>${esc(x.t)}</b>${esc(x.d)}</li>`).join("");
   $("#rules").innerHTML = (w.principles || []).map((p) => `<li><b>${esc(p.t)}</b>${esc(p.d)}</li>`).join("");
   $("#records").innerHTML = (c.records || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map((t) => `<li><span class="t">${esc(String(t.date).slice(5).replace("-", "."))}</span><div><span class="s">${esc(t.title)}</span><br><span class="note">${esc(t.text || "")}</span></div></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`;

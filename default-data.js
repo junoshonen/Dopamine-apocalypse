@@ -14,7 +14,7 @@ export const DEFAULT_CHRONICLE = {
     { from: "hyunwoo", to: "seokjin", label: "" }
   ],
   world: {
-    slogan: "아포칼립스는 이미 왔다. 우리는 재건한다.",
+    slogan: "",
     source: "",
     setting: [
       { t: "세상은 순식간에 무너졌다", d: "연구소를 탈출한 바이러스가 한반도까지 번져 나라가 멈췄다. 감염자는 공격성과 힘이 세지고, 체액으로 옮긴다." },
