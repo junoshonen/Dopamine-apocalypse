@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130021858";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130021858";
-import * as SO from "./social.js?v=1130021858";
-import * as EX from "./explore.js?v=1130021858";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130021912";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130021912";
+import * as SO from "./social.js?v=1130021912";
+import * as EX from "./explore.js?v=1130021912";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -78,14 +78,14 @@ const scene = $(".scene");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => scene.classList.toggle("flick"), 380);
 
 /* ───── 탭 ───── */
-const VIEWS = ["chronicle", "square", "explore", "roundtable"];
+const VIEWS = ["square", "explore", "chronicle", "roundtable"];
 function route() {
   let v = location.hash.slice(1);
   if (v === "minutes" || v === "room") v = "room";
   if (v === "scribble" || v === "room") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
-  if (!VIEWS.includes(v)) v = "chronicle";
-  if (v === "roundtable" && !S.admin) v = "chronicle";
+  if (!VIEWS.includes(v)) v = "square";
+  if (v === "roundtable" && !S.admin) v = "square";
   for (const b of document.querySelectorAll(".sub")) b.setAttribute("aria-pressed", String(b.dataset.sub === S.sub));
   $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room";
   for (const x of VIEWS) {
