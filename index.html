@@ -418,7 +418,22 @@ footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);fon
   </div>
 </dialog>
 
+<dialog id="reg" aria-labelledby="regTitle">
+  <div class="parch scroll-doc">
+    <button class="close" id="regClose" type="button" aria-label="닫기">X</button>
+    <h2 id="regTitle">생존자 등록</h2>
+    <p>폐허에서 쓸 이름을 정하세요. 생존자 네트워크에서는 이 닉네임으로 불립니다.</p>
+    <label for="regNick"><b>닉네임</b> (필수, 16자까지)</label>
+    <input id="regNick" maxlength="16" autocomplete="nickname" style="width:100%;padding:10px;font-size:16px;background:#f6ecd0;border:2px solid #3a2914;color:#3a2914;margin:6px 0 14px">
+    <label for="regReal"><b>본명</b> (선택)</label>
+    <input id="regReal" maxlength="30" autocomplete="name" style="width:100%;padding:10px;font-size:16px;background:#f6ecd0;border:2px solid #3a2914;color:#3a2914;margin:6px 0 8px">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="regShow" style="width:20px;height:20px;accent-color:#3a2914"> 내 프로필에 본명을 보여 주기</label>
+    <p class="note" style="color:#3a2914;opacity:.8">본명은 원할 때만 써요. 보여 주기를 끄면 다른 대원에게는 닉네임만 보여요. 오른쪽 위 내 이름을 누르면 언제든 바꿀 수 있어요.</p>
+    <div class="row"><button class="ptab" id="regSave" type="button" aria-selected="true">등록</button><span id="regMsg" class="note" style="color:#a3261c"></span></div>
+  </div>
+</dialog>
+
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=11300148"></script>
 </body>
 </html>

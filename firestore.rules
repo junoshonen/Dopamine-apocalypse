@@ -17,6 +17,14 @@ service cloud.firestore {
       allow write: if signedIn() && request.auth.uid == uid;
     }
 
+    // 공개 프로필: 닉네임과 (원하면) 본명. 누구나 읽고, 본인만 고친다
+    match /profiles/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 16;
+    }
+
     // 관리자 명단: 관리자만 추가·해제할 수 있다
     match /admins/{uid} {
       allow read: if signedIn();

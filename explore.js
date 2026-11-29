@@ -173,7 +173,7 @@ function openCard(docId) {
   if (s.temp) {
     $("#spSave").onclick = async () => {
       const u = D().S.user, { _doc, temp, finders, ...sp } = s;
-      try { await mergeSpots([{ ...sp, finder: u.displayName || u.email, found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); }
+      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); }
       catch (e) { D().toast("저장 실패: " + (e.code || e.message)); }
     };
     return;
@@ -185,7 +185,7 @@ function openCard(docId) {
   $("#spNoteBtn").onclick = () => {
     const t = $("#spNote").value.trim(); if (!t) return;
     const u = D().S.user;
-    D().S.fb.updateDoc(ref(), { notes: D().S.fb.arrayUnion({ text: t, by: u.displayName || u.email, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") }) })
+    D().S.fb.updateDoc(ref(), { notes: D().S.fb.arrayUnion({ text: t, by: (D().S.profile?.nick || u.displayName || u.email), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") }) })
       .then(() => D().toast("기록을 남겼어요."), (er) => D().toast("실패: " + er.code));
   };
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -207,7 +207,7 @@ async function mergeSpots(items, shared = false) {
     const ref = doc(db, "spots", `${u.uid}_${enc(sp.id)}`), cur = await getDoc(ref);
     const machine = Object.fromEntries(Object.entries(sp).filter(([k]) => !HUMAN.includes(k) && !["finder", "token", "owner", "shared"].includes(k)));
     if (cur.exists()) { await updateDoc(ref, { ...machine, finders: arrayUnion(sp.finder) }); updated++; }
-    else { await setDoc(ref, { ...machine, owner: u.uid, ownerName: u.displayName || u.email, shared, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
+    else { await setDoc(ref, { ...machine, owner: u.uid, ownerName: (D().S.profile?.nick || u.displayName || u.email), shared, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
   }
   return { added, updated };
 }
