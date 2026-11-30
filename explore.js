@@ -4,7 +4,7 @@ const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
 const KINDS = { bridge: "다리 밑", abandoned: "폐시설", open: "나대지·공터" };
 const OPEN_KINDS = ["brownfield", "greenfield", "grass", "meadow", "quarry", "landfill", "sand", "shingle", "grassland", "bare_rock", "scree", "parking", "construction", "heath", "scrub"];
-const NEAR = [[1, "공사장"], [2, "논밭·시골"], [4, "산·숲"], [8, "물가"], [16, "항구"]];
+const NEAR = [[1, "공사장"], [2, "논밭·시골"], [4, "산·숲"], [8, "물가"], [16, "항구"], [32, "국립공원·보호구역"]];
 const nearText = (f) => NEAR.filter(([b]) => f & b).map(([, t]) => t).join(" · ");
 const kindGroup = (k) => k === "bridge" ? "bridge" : k === "abandoned" ? "abandoned" : "open";
 const GLYPH = { bridge: "▲", abandoned: "■", open: "●" };

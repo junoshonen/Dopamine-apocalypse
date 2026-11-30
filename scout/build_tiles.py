@@ -8,7 +8,7 @@ GitHub Actions(.github/workflows/tiles.yml)가 일주일에 한 번 돌려 `tile
 
 조각: 위도·경도 0.1도 칸마다 tiles/t_<위도*10>_<경도*10>.json, 목록은 tiles/index.json
 항목: [id, kind, lat, lon, area_m2, road, road_dist_m, near_res_m, score, name, road_lat, road_lon, near_flags, bld_500m, life_500m]
-  - near_flags: 300m 안 주변 환경 비트 (1 공사장, 2 논밭, 4 산·숲, 8 물가, 16 항구)
+  - near_flags: 300m 안 주변 환경 비트 (1 공사장, 2 논밭, 4 산·숲, 8 물가, 16 항구, 32 국립공원·보호구역)
   - bld_500m: 500m 안 쓰이는 건물 수 (폐건물·공사 중 제외, 모르면 -1)
   - life_500m: 500m 안 생활시설 수 (가게·식당·학교·병원·사무실·숙소 등)
   - road가 ""이면 100m 안에 차가 들어갈 길이 없음 (사이트는 '차 진입'이면 road_dist 25m 이하만 남긴다)
@@ -26,7 +26,7 @@ from pyproj import Transformer
 
 OPEN_LANDUSE = {"brownfield", "greenfield", "grass", "meadow", "quarry", "landfill", "construction"}
 OPEN_NATURAL = {"sand", "shingle", "bare_rock", "grassland", "scree", "heath", "scrub"}
-# 주변 환경 꼬리표 (후보에서 300m 안에 있으면 켜짐): 1 공사장, 2 논밭·과수원, 4 산·숲, 8 물가, 16 항구
+# 주변 환경 꼬리표 (후보에서 300m 안에 있으면 켜짐): 1 공사장, 2 논밭·과수원, 4 산·숲, 8 물가, 16 항구, 32 국립공원·보호구역
 NEAR_R = 300
 BLD_R = 500
 ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service", "track",
@@ -75,7 +75,7 @@ class Collect(osmium.SimpleHandler):
         super().__init__()
         self.open, self.roads, self.road_kind, self.res_pts, self.res_areas = [], [], [], [], []
         self.excl, self.bridges, self.aband, self.under_ok, self.under_bad = [], [], [], [], []
-        self.ctx = {1: [], 2: [], 4: [], 8: [], 16: []}   # 주변 환경
+        self.ctx = {1: [], 2: [], 4: [], 8: [], 16: [], 32: []}   # 주변 환경
         self.bld_ll = []                           # 쓰이는 건물의 한 점 (경도, 위도) — 폐건물·공사 중은 뺀다
         self.life_ll = []                          # 생활시설(가게·식당·학교·병원 등)의 한 점
 
@@ -129,7 +129,8 @@ class Collect(osmium.SimpleHandler):
         oid = f"osm:{'way' if a.from_way() else 'relation'}/{a.orig_id()}"
         if resb: self.res_pts.append(g.centroid)
         if lu == "residential": self.res_areas.append(g)
-        if lu in EXCL_LANDUSE or am in EXCL_AMENITY or prot: self.excl.append(g)
+        if lu in EXCL_LANDUSE or am in EXCL_AMENITY: self.excl.append(g)
+        if prot: self.ctx[32].append(g)
         if ctxk: self.ctx[ctxk].append(g)
         if lu in UNDER_OK: self.under_ok.append(g)
         if lu in UNDER_BAD or nat == "water" or t.get("waterway") == "riverbank" or lu == "reservoir": self.under_bad.append(g)
@@ -156,7 +157,7 @@ def build(src):
         if not pts: return None
         ll = np.array(pts); x, y = to_m(ll[:, 0], ll[:, 1]); return cKDTree(np.column_stack([x, y]))
     bld_t, life_t = kd(c.bld_ll), kd(c.life_ll)
-    print(f"주변 환경: 공사장 {len(c.ctx[1])} 논밭 {len(c.ctx[2])} 숲 {len(c.ctx[4])} 물 {len(c.ctx[8])} 항구 {len(c.ctx[16])} · 건물 {len(c.bld_ll)} 생활시설 {len(c.life_ll)}", flush=True)
+    print(f"주변 환경: 공사장 {len(c.ctx[1])} 논밭 {len(c.ctx[2])} 숲 {len(c.ctx[4])} 물 {len(c.ctx[8])} 항구 {len(c.ctx[16])} 보호구역 {len(c.ctx[32])} · 건물 {len(c.bld_ll)} 생활시설 {len(c.life_ll)}", flush=True)
 
     def near(p):
         b = p.buffer(NEAR_R); f = 0
@@ -233,7 +234,7 @@ def write(out, folder):
             json.dump(v, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(folder, "tiles", "index.json"), "w", encoding="utf-8") as f:
         json.dump({"built": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes"),
-                   "source": "OpenStreetMap (Geofabrik south-korea)", "count": len(out), "cols": 15, "near": {"1": "공사장", "2": "논밭", "4": "산·숲", "8": "물가", "16": "항구"}, "tiles": sorted(tiles)}, f, ensure_ascii=False)
+                   "source": "OpenStreetMap (Geofabrik south-korea)", "count": len(out), "cols": 15, "near": {"1": "공사장", "2": "논밭", "4": "산·숲", "8": "물가", "16": "항구", "32": "국립공원·보호구역"}, "tiles": sorted(tiles)}, f, ensure_ascii=False)
     print(f"조각 {len(tiles)}개 저장", flush=True)
 
 
