@@ -437,7 +437,74 @@ export function render() {
 }
 
 /* ───── 화면 연결 (한 번) ───── */
+
+/* ───── 내가 아는 베뉴 제보 ───── */
+const TIP = { pos: null, picking: false, mark: null, photos: [] };
+// 사진은 작게 줄여서(긴 변 900px, JPEG) 제보 문서에 같이 담는다
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const im = new Image(), url = URL.createObjectURL(file);
+    im.onload = () => {
+      let q = 0.7, max = 900, out = "";
+      for (let i = 0; i < 4; i++) {
+        const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", q); if (out.length < 220000) break; q -= 0.15; max = Math.round(max * 0.8);
+      }
+      URL.revokeObjectURL(url); ok(out);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("사진을 읽지 못했어요")); };
+    im.src = url;
+  });
+}
+function tipThumbs() {
+  $("#tipThumbs").innerHTML = TIP.photos.map((p, i) => `<span style="position:relative;display:inline-block"><img src="${p}" alt="" style="width:80px;height:80px;object-fit:cover;border:2px solid var(--mid)"><button class="btn sm" data-rm="${i}" type="button" style="position:absolute;top:2px;right:2px;min-height:0;padding:0 6px">X</button></span>`).join("");
+  $("#tipThumbs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { TIP.photos.splice(+b.dataset.rm, 1); tipThumbs(); });
+}
+function tipSetPos(lat, lon, label) {
+  TIP.pos = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
+  $("#tipPos").textContent = `위치: ${label ? label + " · " : ""}${TIP.pos.lat}, ${TIP.pos.lon}`;
+  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#ff7a3d", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
+}
+async function tipSend() {
+  const { S, toast } = D(), u = S.user;
+  if (!u) return toast("제보는 구글로 등록한 대원만 할 수 있어요.");
+  const name = $("#tipName").value.trim(), memo = $("#tipMemo").value.trim(), where = $("#tipWhere").value.trim();
+  if (!name) return toast("장소 이름을 적어 주세요.");
+  if (!where && !TIP.pos) return toast("주소를 적어 주세요. 내 위치나 지도에서 찍기도 돼요.");
+  if (!memo) return toast("설명을 한두 줄 적어 주세요.");
+  if (!TIP.pos && where) { const g = await geocode(where).catch(() => null); if (g) tipSetPos(g.lat, g.lon, g.label); }
+  if (!TIP.pos) return toast("위치를 정해 주세요. 주소를 적거나 내 위치, 지도에서 찍기를 써요.");
+  const been = $("#tipBeen").checked, kind = $("#tipKind").value;
+  const spot = { id: `tip-${u.uid.slice(0, 6)}-${Date.now()}`, kind, name, region: where, address: where, lat: TIP.pos.lat, lon: TIP.pos.lon };
+  $("#tipSend").disabled = true;
+  try {
+    await S.fb.addDoc(S.fb.collection(S.fb.db, "reports"), { uid: u.uid, name: S.profile?.nick || u.displayName || "", type: "직접 제보", been, spot, memo, photos: TIP.photos.slice(0, 3), status: "새 제보", at: S.fb.serverTimestamp() });
+    toast("운영진에게 제보했어요. 고마워요!");
+    ["#tipName", "#tipMemo", "#tipWhere"].forEach((s) => $(s).value = ""); $("#tipBeen").checked = false; $("#tipPos").textContent = ""; TIP.pos = null; TIP.photos = []; tipThumbs(); $("#tipPhotos").value = ""; if (TIP.mark) { TIP.mark.remove(); TIP.mark = null; }
+    D().bunker?.onFind(spot, "report", been ? 3 : 1);
+  } catch (er) { toast("제보 실패: " + (er.code || er.message)); }
+  $("#tipSend").disabled = false;
+}
+function wireTip() {
+  $("#tipSend").addEventListener("click", tipSend);
+  $("#tipPhotos").addEventListener("change", async (ev) => {
+    for (const f of [...ev.target.files]) {
+      if (TIP.photos.length >= 3) { D().toast("사진은 3장까지예요."); break; }
+      try { TIP.photos.push(await shrink(f)); } catch (er) { D().toast(er.message); }
+    }
+    ev.target.value = ""; tipThumbs();
+  });
+  $("#tipMe").addEventListener("click", async () => { try { const c = await myPos(); tipSetPos(c.lat, c.lon, "내 위치"); } catch { D().toast("위치를 못 읽었어요. 주소를 적어 주세요."); } });
+  $("#tipPick").addEventListener("click", (e) => {
+    ensureMap(); if (!X.map) return;
+    TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르세요" : "지도에서 찍기";
+    if (TIP.picking) { $("#exMap").scrollIntoView({ behavior: "smooth", block: "center" }); X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 찍기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 찍음"); $("#tipBox").scrollIntoView({ behavior: "smooth", block: "center" }); }); }
+  });
+}
+
 export function wire() {
+  wireTip();
   $("#rqSend").addEventListener("click", () => search(false));
   $("#rqMe").addEventListener("click", () => search(true));
   $("#rqPlace").addEventListener("keydown", (e) => { if (e.key === "Enter") search(false); });

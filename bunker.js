@@ -1,5 +1,5 @@
 // 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐험 일지) + 탐험에서 물건 발견
-import { ITEMS } from "./items-data.js?v=1130133110";
+import { ITEMS } from "./items-data.js?v=1130133313";
 
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
@@ -68,14 +68,14 @@ function find(spot, bonus, why) {
 }
 export function onSearch() {}
 // 물건은 '제보'한 베뉴에서만 발견된다 (장소마다 한 번, 하루 3곳까지)
-export function onFind(spot, how) {
+export function onFind(spot, how, bonus = 0) {
   if (how !== "report" || !D().S.user || !B.data) return;
   const d = cur(), id = String(spot.id);
   d.done.reported = d.done.reported || [];
   if (d.done.reported.includes(id)) return;
   if (d.n.report >= 3) return D().toast("오늘 제보로 수색할 수 있는 곳(3곳)을 다 썼어요. 제보는 관리자에게 잘 갔어요.");
   d.n.report = (d.n.report || 0) + 1; d.done.reported.push(id); B.data = d;
-  find(spot, 0, "제보한 베뉴 수색");
+  find(spot, bonus, bonus >= 3 ? "직접 가 본 베뉴 제보" : "제보한 베뉴 수색");
 }
 
 /* ───── 발견 창 ───── */

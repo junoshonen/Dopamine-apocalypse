@@ -419,6 +419,24 @@ body.on-desk #win,#win[hidden]{display:none}
           <div>
             <h2>최근 탐색</h2>
             <div class="win pad"><ul class="users" id="rqList"></ul></div>
+            <h2 style="margin-top:22px">내가 아는 베뉴 제보</h2>
+            <div class="win pad" id="tipBox">
+              <p class="note" style="margin-top:0">집 근처나 잘 알려지지 않은 곳, 이미 가 봤거나 알고 있는 베뉴를 운영진에게 바로 알려 주세요. 답사할 곳이 줄어서 가장 큰 도움이 돼요.</p>
+              <label class="note" for="tipName" style="display:block">장소 이름</label>
+              <input id="tipName" maxlength="60" placeholder="예) ○○천 하류 둔치, 폐업한 양계장 뒤 공터">
+              <label class="note" for="tipWhere" style="display:block;margin-top:8px">주소</label>
+              <div class="row" style="margin-top:0"><input id="tipWhere" maxlength="120" placeholder="예) 경기 시흥시 정왕동 1234 / ○○교 남단" style="flex:1"><button class="btn sm" id="tipMe" type="button">내 위치</button><button class="btn sm" id="tipPick" type="button" aria-pressed="false">지도에서 찍기</button></div>
+              <p class="note" id="tipPos" style="margin:4px 0 0"></p>
+              <label class="note" for="tipKind" style="display:block;margin-top:8px">종류</label>
+              <select id="tipKind" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><option value="bridge">▲ 다리 밑</option><option value="abandoned">■ 폐시설</option><option value="brownfield" selected>● 공터·나대지</option><option value="sand">해안·모래밭</option><option value="quarry">산·채석장</option><option value="parking">주차장</option></select>
+              <label class="note" for="tipMemo" style="display:block;margin-top:8px">설명 · 왜 좋은지, 들어가는 길, 주의할 점</label>
+              <textarea id="tipMemo" maxlength="600" rows="3" placeholder="예) 차 두 대 들어감. 밤엔 아무도 안 옴. 주인 연락처 앎"></textarea>
+              <label class="note" for="tipPhotos" style="display:block;margin-top:8px">사진 (최대 3장)</label>
+              <input type="file" id="tipPhotos" accept="image/*" multiple style="width:100%">
+              <div id="tipThumbs" class="row" style="margin-top:6px"></div>
+              <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tipBeen"> 직접 가 봤어요</label>
+              <div class="row"><button class="btn" id="tipSend" type="button">제보하기</button></div>
+            </div>
           </div>
         </div>
         <div class="ex">
@@ -478,7 +496,7 @@ body.on-desk #win,#win[hidden]{display:none}
 
     <div id="sub-report" hidden>
       <h2>제보함</h2>
-      <p class="lead">대원들이 탐험에서 로드뷰로 답사하고 보낸 베뉴예요. 확인하고 상태를 바꿔 주세요.</p>
+      <p class="lead">대원들이 탐험에서 로드뷰로 답사하고 보낸 베뉴와, 직접 알고 있는 베뉴를 사진·주소·설명과 함께 보낸 제보가 쌓여요. 사진을 누르면 크게 보여요.</p>
       <ul class="users" id="reports"></ul>
     </div>
 
@@ -560,7 +578,7 @@ body.on-desk #win,#win[hidden]{display:none}
       <h3>바탕화면</h3>
       <ul><li>사이트에 들어오면 생존자 네트워크에 접속하는 화면이 지나가고 바탕화면이 떠요. 화면을 누르거나 아무 키나 누르면 접속 장면을 건너뛸 수 있어요.</li><li>바탕화면 가운데 아이콘을 누르면 화면을 꽉 채우는 창이 열려요. 창 위쪽 <b>_</b>는 최소화(아래 작업표시줄에 남아요), <b>□</b>는 창 크기 바꾸기, <b>X</b>는 닫기예요. 위쪽 DOPAMINE APOCALYPSE 글자를 눌러도 바탕화면으로 돌아와요.</li></ul>
       <h3>탐험</h3>
-      <ol><li>탐험 화면은 누구나 둘러볼 수 있고, <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있습니다.</li><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울려요.</li><li>탐색 결과는 내 화면에만 떠요. 나만의 검색 엔진이에요. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있어요.</li><li>장소 카드 아래 <b>답사와 제보</b>에서 <b>답사</b>를 누르면 카카오 로드뷰가 열려요. 로드뷰로 확인하고 쓸 만하면 한 줄 이유를 적어 <b>제보</b>하세요. 제보는 원탁 제보함으로 관리자에게 가고, 제보한 베뉴에서만 벙커 물건이 나와요.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있어요.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하세요.</li></ol>
+      <ol><li>탐험 화면은 누구나 둘러볼 수 있고, <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있습니다.</li><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울려요.</li><li>탐색 결과는 내 화면에만 떠요. 나만의 검색 엔진이에요. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있어요.</li><li>이미 알고 있거나 가 본 베뉴가 있으면 <b>내가 아는 베뉴 제보</b>에 이름, 주소(내 위치나 지도에서 찍기도 돼요), 종류, 설명, 사진(최대 3장)을 넣어 바로 보내세요. 답사할 곳이 줄어서 운영진에게 가장 큰 도움이 돼요. 직접 가 본 곳이면 벙커 물건 수색에 +3이 붙어요.</li><li>장소 카드 아래 <b>답사와 제보</b>에서 <b>답사</b>를 누르면 카카오 로드뷰가 열려요. 로드뷰로 확인하고 쓸 만하면 한 줄 이유를 적어 <b>제보</b>하세요. 제보는 원탁 제보함으로 관리자에게 가고, 제보한 베뉴에서만 벙커 물건이 나와요.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있어요.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하세요.</li></ol>
       <h3>벙커</h3>
       <ol><li>바탕화면의 <b>벙커</b>를 누르면 <b>내 벙커</b>가 열려요. 구글로 등록한 대원마다 하나씩 있어요.</li><li>물건은 <b>제보한 베뉴</b>에서만 나와요. 탐험에서 장소 카드를 열고 <b>답사</b>로 로드뷰를 확인한 뒤, 쓸 만하면 한 줄 이유와 함께 <b>제보</b>하세요. 제보는 관리자에게 가고, 그 자리를 수색해 물건을 찾아요(장소마다 한 번, 하루 3곳까지). d20 주사위가 높을수록 좋은 물건이 나와요. 내가 제보한 베뉴에서 실제로 재건 작전을 열기로 확정되면 <b>정찰병</b> 칭호를 받아요.</li><li>무엇이 나오는지는 장소가 정해요. 다리 밑, 방조제, 매립지, 공사장에서 나오는 물건이 서로 달라요.</li><li>배낭에는 3칸만 들어가요. 꽉 차면 무엇을 두고 갈지 골라요. 두고 온 물건은 그 장소에 남아서, 탐험에서 그 장소 카드를 다시 열면 챙길 수 있어요. 더 큰 배낭이나 수레를 찾으면 칸이 늘어요.</li><li>벙커로 돌아오면 <b>벙커에 내려놓기</b>로 보관함에 넣고, 가구는 <b>놓기</b>를 눌러 방에 둬요.</li><li>물건 설명에 힌트가 숨어 있어요. 맞는 물건이 모이면 <b>손보기 · 만들기</b>에 나타나요.</li></ol>
       <h3>광장</h3>
@@ -623,6 +641,6 @@ body.on-desk #win,#win[hidden]{display:none}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1130133110"></script>
+<script type="module" src="app.js?v=1130133313"></script>
 </body>
 </html>

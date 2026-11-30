@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130133110";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130133110";
-import * as SO from "./social.js?v=1130133110";
-import * as EX from "./explore.js?v=1130133110";
-import * as BK from "./bunker.js?v=1130133110";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130133313";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130133313";
+import * as SO from "./social.js?v=1130133313";
+import * as EX from "./explore.js?v=1130133313";
+import * as BK from "./bunker.js?v=1130133313";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -450,13 +450,16 @@ function renderReports() {
   $("#reports").innerHTML = list.length ? list.map((r) => {
     const sp = r.spot || {}, nm = sp.name || `${KW[sp.kind] || "공터"}${sp.region ? " · " + sp.region : ""}`;
     const kakao = `https://map.kakao.com/link/map/${encodeURIComponent(nm)},${sp.lat},${sp.lon}`, rv = `https://map.kakao.com/link/roadview/${sp.lat},${sp.lon}`;
-    return `<li style="display:block"><b>${esc(nm)}</b> <span class="badge">${esc(r.status || "")}</span><br>
+    return `<li style="display:block"><b>${esc(nm)}</b> <span class="badge">${esc(r.status || "")}</span>${r.type ? ` <span class="badge" style="background:var(--fire);color:#111">${esc(r.type)}${r.been ? " · 가 봄" : ""}</span>` : ""}<br>
       <span class="note">${esc(KW[sp.kind] || sp.kind || "")}${sp.area_m2 ? ` · ${Math.round(sp.area_m2).toLocaleString()}㎡` : ""}${sp.road ? ` · 진입 ${esc(sp.road)}` : ""} · 제보 ${esc(r.name || "")} ${esc(fmt(r.at))}</span>
-      ${r.memo ? `<p style="margin:6px 0">${esc(r.memo)}</p>` : ""}
+      ${sp.address ? `<span class="note">주소 · ${esc(sp.address)}</span><br>` : ""}
+      ${r.memo ? `<p style="margin:6px 0;white-space:pre-wrap">${esc(r.memo)}</p>` : ""}
+      ${(r.photos || []).filter((p) => /^data:image\//.test(p)).map((p) => `<img class="rep-ph" src="${esc(p)}" alt="제보 사진" title="눌러서 크게 보기" style="width:120px;height:120px;object-fit:cover;border:2px solid var(--mid);margin:4px 6px 4px 0;cursor:zoom-in">`).join("")}
       <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">로드뷰</a>
       <select data-rep="${esc(r.id)}" style="background:#111214;border:2px solid var(--mid);padding:6px">${REP_ST.map((x) => `<option${x === r.status ? " selected" : ""}>${x}</option>`).join("")}</select>
       <button class="btn sm" data-repdel="${esc(r.id)}" type="button">지우기</button></div></li>`;
   }).join("") : `<li class="note">아직 제보가 없어요.</li>`;
+  $("#reports").querySelectorAll(".rep-ph").forEach((im) => im.onclick = () => { const big = im.style.width === "100%"; im.style.width = big ? "120px" : "100%"; im.style.height = big ? "120px" : "auto"; im.style.cursor = big ? "zoom-in" : "zoom-out"; });
   const { db, doc, updateDoc, deleteDoc } = S.fb;
   $("#reports").querySelectorAll("[data-rep]").forEach((s) => s.onchange = async () => {
     const r = (S.reports || []).find((x) => x.id === s.dataset.rep), was = r.status, now = s.value;
