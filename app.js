@@ -1,7 +1,7 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130041417";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130041417";
-import * as SO from "./social.js?v=1130041417";
-import * as EX from "./explore.js?v=1130041417";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130121335";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130121335";
+import * as SO from "./social.js?v=1130121335";
+import * as EX from "./explore.js?v=1130121335";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -478,7 +478,6 @@ async function bootScreen() {
   await line(`<span class="dim">[ 0.000]</span> 신호 찾는 중...`, 420);
   for (const [i, n] of [["1", "마포대교 교각 밑"], ["2", "시화방조제"], ["3", "관악산 송신탑"]]) await line(`<span class="dim">[ 0.${i}21]</span> 중계 노드 ${i}/3 · ${n} ... <span class="ok">ok</span>`, 300);
   await line(`<span class="dim">[ 1.402]</span> 도파민 필터 적용 ... <span class="ok">ok</span>`, 300);
-  await line(`<span class="dim">[ 1.877]</span> 감염 신호 차단 ... <span class="ok">ok</span>`, 300);
   const bar = await line(`<span class="dim">[ 2.115]</span> 암호화 터널 <span class="bar">[··········]</span>`, 0);
   for (let k = 1; k <= 10; k++) { bar.querySelector(".bar").textContent = `[${"■".repeat(k)}${"·".repeat(10 - k)}]`; await wait(reduce ? 0 : 70); }
   await line(`<span class="dim">[ 2.903]</span> 신원 확인 ... <span class="hot">${esc(S.user ? myName() : "익명 생존자")}</span>`, 360);
