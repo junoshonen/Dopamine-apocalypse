@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130131518";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130131518";
-import * as SO from "./social.js?v=1130131518";
-import * as EX from "./explore.js?v=1130131518";
-import * as BK from "./bunker.js?v=1130131518";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130132516";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130132516";
+import * as SO from "./social.js?v=1130132516";
+import * as EX from "./explore.js?v=1130132516";
+import * as BK from "./bunker.js?v=1130132516";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
