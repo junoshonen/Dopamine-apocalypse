@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130132516";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130132516";
-import * as SO from "./social.js?v=1130132516";
-import * as EX from "./explore.js?v=1130132516";
-import * as BK from "./bunker.js?v=1130132516";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130133110";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130133110";
+import * as SO from "./social.js?v=1130133110";
+import * as EX from "./explore.js?v=1130133110";
+import * as BK from "./bunker.js?v=1130133110";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -442,7 +442,7 @@ $("#regSave").addEventListener("click", async () => {
 
 
 /* ───── 제보함 ───── */
-const REP_ST = ["새 제보", "검토함", "채택", "보류"];
+const REP_ST = ["새 제보", "검토함", "채택", "보류", "거점 확정"];
 const KW = { bridge: "다리 밑", abandoned: "폐시설", parking: "주차장", landfill: "매립지", sand: "모래밭", shingle: "자갈밭", quarry: "채석장", brownfield: "재개발 터", greenfield: "빈 터" };
 function renderReports() {
   const list = S.reports || [], fresh = list.filter((r) => r.status === "새 제보").length;
@@ -458,7 +458,25 @@ function renderReports() {
       <button class="btn sm" data-repdel="${esc(r.id)}" type="button">지우기</button></div></li>`;
   }).join("") : `<li class="note">아직 제보가 없어요.</li>`;
   const { db, doc, updateDoc, deleteDoc } = S.fb;
-  $("#reports").querySelectorAll("[data-rep]").forEach((s) => s.onchange = () => updateDoc(doc(db, "reports", s.dataset.rep), { status: s.value }).then(() => toast("상태를 바꿨어요."), (e) => toast("실패: " + e.code)));
+  $("#reports").querySelectorAll("[data-rep]").forEach((s) => s.onchange = async () => {
+    const r = (S.reports || []).find((x) => x.id === s.dataset.rep), was = r.status, now = s.value;
+    try {
+      await updateDoc(doc(db, "reports", r.id), { status: now });
+      // 그 베뉴에서 진행하기로 확정되면 제보한 대원에게 '정찰병'
+      const sp = r.spot || {}, nm = sp.name || `${KW[sp.kind] || "공터"}${sp.region ? " · " + sp.region : ""}`, bref = doc(db, "bunkers", r.uid);
+      const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " ").replace("-", ".");
+      if (now === "거점 확정" && was !== "거점 확정") {
+        const snap = await S.fb.getDoc(bref), cur = snap.exists() ? snap.data() : {};
+        const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 재건 작전을 열기로 했다. 정찰병 칭호를 받았다.` }, ...(cur.log || [])].slice(0, 80);
+        await S.fb.setDoc(bref, { titles, log }, { merge: true });
+        toast(`${r.name || "제보한 대원"} 님에게 정찰병 칭호를 줬어요.`);
+      } else if (was === "거점 확정" && now !== "거점 확정") {
+        const other = (S.reports || []).some((x) => x.id !== r.id && x.uid === r.uid && x.status === "거점 확정");
+        if (!other) { const snap = await S.fb.getDoc(bref); if (snap.exists()) await S.fb.setDoc(bref, { titles: (snap.data().titles || []).filter((t) => t !== "정찰병") }, { merge: true }); toast("확정을 풀어서 정찰병 칭호도 거뒀어요."); }
+        else toast("상태를 바꿨어요.");
+      } else toast("상태를 바꿨어요.");
+    } catch (e) { toast("실패: " + (e.code || e.message)); }
+  });
   $("#reports").querySelectorAll("[data-repdel]").forEach((b) => b.onclick = () => {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 지우기?"; return; }
     deleteDoc(doc(db, "reports", b.dataset.repdel)).then(() => toast("지웠어요."), (e) => toast("실패: " + e.code));
