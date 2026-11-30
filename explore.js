@@ -229,30 +229,52 @@ function check(sp) {
   if (!STATUSES.includes(sp.status)) return `알 수 없는 status: ${sp.status}`;
   return "";
 }
-async function mergeSpots(items, shared = false) {
+async function mergeSpots(items, shared = false, onStep) {
   const { db, doc, getDoc, setDoc, updateDoc, arrayUnion } = D().S.fb, u = D().S.user;
-  let added = 0, updated = 0;
-  for (const sp of items) {
+  let added = 0, updated = 0, done = 0;
+  const one = async (sp) => {
     const ref = doc(db, "spots", `${u.uid}_${enc(sp.id)}`), cur = await getDoc(ref);
     const machine = Object.fromEntries(Object.entries(sp).filter(([k]) => !HUMAN.includes(k) && !["finder", "token", "owner", "shared"].includes(k)));
     // 사진은 가볍게: 위성사진 경로는 버리고(사이트가 좌표로 그림), 로드뷰는 작은 data URI만 남긴다
     delete machine.img_sat;
     machine.img_rv = (Array.isArray(sp.img_rv) ? sp.img_rv : []).filter((u) => typeof u === "string" && u.startsWith("data:image/") && u.length < 250000).slice(0, 2);
     for (const [k, v] of Object.entries(machine)) if (v === undefined) delete machine[k];
-    if (cur.exists()) { await updateDoc(ref, { ...machine, finders: arrayUnion(sp.finder) }); updated++; }
+    if (cur.exists()) { await updateDoc(ref, { ...machine, ...(shared ? { shared: true } : {}), finders: arrayUnion(sp.finder) }); updated++; }
     else { await setDoc(ref, { ...machine, owner: u.uid, ownerName: (D().S.profile?.nick || u.displayName || u.email), shared, status: sp.status || "후보", notes: Array.isArray(sp.notes) ? sp.notes : [], public_title: sp.public_title || "", public_story: sp.public_story || "", finders: [sp.finder] }); added++; }
-  }
+    done++; onStep?.(done, items.length);
+  };
+  for (let i = 0; i < items.length; i += 10) await Promise.all(items.slice(i, i + 10).map(one));
   return { added, updated };
 }
-async function pullInbox() {
+// 에이전트 결과를 너그럽게 읽는다: {spots:[...]}도 받고, 빠진 칸은 채운다
+function normalize(raw) {
+  let arr = raw;
+  if (!Array.isArray(arr) && arr && typeof arr === "object") arr = arr.spots || arr.items || arr.results || Object.values(arr).find(Array.isArray);
+  if (!Array.isArray(arr)) return null;
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + "+09:00", me = D().S.profile?.nick || D().S.user?.displayName || "에이전트";
+  return arr.map((x) => {
+    if (!x || typeof x !== "object") return x;
+    const sp = { ...x };
+    sp.lat = typeof sp.lat === "string" ? parseFloat(sp.lat) : sp.lat; sp.lon = typeof sp.lon === "string" ? parseFloat(sp.lon) : (sp.lon ?? sp.lng);
+    if (!sp.id && Number.isFinite(sp.lat)) sp.id = `geo:${sp.lat.toFixed(5)},${sp.lon.toFixed(5)}`;
+    if (!sp.kind || !["bridge", "abandoned", ...OPEN_KINDS].includes(sp.kind)) sp.kind = sp.kind === "bridge" || sp.kind === "abandoned" ? sp.kind : "brownfield";
+    if (!STATUSES.includes(sp.status)) sp.status = "후보";
+    if (!sp.finder) sp.finder = me; if (!sp.found_at) sp.found_at = now;
+    return sp;
+  });
+}
+function agSay(t) { const el = $("#agMsg"); if (el) el.textContent = t; }
+async function pullInbox(loud) {
   if (!X.adminOn || !X.token) return;
   const { db, collection, getDocs, deleteDoc } = D().S.fb;
   const q = await getDocs(collection(db, "spot_inbox", X.token, "items"));
-  if (q.empty) return;
+  if (q.empty) { if (loud) { D().toast("아직 들어온 결과가 없어요."); agSay("들어온 결과 없음. 에이전트가 지금 키로 보냈는지 확인하세요. 결과를 파일로 받았다면 아래 '결과 파일 직접 올리기'를 쓰세요."); } return; }
   const ok = [], bad = [];
   for (const d of q.docs) { const sp = d.data(), e = check(sp); (e ? bad : ok).push({ d, sp, e }); }
-  const r = await mergeSpots(ok.map((x) => x.sp), true);
+  agSay(`합치는 중… 0/${ok.length}`);
+  const r = await mergeSpots(ok.map((x) => x.sp), true, (n, t) => agSay(`합치는 중… ${n}/${t}`));
   for (const x of [...ok, ...bad]) await deleteDoc(x.d.ref);
+  agSay(`합침 끝: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류 ${bad.length}건` : ""}. 대원 모두에게 공유됐어요.`);
   D().toast(`에이전트 결과 합침: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 버림 ${bad.length}건` : ""}`);
 }
 
@@ -387,7 +409,8 @@ function renderAgent() {
       <div class="row"><button class="btn sm" id="agCopy" type="button">지시문 복사</button><button class="btn sm" id="agPull" type="button">들어온 결과 지금 합치기</button><button class="btn sm" id="agNew" type="button">키 새로 발급</button></div>`
       : `<div class="row"><button class="btn sm" id="agNew" type="button">연결 키 발급</button></div>`}
     <details style="margin-top:12px"><summary class="btn sm" style="display:inline-block">결과 파일 직접 올리기</summary>
-      <p class="note">spots_*.json (배열) 파일을 고르면 형식을 검사하고 합칩니다.</p><input type="file" id="spFile" accept=".json,application/json"></details>`;
+      <p class="note">spots_*.json 파일을 고르면 형식을 검사하고 합칩니다. 올린 장소는 대원 모두에게 공유돼요. 수백 곳이면 1~2분 걸려요.</p><input type="file" id="spFile" accept=".json,application/json,text/plain"></details>
+    <p class="note" id="agMsg" style="margin-top:10px;color:var(--fire)"></p>`;
   const nb = $("#agNew");
   nb.onclick = async () => {
     if (X.token && nb.dataset.armed !== "1") { nb.dataset.armed = "1"; nb.textContent = "이전 키는 못 쓰게 돼요. 발급할까?"; return; }
@@ -399,14 +422,23 @@ function renderAgent() {
   const cp = $("#agCopy");
   if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($("#agOrder").value); D().toast("지시문을 복사했어요."); } catch { $("#agOrder").select(); D().toast("자동 복사가 막혀서 선택해 뒀어요. Ctrl+C로 복사하세요."); } };
   const pl = $("#agPull");
-  if (pl) pl.onclick = () => pullInbox().catch((e) => D().toast("합치기 실패: " + (e.code || e.message)));
+  if (pl) pl.onclick = () => { agSay("들어온 결과 확인 중…"); pullInbox(true).catch((e) => { D().toast("합치기 실패: " + (e.code || e.message)); agSay("합치기 실패: " + (e.code || e.message)); }); };
   $("#spFile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    let arr; try { arr = JSON.parse(await f.text()); } catch { return D().toast("JSON을 읽지 못했어요."); }
-    if (!Array.isArray(arr)) return D().toast("파일이 배열 형식이 아니에요.");
-    const errs = arr.map((x, i) => [i, check(x)]).filter(([, e2]) => e2);
-    if (errs.length) return D().toast(`형식 오류 ${errs.length}건 (첫 오류: ${errs[0][0] + 1}번째 항목, ${errs[0][1]})`);
-    try { const r = await mergeSpots(arr); D().toast(`새 장소 ${r.added}곳, 갱신 ${r.updated}곳`); } catch (er) { D().toast("올리기 실패: " + (er.code || er.message)); }
+    agSay(`${f.name} 읽는 중…`);
+    let raw; try { raw = JSON.parse(await f.text()); } catch { agSay("JSON을 읽지 못했어요. 파일이 깨졌거나 JSON이 아니에요."); return D().toast("JSON을 읽지 못했어요."); }
+    const arr = normalize(raw);
+    if (!arr) { agSay("파일 안에서 장소 목록(배열)을 찾지 못했어요."); return; }
+    const good = [], bad = [];
+    arr.forEach((x, i) => { const er = check(x); (er ? bad : good).push(er ? `${i + 1}번째: ${er}` : x); });
+    if (!good.length) { agSay(`올릴 수 있는 장소가 없어요. 형식 오류 ${bad.length}건 (예: ${bad[0] || "-"})`); return; }
+    agSay(`올리는 중… 0/${good.length}`);
+    try {
+      const r = await mergeSpots(good, true, (n, t) => agSay(`올리는 중… ${n}/${t}`));
+      agSay(`올리기 끝: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 뺀 것 ${bad.length}건 (예: ${bad[0]})` : ""}. 대원 모두에게 공유됐어요.`);
+      D().toast(`새 장소 ${r.added}곳, 갱신 ${r.updated}곳`);
+    } catch (er) { agSay("올리기 실패: " + (er.code || er.message)); D().toast("올리기 실패: " + (er.code || er.message)); }
+    e.target.value = "";
   };
 }
 
