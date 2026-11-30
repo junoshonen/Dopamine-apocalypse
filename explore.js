@@ -432,7 +432,7 @@ export async function admin(on) {
 }
 export function render() {
   const { S } = D(), on = !!(S.fb && S.user);
-  $("#exGate").hidden = on; $("#exBody").hidden = false;
+  $("#exGate").hidden = on; $("#exBody").hidden = X.sub === "tip";
   setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); drawRadar(); }, 50);
 }
 
@@ -486,7 +486,14 @@ async function tipSend() {
   } catch (er) { toast("제보 실패: " + (er.code || er.message)); }
   $("#tipSend").disabled = false;
 }
+export function setSub(t) {
+  X.sub = t === "tip" ? "tip" : "search";
+  document.querySelectorAll(".exsub").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === X.sub)));
+  $("#ex-tip").hidden = X.sub !== "tip"; $("#exBody").hidden = X.sub === "tip";
+  if (X.sub === "search") setTimeout(() => X.map?.invalidateSize(), 30);
+}
 function wireTip() {
+  document.querySelectorAll(".exsub").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.ex === "tip" ? "tip" : "explore"; }));
   $("#tipSend").addEventListener("click", tipSend);
   $("#tipPhotos").addEventListener("change", async (ev) => {
     for (const f of [...ev.target.files]) {
@@ -499,7 +506,10 @@ function wireTip() {
   $("#tipPick").addEventListener("click", (e) => {
     ensureMap(); if (!X.map) return;
     TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르세요" : "지도에서 찍기";
-    if (TIP.picking) { $("#exMap").scrollIntoView({ behavior: "smooth", block: "center" }); X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 찍기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 찍음"); $("#tipBox").scrollIntoView({ behavior: "smooth", block: "center" }); }); }
+    if (TIP.picking) {
+      setSub("search"); D().toast("지도에서 베뉴 위치를 누르세요."); $("#exMap").scrollIntoView({ behavior: "smooth", block: "center" });
+      X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 찍기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 찍음"); setSub("tip"); setTimeout(() => $("#tipBox").scrollIntoView({ behavior: "smooth", block: "center" }), 60); });
+    }
   });
 }
 

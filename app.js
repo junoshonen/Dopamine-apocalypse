@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130133313";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130133313";
-import * as SO from "./social.js?v=1130133313";
-import * as EX from "./explore.js?v=1130133313";
-import * as BK from "./bunker.js?v=1130133313";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130133535";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130133535";
+import * as SO from "./social.js?v=1130133535";
+import * as EX from "./explore.js?v=1130133535";
+import * as BK from "./bunker.js?v=1130133535";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -90,6 +90,7 @@ function route() {
   if (v === "minutes" || v === "room") v = "room";
   if (v === "scribble" || v === "room" || v === "report") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
+  let exSub = "search"; if (v === "tip") { exSub = "tip"; v = "explore"; }
   if (!VIEWS.includes(v)) v = "square";
   if (v === "roundtable" && !S.admin) v = "square";
   for (const b of document.querySelectorAll(".sub")) b.setAttribute("aria-pressed", String(b.dataset.sub === S.sub));
@@ -98,6 +99,7 @@ function route() {
     $("#v-" + x).classList.toggle("on", x === v);
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
   }
+  if (v === "explore") EX.setSub(exSub);
   if (v === "explore") EX.render();
   if (v === "bunker") BK.render();
   const names = { square: "광장", explore: "탐험", bunker: "벙커", chronicle: "일대기", roundtable: "원탁" };
