@@ -3,7 +3,9 @@
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
 const KINDS = { bridge: "다리 밑", abandoned: "폐시설", open: "나대지·공터" };
-const OPEN_KINDS = ["brownfield", "greenfield", "grass", "meadow", "quarry", "landfill", "sand", "shingle", "grassland", "bare_rock", "scree", "parking"];
+const OPEN_KINDS = ["brownfield", "greenfield", "grass", "meadow", "quarry", "landfill", "sand", "shingle", "grassland", "bare_rock", "scree", "parking", "construction", "heath", "scrub"];
+const NEAR = [[1, "공사장"], [2, "논밭·시골"], [4, "산·숲"], [8, "물가"], [16, "항구"]];
+const nearText = (f) => NEAR.filter(([b]) => f & b).map(([, t]) => t).join(" · ");
 const kindGroup = (k) => k === "bridge" ? "bridge" : k === "abandoned" ? "abandoned" : "open";
 const GLYPH = { bridge: "▲", abandoned: "■", open: "●" };
 const STATUSES = ["후보", "답사예정", "답사함", "거점확정", "탈락"];
@@ -158,6 +160,8 @@ function openCard(docId) {
       ${s.score != null ? `<tr><th>점수</th><td>${esc(s.score)}</td></tr>` : ""}
       ${s.road ? `<tr><th>진입 도로</th><td>${esc(s.road)}${s.road_dist_m != null ? ` · ${Math.round(s.road_dist_m)}m` : ""}</td></tr>` : ""}
       ${s.near_res_bld_m != null ? `<tr><th>가까운 주거</th><td>${s.near_res_bld_m >= 9999 ? "반경 안에 없음" : km(s.near_res_bld_m)}</td></tr>` : ""}
+      ${s.life_500m >= 0 || s.bld_500m >= 0 ? `<tr><th>500m 안</th><td>${s.life_500m >= 0 ? `생활시설 ${s.life_500m}곳` : ""}${s.bld_500m >= 0 ? ` · 쓰이는 건물 ${s.bld_500m}채` : ""}</td></tr>` : ""}
+      ${s.near_flags ? `<tr><th>주변</th><td>${esc(nearText(s.near_flags))}</td></tr>` : ""}
       ${d ? `<tr><th>중심에서</th><td>${d}</td></tr>` : ""}
       <tr><th>찾은 사람</th><td>${esc((s.finders || [s.finder]).join(", "))}${s.found_by ? ` · ${esc(s.found_by)}` : ""}</td></tr>
     </tbody></table>
@@ -262,7 +266,9 @@ function readReqForm() {
   const kinds = [...document.querySelectorAll("[name=rqKind]:checked")].map((c) => c.value);
   return {
     place: $("#rqPlace").value.trim(), radius_km: +$("#rqRadius").value || 3, kinds,
-    min_area_m2: +$("#rqArea").value || 0, min_res_m: +$("#rqRes").value || 100, need_road: $("#rqRoad").checked, memo: $("#rqMemo").value.trim()
+    min_area_m2: +$("#rqArea").value || 0, min_res_m: +$("#rqRes").value || 100, need_road: $("#rqRoad").checked, memo: $("#rqMemo").value.trim(),
+    near: [...document.querySelectorAll("[name=rqNear]:checked")].map((c) => +c.value),
+    max_life: $("#rqLife").value === "" ? null : +$("#rqLife").value, max_bld: $("#rqBld").value === "" ? null : +$("#rqBld").value
   };
 }
 const TILE_BASE = "https://raw.githubusercontent.com/junoshonen/Dopamine-apocalypse/tiles/tiles/";
@@ -287,15 +293,18 @@ async function runSearch(f, c, label) {
   for (let a = Math.floor((c.lat - dLat) * 10); a <= Math.floor((c.lat + dLat) * 10); a++)
     for (let b = Math.floor((c.lon - dLon) * 10); b <= Math.floor((c.lon + dLon) * 10); b++) if (idx.set.has(`t_${a}_${b}`)) keys.push(`t_${a}_${b}`);
   const rows = (await Promise.all(keys.map(tile))).flat();
-  const minRes = +f.min_res_m || 0, minArea = +f.min_area_m2 || 0;
+  const minRes = +f.min_res_m || 0, minArea = +f.min_area_m2 || 0, nearMask = (f.near || []).reduce((a, b) => a | b, 0), maxLife = f.max_life ?? null, maxBld = f.max_bld ?? null;
   const hits = [];
-  for (const [id, kind, lat, lon, area, road, rd, res, score, name, rlat, rlon] of rows) {
+  for (const [id, kind, lat, lon, area, road, rd, res, score, name, rlat, rlon, nf = 0, nb = -1, nl = -1] of rows) {
+    if (nearMask && !(nf & nearMask)) continue;
+    if (maxLife !== null && nl >= 0 && nl > maxLife) continue;
+    if (maxBld !== null && nb >= 0 && nb > maxBld) continue;
     if (!f.kinds.includes(kindGroup(kind))) continue;
     if (kindGroup(kind) === "open" && area < minArea) continue;
     if (res < minRes) continue;
     if (f.need_road && !(road && rd >= 0 && rd <= 25)) continue;
     const d = dist(c, { lat, lon }); if (d > R) continue;
-    hits.push({ id, kind, lat, lon, area_m2: area || null, road, road_dist_m: rd >= 0 ? rd : null, near_res_bld_m: res >= 400 ? 9999 : res, score, name, road_lat: rlat, road_lon: rlon });
+    hits.push({ id, kind, lat, lon, area_m2: area || null, road, road_dist_m: rd >= 0 ? rd : null, near_res_bld_m: res >= 400 ? 9999 : res, score, name, road_lat: rlat, road_lon: rlon, near_flags: nf, bld_500m: nb, life_500m: nl });
   }
   hits.sort((a, b) => b.score - a.score);
   const kept = [];

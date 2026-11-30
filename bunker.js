@@ -1,5 +1,5 @@
 // 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐험 일지) + 탐험에서 물건 발견
-import { ITEMS } from "./items-data.js?v=1130133535";
+import { ITEMS } from "./items-data.js?v=1130143925";
 
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
@@ -10,6 +10,7 @@ const KIND_PLACE = {
   bridge: "다리 밑", abandoned: "폐시설·사무실", quarry: "산·채석장", bare_rock: "산·채석장", scree: "산·채석장",
   grass: "산·채석장", meadow: "산·채석장", grassland: "산·채석장", landfill: "매립지", sand: "해안·방조제",
   shingle: "해안·방조제", brownfield: "재개발·공사장", greenfield: "재개발·공사장", parking: "주차장·주유소",
+  construction: "재개발·공사장", heath: "산·채석장", scrub: "산·채석장",
 };
 const KIND_WORD = { bridge: "다리 밑", abandoned: "폐시설", parking: "주차장", landfill: "매립지", sand: "모래밭", shingle: "자갈밭", quarry: "채석장" };
 const RECIPES = [
@@ -48,7 +49,8 @@ const cur = () => { const d = structuredClone(B.data || empty()); d.done = d.don
 
 /* ───── 발견 ───── */
 function roll(spot, bonus) {
-  const place = KIND_PLACE[spot.kind] || "재개발·공사장";
+  const nf = spot.near_flags || 0;
+  const place = nf & 16 && Math.random() < 0.5 ? "해안·방조제" : nf & 1 && Math.random() < 0.4 ? "재개발·공사장" : KIND_PLACE[spot.kind] || "재개발·공사장";
   const near = Math.random() < 0.25;
   const group = near ? NEARBY[Math.floor(Math.random() * NEARBY.length)] : place;
   const pool = ITEMS.filter((x) => x.place === group);

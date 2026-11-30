@@ -7,7 +7,10 @@ GitHub Actions(.github/workflows/tiles.yml)가 일주일에 한 번 돌려 `tile
   python3 scout/build_tiles.py <지도.osm.pbf 또는 .osm> <출력 폴더>
 
 조각: 위도·경도 0.1도 칸마다 tiles/t_<위도*10>_<경도*10>.json, 목록은 tiles/index.json
-항목: [id, kind, lat, lon, area_m2, road, road_dist_m, near_res_m, score, name, road_lat, road_lon]
+항목: [id, kind, lat, lon, area_m2, road, road_dist_m, near_res_m, score, name, road_lat, road_lon, near_flags, bld_500m, life_500m]
+  - near_flags: 300m 안 주변 환경 비트 (1 공사장, 2 논밭, 4 산·숲, 8 물가, 16 항구)
+  - bld_500m: 500m 안 쓰이는 건물 수 (폐건물·공사 중 제외, 모르면 -1)
+  - life_500m: 500m 안 생활시설 수 (가게·식당·학교·병원·사무실·숙소 등)
   - road가 ""이면 100m 안에 차가 들어갈 길이 없음 (사이트는 '차 진입'이면 road_dist 25m 이하만 남긴다)
   - near_res_m: 가까운 주거 건물·주거지까지 거리, 400 이상이면 400
   - score: SPEC 점수 (나대지는 도로 가산 포함)
@@ -21,8 +24,11 @@ from shapely.ops import transform, nearest_points
 from shapely.strtree import STRtree
 from pyproj import Transformer
 
-OPEN_LANDUSE = {"brownfield", "greenfield", "grass", "meadow", "quarry", "landfill"}
-OPEN_NATURAL = {"sand", "shingle", "bare_rock", "grassland", "scree"}
+OPEN_LANDUSE = {"brownfield", "greenfield", "grass", "meadow", "quarry", "landfill", "construction"}
+OPEN_NATURAL = {"sand", "shingle", "bare_rock", "grassland", "scree", "heath", "scrub"}
+# 주변 환경 꼬리표 (후보에서 300m 안에 있으면 켜짐): 1 공사장, 2 논밭·과수원, 4 산·숲, 8 물가, 16 항구
+NEAR_R = 300
+BLD_R = 500
 ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service", "track",
          "living_street", "road", "primary_link", "secondary_link", "tertiary_link"}
 ROAD_BONUS = {"track": 0.4, "unclassified": 0.3, "service": 0.2}
@@ -40,6 +46,23 @@ to_ll = Transformer.from_crs("EPSG:5179", "EPSG:4326", always_xy=True).transform
 wkbf = osmium.geom.WKBFactory()
 
 
+STREET_BITS = {"parking", "bench", "waste_basket", "bicycle_parking", "toilets", "recycling", "vending_machine", "telephone",
+               "post_box", "fountain", "shelter", "waste_disposal", "parking_entrance", "charging_station", "drinking_water", "atm"}
+
+
+def live_bld(t):
+    b = t.get("building")
+    return b is not None and b not in ("no", "ruins", "construction", "collapsed", "abandoned") and not abandoned(t)
+
+
+def life(t):
+    """사람이 드나드는 생활시설인가 (가게, 식당, 학교, 병원, 사무실, 숙소 등). 길거리 시설물은 뺀다."""
+    if abandoned(t): return False
+    am = t.get("amenity")
+    return bool(t.get("shop") or t.get("office") or t.get("tourism") in ("hotel", "motel", "guest_house", "hostel", "camp_site")
+                or (am and am not in STREET_BITS))
+
+
 def abandoned(t):
     for tag in t:
         k = tag.k
@@ -52,6 +75,9 @@ class Collect(osmium.SimpleHandler):
         super().__init__()
         self.open, self.roads, self.road_kind, self.res_pts, self.res_areas = [], [], [], [], []
         self.excl, self.bridges, self.aband, self.under_ok, self.under_bad = [], [], [], [], []
+        self.ctx = {1: [], 2: [], 4: [], 8: [], 16: []}   # 주변 환경
+        self.bld_ll = []                           # 쓰이는 건물의 한 점 (경도, 위도) — 폐건물·공사 중은 뺀다
+        self.life_ll = []                          # 생활시설(가게·식당·학교·병원 등)의 한 점
 
     @staticmethod
     def g(f):
@@ -60,6 +86,18 @@ class Collect(osmium.SimpleHandler):
 
     def way(self, w):
         t = w.tags; hw, br, rw = t.get("highway"), t.get("bridge"), t.get("railway")
+        if len(w.nodes) and (live_bld(t) or life(t)):
+            try:
+                loc = w.nodes[0].location
+                if live_bld(t): self.bld_ll.append((loc.lon, loc.lat))
+                if life(t): self.life_ll.append((loc.lon, loc.lat))
+            except Exception: pass
+        if t.get("natural") == "coastline" or t.get("waterway") in ("river", "stream", "canal"):
+            g = self.g(lambda: wkbf.create_linestring(w))
+            if g is not None: self.ctx[8].append(g)
+        if t.get("man_made") in ("pier", "breakwater", "quay") and not w.is_closed():
+            g = self.g(lambda: wkbf.create_linestring(w))
+            if g is not None: self.ctx[16].append(g)
         if hw in ROADS and br in (None, "no") and t.get("tunnel") in (None, "no") and t.get("access") not in ("private", "no"):
             g = self.g(lambda: wkbf.create_linestring(w))
             if g is not None: self.roads.append(g); self.road_kind.append(hw)
@@ -74,19 +112,25 @@ class Collect(osmium.SimpleHandler):
         t = n.tags
         if not len(t): return
         if t.get("building") in RES_BUILDINGS: self.res_pts.append(transform(to_m, Point(n.location.lon, n.location.lat)))
+        if live_bld(t): self.bld_ll.append((n.location.lon, n.location.lat))
+        if life(t): self.life_ll.append((n.location.lon, n.location.lat))
         if abandoned(t): self.aband.append((transform(to_m, Point(n.location.lon, n.location.lat)), f"osm:node/{n.id}", t.get("name", "")))
 
     def area(self, a):
         t = a.tags; lu, nat, am = t.get("landuse"), t.get("natural"), t.get("amenity")
         resb = t.get("building") in RES_BUILDINGS; ab = abandoned(t)
-        if not (resb or ab or lu in OPEN_LANDUSE | EXCL_LANDUSE | UNDER_OK | UNDER_BAD | {"reservoir"} or nat in OPEN_NATURAL | {"water"}
+        prot = t.get("boundary") in ("national_park", "protected_area") or t.get("leisure") == "nature_reserve"
+        port = lu == "port" or t.get("industrial") == "port" or t.get("harbour") not in (None, "no") or t.get("leisure") == "marina" or t.get("man_made") in ("pier", "breakwater", "quay")
+        ctxk = 16 if port else 1 if lu == "construction" else 2 if lu in ("farmland", "orchard", "paddy", "farmyard") else 4 if (lu == "forest" or nat == "wood") else 8 if (nat == "water" or t.get("waterway") == "riverbank") else 0
+        if not (resb or ab or prot or ctxk or lu in OPEN_LANDUSE | EXCL_LANDUSE | UNDER_OK | UNDER_BAD | {"reservoir"} or nat in OPEN_NATURAL | {"water"}
                 or t.get("waterway") == "riverbank" or am in EXCL_AMENITY | {"parking"}): return
         g = self.g(lambda: wkbf.create_multipolygon(a))
         if g is None or g.is_empty: return
         oid = f"osm:{'way' if a.from_way() else 'relation'}/{a.orig_id()}"
         if resb: self.res_pts.append(g.centroid)
         if lu == "residential": self.res_areas.append(g)
-        if lu in EXCL_LANDUSE or am in EXCL_AMENITY: self.excl.append(g)
+        if lu in EXCL_LANDUSE or am in EXCL_AMENITY or prot: self.excl.append(g)
+        if ctxk: self.ctx[ctxk].append(g)
         if lu in UNDER_OK: self.under_ok.append(g)
         if lu in UNDER_BAD or nat == "water" or t.get("waterway") == "riverbank" or lu == "reservoir": self.under_bad.append(g)
         kind = lu if lu in OPEN_LANDUSE else nat if nat in OPEN_NATURAL else None
@@ -105,6 +149,25 @@ def build(src):
     excl_t = STRtree(c.excl) if c.excl else None
     ok_t = STRtree(c.under_ok) if c.under_ok else None
     bad_t = STRtree(c.under_bad) if c.under_bad else None
+    ctx_t = {k: STRtree(v) for k, v in c.ctx.items() if v}
+    import numpy as np
+    from scipy.spatial import cKDTree
+    def kd(pts):
+        if not pts: return None
+        ll = np.array(pts); x, y = to_m(ll[:, 0], ll[:, 1]); return cKDTree(np.column_stack([x, y]))
+    bld_t, life_t = kd(c.bld_ll), kd(c.life_ll)
+    print(f"주변 환경: 공사장 {len(c.ctx[1])} 논밭 {len(c.ctx[2])} 숲 {len(c.ctx[4])} 물 {len(c.ctx[8])} 항구 {len(c.ctx[16])} · 건물 {len(c.bld_ll)} 생활시설 {len(c.life_ll)}", flush=True)
+
+    def near(p):
+        b = p.buffer(NEAR_R); f = 0
+        for k, tr in ctx_t.items():
+            if len(tr.query(b, predicate="intersects")): f |= k
+        return f
+
+    def blds(p): return int(len(bld_t.query_ball_point([p.x, p.y], BLD_R))) if bld_t is not None else -1
+    def lifes(p): return int(len(life_t.query_ball_point([p.x, p.y], BLD_R))) if life_t is not None else 0
+    def quiet(nb, nl):  # 주변이 조용할수록 큰 점수 (생활시설이 가장 중요)
+        return (1.5 * (1 - min(nl, 20) / 20)) + (0.8 * (1 - min(nb, 150) / 150) if nb >= 0 else 0)
 
     def res_dist(p):
         if not res_t: return 400
@@ -129,8 +192,9 @@ def build(src):
         rk, rd, entry = road(g)
         res = res_dist(entry)
         if res < MIN_RES: continue
-        score = math.log10(min(A, 20000)) + 0.5 * min(res, 400) / 400 + (ROAD_BONUS.get(rk, 0) if rd is not None and rd <= 25 else 0)
-        out.append((oid, kind, p, A, rk, rd, res, score, name, entry))
+        nb, nl = blds(p), lifes(p)
+        score = 0.6 * math.log10(min(A, 20000)) + 0.5 * min(res, 400) / 400 + (ROAD_BONUS.get(rk, 0) if rd is not None and rd <= 25 else 0) + quiet(nb, nl)
+        out.append((oid, kind, p, A, rk, rd, res, score, name, entry, near(p), nb, nl))
     for g, oid, name in c.bridges:
         p = g.interpolate(0.5, normalized=True)
         if inside(excl_t, c.excl, p): continue
@@ -139,35 +203,37 @@ def build(src):
         res = res_dist(p)
         if res < MIN_RES: continue
         rk, rd, entry = road(p.buffer(40))
-        score = 3 + (1 if ok else 0) - (1.5 if bad else 0) + 0.5 * min(res, 400) / 400 + min(g.length, 300) / 300
-        out.append((oid, "bridge", p, None, rk, rd, res, score, name, entry))
+        nb, nl = blds(p), lifes(p)
+        score = 2 + (1 if ok else 0) - (1.5 if bad else 0) + 0.5 * min(res, 400) / 400 + min(g.length, 300) / 300 + quiet(nb, nl)
+        out.append((oid, "bridge", p, None, rk, rd, res, score, name, entry, near(p), nb, nl))
     for p, oid, name in c.aband:
         if inside(excl_t, c.excl, p): continue
         res = res_dist(p)
         if res < MIN_RES: continue
         crowd = len(pts_t.query(p.buffer(250))) if pts_t else 0
         rk, rd, entry = road(p.buffer(30))
-        score = 3 + (1 - min(crowd, 50) / 50) + 0.5 * min(res, 400) / 400
-        out.append((oid, "abandoned", p, None, rk, rd, res, score, name, entry))
+        nb, nl = blds(p), lifes(p)
+        score = 2.5 + (1 - min(crowd, 50) / 50) + 0.5 * min(res, 400) / 400 + quiet(nb, nl)
+        out.append((oid, "abandoned", p, None, rk, rd, res, score, name, entry, near(p), nb, nl))
     print(f"후보 {len(out)}곳 ({time.time() - t0:.0f}s)", flush=True)
     return out
 
 
 def write(out, folder):
     tiles = {}
-    for oid, kind, p, A, rk, rd, res, score, name, entry in out:
+    for oid, kind, p, A, rk, rd, res, score, name, entry, nf, nb, nl in out:
         lo, la = to_ll(p.x, p.y); elo, ela = to_ll(entry.x, entry.y)
         key = f"t_{math.floor(la * 10)}_{math.floor(lo * 10)}"
         tiles.setdefault(key, []).append([oid, kind, round(la, 6), round(lo, 6), round(A) if A else 0, rk,
                                           round(rd, 1) if rd is not None else -1, round(min(res, 400)), round(score, 3), name,
-                                          round(ela, 6), round(elo, 6)])
+                                          round(ela, 6), round(elo, 6), nf, nb, nl])
     os.makedirs(os.path.join(folder, "tiles"), exist_ok=True)
     for k, v in tiles.items():
         with open(os.path.join(folder, "tiles", k + ".json"), "w", encoding="utf-8") as f:
             json.dump(v, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(folder, "tiles", "index.json"), "w", encoding="utf-8") as f:
         json.dump({"built": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes"),
-                   "source": "OpenStreetMap (Geofabrik south-korea)", "count": len(out), "tiles": sorted(tiles)}, f, ensure_ascii=False)
+                   "source": "OpenStreetMap (Geofabrik south-korea)", "count": len(out), "cols": 15, "near": {"1": "공사장", "2": "논밭", "4": "산·숲", "8": "물가", "16": "항구"}, "tiles": sorted(tiles)}, f, ensure_ascii=False)
     print(f"조각 {len(tiles)}개 저장", flush=True)
 
 
