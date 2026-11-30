@@ -62,6 +62,12 @@ service cloud.firestore {
       allow write: if signedIn() && request.auth.uid == uid;
     }
 
+    // 제보함: 대원이 보내고, 관리자가 본다
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if isAdmin();
+    }
+
     // 추방 명단: 누구나 읽고(광장에서 숨기려고), 관리자만 추가·해제한다
     match /bans/{uid} {
       allow read: if true;

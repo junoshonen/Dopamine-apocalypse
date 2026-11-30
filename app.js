@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130130554";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130130554";
-import * as SO from "./social.js?v=1130130554";
-import * as EX from "./explore.js?v=1130130554";
-import * as BK from "./bunker.js?v=1130130554";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130131518";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130131518";
+import * as SO from "./social.js?v=1130131518";
+import * as EX from "./explore.js?v=1130131518";
+import * as BK from "./bunker.js?v=1130131518";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -88,12 +88,12 @@ function route() {
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
-  if (v === "scribble" || v === "room") { S.sub = v; v = "roundtable"; }
+  if (v === "scribble" || v === "room" || v === "report") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
   if (!VIEWS.includes(v)) v = "square";
   if (v === "roundtable" && !S.admin) v = "square";
   for (const b of document.querySelectorAll(".sub")) b.setAttribute("aria-pressed", String(b.dataset.sub === S.sub));
-  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room";
+  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room"; $("#sub-report").hidden = S.sub !== "report";
   for (const x of VIEWS) {
     $("#v-" + x).classList.toggle("on", x === v);
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
@@ -440,6 +440,31 @@ $("#regSave").addEventListener("click", async () => {
   } catch (e) { $("#regMsg").textContent = "저장 실패: " + (e.code || e.message); }
 });
 
+
+/* ───── 제보함 ───── */
+const REP_ST = ["새 제보", "검토함", "채택", "보류"];
+const KW = { bridge: "다리 밑", abandoned: "폐시설", parking: "주차장", landfill: "매립지", sand: "모래밭", shingle: "자갈밭", quarry: "채석장", brownfield: "재개발 터", greenfield: "빈 터" };
+function renderReports() {
+  const list = S.reports || [], fresh = list.filter((r) => r.status === "새 제보").length;
+  $("#repCount").hidden = !fresh; $("#repCount").textContent = fresh;
+  $("#reports").innerHTML = list.length ? list.map((r) => {
+    const sp = r.spot || {}, nm = sp.name || `${KW[sp.kind] || "공터"}${sp.region ? " · " + sp.region : ""}`;
+    const kakao = `https://map.kakao.com/link/map/${encodeURIComponent(nm)},${sp.lat},${sp.lon}`, rv = `https://map.kakao.com/link/roadview/${sp.lat},${sp.lon}`;
+    return `<li style="display:block"><b>${esc(nm)}</b> <span class="badge">${esc(r.status || "")}</span><br>
+      <span class="note">${esc(KW[sp.kind] || sp.kind || "")}${sp.area_m2 ? ` · ${Math.round(sp.area_m2).toLocaleString()}㎡` : ""}${sp.road ? ` · 진입 ${esc(sp.road)}` : ""} · 제보 ${esc(r.name || "")} ${esc(fmt(r.at))}</span>
+      ${r.memo ? `<p style="margin:6px 0">${esc(r.memo)}</p>` : ""}
+      <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">로드뷰</a>
+      <select data-rep="${esc(r.id)}" style="background:#111214;border:2px solid var(--mid);padding:6px">${REP_ST.map((x) => `<option${x === r.status ? " selected" : ""}>${x}</option>`).join("")}</select>
+      <button class="btn sm" data-repdel="${esc(r.id)}" type="button">지우기</button></div></li>`;
+  }).join("") : `<li class="note">아직 제보가 없어요.</li>`;
+  const { db, doc, updateDoc, deleteDoc } = S.fb;
+  $("#reports").querySelectorAll("[data-rep]").forEach((s) => s.onchange = () => updateDoc(doc(db, "reports", s.dataset.rep), { status: s.value }).then(() => toast("상태를 바꿨어요."), (e) => toast("실패: " + e.code)));
+  $("#reports").querySelectorAll("[data-repdel]").forEach((b) => b.onclick = () => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 지우기?"; return; }
+    deleteDoc(doc(db, "reports", b.dataset.repdel)).then(() => toast("지웠어요."), (e) => toast("실패: " + e.code));
+  });
+}
+
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
   const u = S.user, me = $("#deskMe span");
@@ -594,6 +619,7 @@ async function boot() {
     S.unsubs.push(onSnapshot(collection(db, "users"), (q) => { S.users = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderUsers(); }));
     S.unsubs.push(onSnapshot(collection(db, "admins"), (q) => { S.admins = new Set(q.docs.map((d) => d.id)); renderUsers(); }));
     S.unsubs.push(onSnapshot(query(collection(db, "botlog"), orderBy("at", "desc"), limit(15)), (q) => { S.botlog = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderBotlog(); }, () => {}));
+    S.unsubs.push(onSnapshot(query(collection(db, "reports"), orderBy("at", "desc"), limit(200)), (q) => { S.reports = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderReports(); }, () => {}));
     renderAgenda(); renderMeetings(); renderDecisions(); renderUsers(); renderBotlog();
   }
 }

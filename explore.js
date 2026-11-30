@@ -11,7 +11,7 @@ const REQUIRED = ["id", "kind", "lat", "lon", "finder", "found_at", "status"];
 const HUMAN = ["status", "notes", "public_title", "public_story"];
 const enc = (id) => String(id).replace(/\//g, "_");
 
-const X = {
+const X = { visited: new Set((() => { try { return JSON.parse(localStorage.getItem("da-visited") || "[]"); } catch { return []; } })()), reported: new Set((() => { try { return JSON.parse(localStorage.getItem("da-reported") || "[]"); } catch { return []; } })()),
   spots: [], reqs: [], center: null, centerLabel: "", radiusKm: 3, filter: { kinds: new Set(["bridge", "abandoned", "open"]), status: "열린 곳", minArea: 0, scope: "전체" }, mine: [], shared: [], results: [], index: null, tiles: new Map(),
   sel: null, sound: false, map: null, layer: null, unsubs: [], started: false, adminOn: false, token: null
 };
@@ -173,20 +173,44 @@ function openCard(docId) {
   if (s.temp) {
     $("#spSave").onclick = async () => {
       const u = D().S.user, { _doc, temp, finders, ...sp } = s;
-      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); D().bunker?.onFind(s, "save"); }
+      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); }
       catch (e) { D().toast("저장 실패: " + (e.code || e.message)); }
     };
-    return;
   }
   const ref = () => D().S.fb.doc(D().S.fb.db, "spots", s._doc);
-  const sh = $("#spShare");
-  if (sh) sh.onclick = () => { const on = !s.shared; D().S.fb.updateDoc(ref(), { shared: on }).then(() => { D().toast(on ? "대원들과 공유했어요." : "나만 보도록 바꿨어요."); if (on) D().bunker?.onFind(s, "share"); }, (er) => D().toast("실패: " + er.code)); };
-  $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨어요."), (er) => D().toast("실패: " + er.code));
-  $("#spNoteBtn").onclick = () => {
+  const sh = s.temp ? null : $("#spShare");
+  if (sh) sh.onclick = () => { const on = !s.shared; D().S.fb.updateDoc(ref(), { shared: on }).then(() => { D().toast(on ? "대원들과 공유했어요." : "나만 보도록 바꿨어요."); }, (er) => D().toast("실패: " + er.code)); };
+  if (!s.temp) $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨어요."), (er) => D().toast("실패: " + er.code));
+  if (!s.temp) $("#spNoteBtn").onclick = () => {
     const t = $("#spNote").value.trim(); if (!t) return;
     const u = D().S.user;
     D().S.fb.updateDoc(ref(), { notes: D().S.fb.arrayUnion({ text: t, by: (D().S.profile?.nick || u.displayName || u.email), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") }) })
       .then(() => D().toast("기록을 남겼어요."), (er) => D().toast("실패: " + er.code));
+  };
+  // 답사(로드뷰 확인) → 제보(관리자에게 발송)
+  const rep = document.createElement("div"), sid = String(s.id), seen = X.visited.has(sid), sent = X.reported.has(sid);
+  rep.className = "win pad"; rep.style.marginTop = "12px";
+  rep.innerHTML = `<h3 style="margin-top:0">답사와 제보</h3>
+    <p class="note">① <b>답사</b>로 로드뷰를 직접 확인하고 ② 쓸 만하면 <b>제보</b>로 관리자에게 보내요. 제보한 곳에서만 물건을 발견해요.</p>
+    <div class="row"><a class="btn sm" id="spVisit" href="${esc(rv)}" target="_blank" rel="noopener">${seen ? "답사함 ✓" : "답사 (로드뷰 보기)"}</a></div>
+    <div class="row" style="margin-top:8px"${seen && !sent ? "" : " hidden"} id="spRepRow"><input id="spRepMemo" maxlength="300" placeholder="왜 좋은지 한 줄 (예: 진입로 넓고 주변에 집 없음)" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spRep" type="button">제보</button></div>
+    <p class="note" id="spRepDone"${sent ? "" : " hidden"}>제보했어요. 관리자가 원탁 제보함에서 확인해요.</p>`;
+  box.appendChild(rep);
+  $("#spVisit").addEventListener("click", () => {
+    X.visited.add(sid); try { localStorage.setItem("da-visited", JSON.stringify([...X.visited].slice(-300))); } catch {}
+    $("#spVisit").textContent = "답사함 ✓"; if (!X.reported.has(sid)) $("#spRepRow").hidden = false;
+  });
+  $("#spRep").onclick = async () => {
+    const { S } = D(), u = S.user; if (!u) return D().toast("제보는 구글로 등록한 대원만 할 수 있어요.");
+    const memo = $("#spRepMemo").value.trim();
+    const spot = Object.fromEntries(Object.entries({ id: sid, kind: s.kind, name: s.name || "", region: s.region || "", lat: s.lat, lon: s.lon, area_m2: s.area_m2 ?? null, road: s.road || "", road_dist_m: s.road_dist_m ?? null, near_res_m: s.near_res_bld_m ?? null, score: s.score ?? null }).filter(([, v]) => v !== undefined));
+    $("#spRep").disabled = true;
+    try {
+      await S.fb.addDoc(S.fb.collection(S.fb.db, "reports"), { uid: u.uid, name: S.profile?.nick || u.displayName || "", spot, memo, status: "새 제보", at: S.fb.serverTimestamp() });
+      X.reported.add(sid); try { localStorage.setItem("da-reported", JSON.stringify([...X.reported].slice(-300))); } catch {}
+      $("#spRepRow").hidden = true; $("#spRepDone").hidden = false; D().toast("관리자에게 제보했어요.");
+      D().bunker?.onFind(s, "report");
+    } catch (er) { $("#spRep").disabled = false; D().toast("제보 실패: " + (er.code || er.message)); }
   };
   D().bunker?.cardExtra(s, box);
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -299,7 +323,6 @@ async function search(useMe) {
     // 띠띠 하며 하나씩 나타나기
     const byNear = res.slice().sort((a, b) => dist(c, b) - dist(c, a));
     for (const r of byNear) { X.results.push(r); joinAll(); beep(dist(c, r) < f.radius_km * 333 ? 1760 : 1320, 0.05, 0.07); await new Promise((ok) => setTimeout(ok, 90)); }
-    if (byNear.length) D().bunker?.onSearch(byNear[byNear.length - 1]);
     toast(res.length ? `후보 ${res.length}곳을 찾았어요. 마음에 드는 곳은 카드에서 저장하세요.` : "조건에 맞는 곳이 없어요. 반경을 넓히거나 조건을 풀어 보세요.");
   } catch (e) { toast(e.message || "탐색 실패"); }
   X.scanning = false; btns.forEach((b) => b.disabled = false); drawRadar();

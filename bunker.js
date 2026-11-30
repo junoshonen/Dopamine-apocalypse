@@ -1,5 +1,5 @@
 // 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐험 일지) + 탐험에서 물건 발견
-import { ITEMS } from "./items-data.js?v=1130130554";
+import { ITEMS } from "./items-data.js?v=1130131518";
 
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
@@ -24,7 +24,7 @@ const RECIPES = [
 const SLOTS = [[1.6, 1.4], [3.6, 1.2], [5.6, 1.2], [1.2, 3.6], [1.2, 5.6], [3.4, 3.4], [5.6, 3.4], [3.4, 5.6], [5.8, 5.6], [7, 2.4], [2.4, 7], [7, 7]];
 
 const B = { data: null, unsub: null, sel: null, pending: null };
-const empty = () => ({ bag: [], stash: [], placed: {}, left: [], log: [], day: "", n: { search: 0, save: 0 }, done: { saved: [], shared: [] }, titles: [] });
+const empty = () => ({ bag: [], stash: [], placed: {}, left: [], log: [], day: "", n: { report: 0 }, done: { reported: [] }, titles: [] });
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const stamp = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " ").replace("-", ".");
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -44,7 +44,7 @@ async function save(next) {
   B.data = next; render();
   try { await setDoc(doc(db, "bunkers", u.uid), next); } catch (e) { D().toast("벙커 저장 실패: " + (e.code || e.message)); }
 }
-const cur = () => { const d = structuredClone(B.data || empty()); if (d.day !== today()) { d.day = today(); d.n = { search: 0, save: 0 }; } return d; };
+const cur = () => { const d = structuredClone(B.data || empty()); d.done = d.done || {}; d.n = d.n || {}; if (d.day !== today()) { d.day = today(); d.n = { report: 0 }; } return d; };
 
 /* ───── 발견 ───── */
 function roll(spot, bonus) {
@@ -66,17 +66,16 @@ function find(spot, bonus, why) {
   B.pending = { ...r, spot: { id: String(spot.id), label: placeOf(spot), lat: spot.lat, lon: spot.lon }, why };
   showFind();
 }
-export function onSearch(spot) {
-  if (!D().S.user || !B.data) return;
-  const d = cur(); if (d.n.search >= 1) return;
-  d.n.search++; B.data = d;
-  find(spot, 0, "오늘 첫 탐색");
-}
+export function onSearch() {}
+// 물건은 '제보'한 베뉴에서만 발견된다 (장소마다 한 번, 하루 3곳까지)
 export function onFind(spot, how) {
-  if (!D().S.user || !B.data) return;
+  if (how !== "report" || !D().S.user || !B.data) return;
   const d = cur(), id = String(spot.id);
-  if (how === "save") { if (d.done.saved.includes(id)) return; if (d.n.save >= 3) return D().toast("오늘 저장으로 수색할 수 있는 횟수(3곳)를 다 썼어요."); d.n.save++; d.done.saved.push(id); B.data = d; find(spot, 0, "장소 저장"); }
-  if (how === "share") { if (d.done.shared.includes(id)) return; d.done.shared.push(id); B.data = d; find(spot, 1, "대원들과 공유"); }
+  d.done.reported = d.done.reported || [];
+  if (d.done.reported.includes(id)) return;
+  if (d.n.report >= 3) return D().toast("오늘 제보로 수색할 수 있는 곳(3곳)을 다 썼어요. 제보는 관리자에게 잘 갔어요.");
+  d.n.report = (d.n.report || 0) + 1; d.done.reported.push(id); B.data = d;
+  find(spot, 0, "제보한 베뉴 수색");
 }
 
 /* ───── 발견 창 ───── */
@@ -152,7 +151,7 @@ export function render() {
   const selIt = B.sel && d.stash.find((x) => x.k === B.sel);
   $("#bkHint").textContent = selIt ? `${josa(info(selIt).name, "을", "를")} 놓을 자리를 방에서 고르세요(주황 점선).` : "보관함에서 '놓기'를 누르면 방에 둘 수 있어요. 방에 놓인 물건을 누르면 다시 치워요.";
   const slot = (it, btns) => `<div class="bk-item">${img(it, 40)}<div><b>${esc(info(it).name)}</b> <span class="note">[${esc(it.state || "")}]</span><br><span class="note">${esc(info(it).line)}</span></div><div class="bk-act">${btns}</div></div>`;
-  $("#bkBag").innerHTML = d.bag.length ? d.bag.map((it) => slot(it, "")).join("") : `<p class="note">배낭이 비었어요. 탐험에서 장소를 찾고 저장하거나 공유하면 물건을 발견해요.</p>`;
+  $("#bkBag").innerHTML = d.bag.length ? d.bag.map((it) => slot(it, "")).join("") : `<p class="note">배낭이 비었어요. 탐험에서 장소를 답사(로드뷰)하고 제보하면 그 베뉴에서 물건을 발견해요.</p>`;
   $("#bkDrop").hidden = !d.bag.length;
   const placedKs = new Set(Object.values(d.placed));
   $("#bkStash").innerHTML = d.stash.length ? d.stash.map((it) => slot(it, info(it).furn ? (placedKs.has(it.k) ? `<span class="note">방에 있음</span>` : `<button class="btn sm" data-place="${it.k}" type="button">놓기</button>`) : "")).join("") : `<p class="note">아직 벙커에 들여놓은 물건이 없어요.</p>`;
