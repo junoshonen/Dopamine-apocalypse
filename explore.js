@@ -390,10 +390,10 @@ function renderReqs() {
   }));
 }
 
-/* ───── 걸러 보기 ───── */
+/* ───── 지도에 보이는 장소 (종류는 탐색 조건과 같이 움직임) ───── */
 function syncFilterUI() {
-  document.querySelectorAll("[name=fKind]").forEach((c) => { c.checked = X.filter.kinds.has(c.value); });
-  $("#fStatus").value = X.filter.status; $("#fArea").value = X.filter.minArea || "";
+  document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = X.filter.kinds.has(c.value); });
+  $("#fStatus").value = X.filter.status;
 }
 
 /* ───── 에이전트 연결 (관리자) ───── */
@@ -565,10 +565,9 @@ export function wire() {
   });
   $("#rdRadius").addEventListener("change", (e) => { X.radiusKm = +e.target.value; drawRadar(); drawMap(); });
   $("#rdSound").addEventListener("click", (e) => { X.sound = !X.sound; e.target.textContent = X.sound ? "소리 끄기" : "소리 켜기"; e.target.setAttribute("aria-pressed", String(X.sound)); if (X.sound) beep(1320); });
-  document.querySelectorAll("[name=fKind]").forEach((c) => c.addEventListener("change", () => { c.checked ? X.filter.kinds.add(c.value) : X.filter.kinds.delete(c.value); drawRadar(); drawMap(); }));
+  document.querySelectorAll("[name=rqKind]").forEach((c) => c.addEventListener("change", () => { c.checked ? X.filter.kinds.add(c.value) : X.filter.kinds.delete(c.value); drawRadar(); drawMap(); }));
   $("#fStatus").addEventListener("change", (e) => { X.filter.status = e.target.value; drawRadar(); drawMap(); });
   $("#fScope").addEventListener("change", (e) => { X.filter.scope = e.target.value; drawRadar(); drawMap(); });
-  $("#fArea").addEventListener("input", (e) => { X.filter.minArea = +e.target.value || 0; drawRadar(); drawMap(); });
   $("#fStatus").innerHTML = ["열린 곳", "전체", ...STATUSES].map((s) => `<option>${s}</option>`).join("");
   drawRadar();
   requestAnimationFrame(spin);

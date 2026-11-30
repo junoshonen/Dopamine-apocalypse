@@ -35,8 +35,15 @@ ROAD_BONUS = {"track": 0.4, "unclassified": 0.3, "service": 0.2}
 RES_BUILDINGS = {"house", "apartments", "residential", "detached", "terrace", "dormitory", "semidetached_house", "bungalow"}
 EXCL_LANDUSE = {"military", "cemetery", "religious", "commercial", "retail", "education"}
 EXCL_AMENITY = {"school", "grave_yard", "place_of_worship", "university", "college", "kindergarten"}
-UNDER_OK = {"brownfield", "industrial", "railway", "grass", "meadow", "greenfield", "construction", "farmland"}
-UNDER_BAD = {"residential", "commercial", "retail"}
+# 다리 밑에 땅이 있다고 볼 수 있는 곳 (둔치 풀밭, 공터, 논밭, 숲 등)
+UNDER_OK = {"brownfield", "industrial", "railway", "grass", "meadow", "greenfield", "construction", "farmland",
+            "recreation_ground", "village_green", "forest", "orchard", "farmyard", "paddy"}
+UNDER_OK_NAT = {"grassland", "scrub", "heath", "sand", "shingle", "bare_rock", "scree", "wood"}
+UNDER_OK_LEISURE = {"park", "nature_reserve"}
+UNDER_BAD = {"residential", "commercial", "retail", "reservoir", "basin"}
+UNDER_BAD_NAT = {"water", "wetland", "bay", "strait"}
+BRIDGE_STEP = 10    # 다리를 이 간격(m)으로 짚어 보며 밑을 확인
+BRIDGE_LAND = 2     # 밑이 땅인 지점이 이 개수 이상인 다리만
 MIN_AREA = 100      # 이보다 작은 땅은 아예 빼서 파일을 가볍게
 MIN_RES = 30        # 주거지에 이 정도로 붙어 있는 곳은 뺀다
 ROAD_SEARCH = 100   # 진입 도로는 이 거리까지 재 둔다
@@ -122,8 +129,10 @@ class Collect(osmium.SimpleHandler):
         prot = t.get("boundary") in ("national_park", "protected_area") or t.get("leisure") == "nature_reserve"
         port = lu == "port" or t.get("industrial") == "port" or t.get("harbour") not in (None, "no") or t.get("leisure") == "marina" or t.get("man_made") in ("pier", "breakwater", "quay")
         ctxk = 16 if port else 1 if lu == "construction" else 2 if lu in ("farmland", "orchard", "paddy", "farmyard") else 4 if (lu == "forest" or nat == "wood") else 8 if (nat == "water" or t.get("waterway") == "riverbank") else 0
-        if not (resb or ab or prot or ctxk or lu in OPEN_LANDUSE | EXCL_LANDUSE | UNDER_OK | UNDER_BAD | {"reservoir"} or nat in OPEN_NATURAL | {"water"}
-                or t.get("waterway") == "riverbank" or am in EXCL_AMENITY | {"parking"}): return
+        under_ok = lu in UNDER_OK or nat in UNDER_OK_NAT or t.get("leisure") in UNDER_OK_LEISURE
+        under_bad = lu in UNDER_BAD or nat in UNDER_BAD_NAT or t.get("waterway") in ("riverbank", "dock") or t.get("water") is not None
+        if not (resb or ab or prot or ctxk or under_ok or under_bad or lu in OPEN_LANDUSE | EXCL_LANDUSE or nat in OPEN_NATURAL
+                or am in EXCL_AMENITY | {"parking"}): return
         g = self.g(lambda: wkbf.create_multipolygon(a))
         if g is None or g.is_empty: return
         oid = f"osm:{'way' if a.from_way() else 'relation'}/{a.orig_id()}"
@@ -132,8 +141,8 @@ class Collect(osmium.SimpleHandler):
         if lu in EXCL_LANDUSE or am in EXCL_AMENITY: self.excl.append(g)
         if prot: self.ctx[32].append(g)
         if ctxk: self.ctx[ctxk].append(g)
-        if lu in UNDER_OK: self.under_ok.append(g)
-        if lu in UNDER_BAD or nat == "water" or t.get("waterway") == "riverbank" or lu == "reservoir": self.under_bad.append(g)
+        if under_bad: self.under_bad.append(g)
+        elif under_ok: self.under_ok.append(g)
         kind = lu if lu in OPEN_LANDUSE else nat if nat in OPEN_NATURAL else None
         if am == "parking" and t.get("parking") in (None, "surface") and t.get("access") not in ("private", "no"): kind = "parking"
         if kind: self.open.append((g, oid, kind, t.get("name", "")))
@@ -177,6 +186,18 @@ def build(src):
 
     def inside(tree, geoms, p): return bool(tree) and any(geoms[i].contains(p) for i in tree.query(p))
 
+    def smallest(tree, geoms, p):
+        if not tree: return None
+        a = [geoms[i].area for i in tree.query(p) if geoms[i].contains(p)]
+        return min(a) if a else None
+
+    def under_land(q):
+        # 밑이 땅인 지점: 땅(풀밭·공터·논밭 등) 안에 있고, 겹치는 물·주거지가 있으면 더 좁은(구체적인) 쪽을 따른다
+        ok = smallest(ok_t, c.under_ok, q)
+        if ok is None: return False
+        bad = smallest(bad_t, c.under_bad, q)
+        return bad is None or ok < bad
+
     def road(geom):
         if not road_t: return "", None, geom.centroid
         i, d = road_t.query_nearest(geom, max_distance=ROAD_SEARCH, return_distance=True)
@@ -197,15 +218,19 @@ def build(src):
         score = 0.6 * math.log10(min(A, 20000)) + 0.5 * min(res, 400) / 400 + (ROAD_BONUS.get(rk, 0) if rd is not None and rd <= 25 else 0) + quiet(nb, nl)
         out.append((oid, kind, p, A, rk, rd, res, score, name, entry, near(p), nb, nl))
     for g, oid, name in c.bridges:
-        p = g.interpolate(0.5, normalized=True)
+        # 다리 위가 아니라 다리 밑에 땅이 있는 곳만: 다리를 따라 짚어 가며 밑이 물·주거지가 아닌 땅인지 본다
+        L = g.length
+        ds = list(range(int(L * 0.1), int(L * 0.9) + 1, BRIDGE_STEP)) or [int(L / 2)]
+        land = [q for q in (g.interpolate(d) for d in ds) if under_land(q)]
+        if len(land) < min(BRIDGE_LAND, len(ds)): continue
+        p = land[len(land) // 2]
         if inside(excl_t, c.excl, p): continue
-        ok, bad = inside(ok_t, c.under_ok, p), inside(bad_t, c.under_bad, p)
-        if bad and not ok: continue
         res = res_dist(p)
         if res < MIN_RES: continue
         rk, rd, entry = road(p.buffer(40))
         nb, nl = blds(p), lifes(p)
-        score = 2 + (1 if ok else 0) - (1.5 if bad else 0) + 0.5 * min(res, 400) / 400 + min(g.length, 300) / 300 + quiet(nb, nl)
+        span = len(land) * BRIDGE_STEP
+        score = 2.5 + 0.5 * min(res, 400) / 400 + min(span, 200) / 200 + quiet(nb, nl)
         out.append((oid, "bridge", p, None, rk, rd, res, score, name, entry, near(p), nb, nl))
     for p, oid, name in c.aband:
         if inside(excl_t, c.excl, p): continue
