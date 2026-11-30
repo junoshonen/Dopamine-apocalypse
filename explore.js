@@ -173,14 +173,14 @@ function openCard(docId) {
   if (s.temp) {
     $("#spSave").onclick = async () => {
       const u = D().S.user, { _doc, temp, finders, ...sp } = s;
-      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); }
+      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); D().bunker?.onFind(s, "save"); }
       catch (e) { D().toast("저장 실패: " + (e.code || e.message)); }
     };
     return;
   }
   const ref = () => D().S.fb.doc(D().S.fb.db, "spots", s._doc);
   const sh = $("#spShare");
-  if (sh) sh.onclick = () => D().S.fb.updateDoc(ref(), { shared: !s.shared }).then(() => D().toast(s.shared ? "나만 보도록 바꿨어요." : "대원들과 공유했어요."), (er) => D().toast("실패: " + er.code));
+  if (sh) sh.onclick = () => { const on = !s.shared; D().S.fb.updateDoc(ref(), { shared: on }).then(() => { D().toast(on ? "대원들과 공유했어요." : "나만 보도록 바꿨어요."); if (on) D().bunker?.onFind(s, "share"); }, (er) => D().toast("실패: " + er.code)); };
   $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨어요."), (er) => D().toast("실패: " + er.code));
   $("#spNoteBtn").onclick = () => {
     const t = $("#spNote").value.trim(); if (!t) return;
@@ -188,6 +188,7 @@ function openCard(docId) {
     D().S.fb.updateDoc(ref(), { notes: D().S.fb.arrayUnion({ text: t, by: (D().S.profile?.nick || u.displayName || u.email), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") }) })
       .then(() => D().toast("기록을 남겼어요."), (er) => D().toast("실패: " + er.code));
   };
+  D().bunker?.cardExtra(s, box);
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -298,6 +299,7 @@ async function search(useMe) {
     // 띠띠 하며 하나씩 나타나기
     const byNear = res.slice().sort((a, b) => dist(c, b) - dist(c, a));
     for (const r of byNear) { X.results.push(r); joinAll(); beep(dist(c, r) < f.radius_km * 333 ? 1760 : 1320, 0.05, 0.07); await new Promise((ok) => setTimeout(ok, 90)); }
+    if (byNear.length) D().bunker?.onSearch(byNear[byNear.length - 1]);
     toast(res.length ? `후보 ${res.length}곳을 찾았어요. 마음에 드는 곳은 카드에서 저장하세요.` : "조건에 맞는 곳이 없어요. 반경을 넓히거나 조건을 풀어 보세요.");
   } catch (e) { toast(e.message || "탐색 실패"); }
   X.scanning = false; btns.forEach((b) => b.disabled = false); drawRadar();

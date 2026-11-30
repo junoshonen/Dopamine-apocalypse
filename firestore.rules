@@ -56,6 +56,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 벙커: 대원 누구나 구경, 주인만 고친다
+    match /bunkers/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
     // 추방 명단: 누구나 읽고(광장에서 숨기려고), 관리자만 추가·해제한다
     match /bans/{uid} {
       allow read: if true;

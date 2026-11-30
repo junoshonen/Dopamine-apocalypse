@@ -1,7 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130125449";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130125449";
-import * as SO from "./social.js?v=1130125449";
-import * as EX from "./explore.js?v=1130125449";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130130554";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130130554";
+import * as SO from "./social.js?v=1130130554";
+import * as EX from "./explore.js?v=1130130554";
+import * as BK from "./bunker.js?v=1130130554";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -78,7 +79,7 @@ const scene = $(".scene");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => scene.classList.toggle("flick"), 380);
 
 /* ───── 탭 ───── */
-const VIEWS = ["square", "explore", "chronicle", "roundtable"];
+const VIEWS = ["square", "explore", "bunker", "chronicle", "roundtable"];
 function route() {
   let v = location.hash.slice(1);
   const desk = !v || v === "desktop" || v === "min";
@@ -98,7 +99,8 @@ function route() {
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
   }
   if (v === "explore") EX.render();
-  const names = { square: "광장", explore: "탐험", chronicle: "일대기", roundtable: "원탁" };
+  if (v === "bunker") BK.render();
+  const names = { square: "광장", explore: "탐험", bunker: "벙커", chronicle: "일대기", roundtable: "원탁" };
   S.lastView = v; $("#winTitle").innerHTML = `${names[v]}<span class="wt-sub"> — DOPAMINE APOCALYPSE</span>`;
   $("#winIcon").innerHTML = document.querySelector(`.ico[data-go="${v}"] svg`)?.outerHTML || "";
   setTask(false);
@@ -447,7 +449,7 @@ function renderDesk() {
   $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험 검색을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
 }
 function setTask(minimized) {
-  const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", chronicle: "일대기", roundtable: "원탁" };
+  const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", bunker: "벙커", chronicle: "일대기", roundtable: "원탁" };
   t.hidden = !S.lastView; t.textContent = S.lastView ? `▢ ${names[S.lastView]}` : "";
   t.style.opacity = minimized || document.body.classList.contains("on-desk") ? ".7" : "1";
 }
@@ -521,7 +523,7 @@ document.querySelectorAll(".ptab").forEach((t) => t.addEventListener("click", ()
 /* ───── Firebase ───── */
 function stopAll() { S.unsubs.forEach((u) => u()); S.unsubs = []; }
 async function boot() {
-  window.DA = { S, toast, esc, fmt, login, openReg }; EX.wire(); SO.wire();
+  window.DA = { S, toast, esc, fmt, login, openReg, bunker: BK }; EX.wire(); SO.wire();
   drawScene(); drawDeskBg(); bootScreen(); route(); renderAuth(); renderNotes(); renderPosts(); renderChronicle();
   if (!firebaseConfig) return;
   try {
@@ -553,14 +555,14 @@ async function boot() {
     stopAll(); S.user = u; S.profile = null; S.admin = false; S.meCrew = null; S.hub = null; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
-    EX.stop(); EX.render(); SO.stop();
+    EX.stop(); EX.render(); SO.stop(); BK.stop(); BK.render();
     if (!u) return;
     const ownerAcc = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified;
     if (!ownerAcc) {
       const bd = await S.fb.getDoc(doc(db, "bans", u.uid)).catch(() => null);
       if (bd?.exists()) return kickOut();
     }
-    EX.start(); EX.render(); SO.start();
+    EX.start(); EX.render(); SO.start(); BK.start();
     setDoc(doc(db, "users", u.uid), { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
     S.fb.getDoc(doc(db, "profiles", u.uid)).then((d) => {
       S.profile = d.exists() ? d.data() : null; renderAuth(); renderDesk();
