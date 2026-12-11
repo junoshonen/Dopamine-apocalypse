@@ -692,6 +692,26 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   #boot .warn{padding:10px 12px;font-size:11.5px}
   #boot .skip{right:14px;bottom:14px;font-size:10.5px}
 }
+
+/* 모바일: 메인 내용 한 화면에 */
+.ps .pgf{cursor:default}.ps .pga{display:none}
+@media(max-width:600px){
+  .view.band{padding-top:10px}
+  .vtabs{margin:0 0 12px}
+  .glabel{margin-bottom:6px}
+  .list .li,.ps .pr{min-height:40px;padding-top:5px;padding-bottom:5px}
+  .ps .pgf{cursor:pointer;display:flex;justify-content:space-between;padding:10px 16px}
+  .ps .pga{display:inline;color:var(--g);transition:transform .15s}
+  .ps.open .pga{transform:rotate(180deg)}
+  .ps:not(.open) .pr.fd{display:none}
+  .two{gap:12px}
+  .side-p{padding:14px 16px 16px!important}
+  .det h2,#psHelp h3{font-size:19px!important}
+  .det .kv{padding:7px 0}
+  .det p.full,.det p{margin:8px 0}
+  .actbar{margin-top:10px}
+  #psHelp p{margin:6px 0}
+}
 </style>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
@@ -1150,6 +1170,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211141151"></script>
+<script type="module" src="app.js?v=1211141533"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211141151";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211141151";
-import * as SO from "./social.js?v=1211141151";
-import * as EX from "./explore.js?v=1211141151";
-import * as BK from "./bunker.js?v=1211141151";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211141533";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211141533";
+import * as SO from "./social.js?v=1211141533";
+import * as EX from "./explore.js?v=1211141533";
+import * as BK from "./bunker.js?v=1211141533";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -647,7 +647,7 @@ async function applyRave(r, name, phone, intro) {
 const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function renderRavePop() {
   const r = (S.raves || []).find((x) => x.popup), box = $("#ravePop");
-  let skip = ""; try { skip = localStorage.getItem("da-ravepop-day") || ""; } catch {}
+  let skip = ""; try { skip = localStorage.getItem("da-ravepop-day2") || ""; } catch {}
   if (!r || S.rpClosed || skip === todayKey() + ":" + r.id) { box.hidden = true; return; }
   if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
   if (!box.hidden && box.dataset.id === r.id) return;
@@ -673,7 +673,7 @@ $("#rpGo").addEventListener("click", async () => {
   } catch (e) { $("#ppMsg").textContent = e.message || "신청 실패: " + e.code; $("#rpGo").disabled = false; }
 });
 $("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#ravePop").hidden = true; });
-$("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day", todayKey() + ":" + $("#ravePop").dataset.id); } catch {} S.rpClosed = true; $("#ravePop").hidden = true; });
+$("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day2", todayKey() + ":" + $("#ravePop").dataset.id); } catch {} S.rpClosed = true; $("#ravePop").hidden = true; });
 $("#ravePop").addEventListener("click", (e) => { if (e.target === $("#ravePop")) { S.rpClosed = true; $("#ravePop").hidden = true; } });
 
 /* ───── 접속 화면과 바탕화면 ───── */

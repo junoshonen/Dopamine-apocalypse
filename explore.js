@@ -490,7 +490,7 @@ const PS = [
   { k: "500m 안 생활시설", t: "cy", id: "rqLife", o: ["", 0, 1, 2, 3, 5, 10], f: (v) => v === "" ? "상관없음" : v + "곳 이하", h: "가게, 식당, 편의점, 학교, 병원, 사무실을 셉니다. 적을수록 조용합니다." },
   { k: "가장 가까운 집", t: "cy", id: "rqRes", o: [0, 50, 100, 200, 300, 500], f: (v) => +v ? v + "m 이상" : "상관없음", h: "가장 가까운 집까지의 거리입니다. 멀수록 소리 걱정이 줄어듭니다." },
   { k: "차량 진입", t: "tg", id: "rqRoad", h: "차가 들어갈 수 있는 길이 붙어 있는 곳만 찾습니다. 장비를 싣고 가려면 켜 둡니다." },
-  { g: "더 자세히" },
+  { g: "더 자세히", fold: true },
   { k: "500m 안 쓰이는 건물", t: "cy", id: "rqBld", o: ["", 5, 10, 20, 50, 100], f: (v) => v === "" ? "상관없음" : v + "채 이하", h: "사람이 쓰는 건물 수입니다. 폐건물과 공사 중인 건물은 세지 않습니다." },
   { k: "빈 땅 최소 면적", t: "cy", id: "rqArea", o: [0, 100, 200, 500, 1000, 3000], f: (v) => +v ? (+v).toLocaleString() + "㎡ 이상" : "상관없음", h: "빈 땅을 찾을 때 이보다 좁은 곳은 뺍니다." },
   { k: "메모", t: "text", id: "rqMemo", h: "나중에 볼 메모입니다." }
@@ -559,9 +559,11 @@ export function psSync() {
 }
 function psBuild(box, L, key) {
   if (!box) return;
-  box.innerHTML = L.map((r, i) => r.g ? `<div class="pg">${r.g}</div>` :
-    `<div class="pr${r.t === "dd" ? " ddr" : ""}" role="listitem" tabindex="0" data-l="${key}" data-i="${i}"${r.t === "dd" ? ' aria-expanded="false"' : ""}><span class="k">${r.k}</span><span class="v">${r.t === "text" ? "" : psVal(r)}</span></div>` +
+  let fd = false;
+  box.innerHTML = L.map((r, i) => r.g ? ((fd = !!r.fold), `<div class="pg${r.fold ? " pgf" : ""}"${r.fold ? ' role="button" tabindex="0"' : ""}>${r.g}${r.fold ? '<span class="pga">▾</span>' : ""}</div>`) :
+    `<div class="pr${r.t === "dd" ? " ddr" : ""}${fd ? " fd" : ""}" role="listitem" tabindex="0" data-l="${key}" data-i="${i}"${r.t === "dd" ? ' aria-expanded="false"' : ""}><span class="k">${r.k}</span><span class="v">${r.t === "text" ? "" : psVal(r)}</span></div>` +
     (r.t === "dd" ? `<div class="pdd" hidden data-i="${i}">${r.grp.flatMap(([, items]) => items).map(([s, l]) => `<label class="pdl"><input type="checkbox" data-s='${s}'> ${l}</label>`).join("")}</div>` : "")).join("");
+  box.querySelectorAll(".pgf").forEach((g) => { const t = () => box.classList.toggle("open"); g.addEventListener("click", t); g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") t(); }); });
   box.querySelectorAll(".pdd input[data-s]").forEach((c) => c.addEventListener("change", () => {
     const el = document.querySelector(c.dataset.s); if (!el) return;
     el.checked = c.checked; el.dispatchEvent(new Event("change")); psSync();
