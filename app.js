@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211150245";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211150245";
-import * as SO from "./social.js?v=1211150245";
-import * as EX from "./explore.js?v=1211150245";
-import * as BK from "./bunker.js?v=1211150245";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211150454";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211150454";
+import * as SO from "./social.js?v=1211150454";
+import * as EX from "./explore.js?v=1211150454";
+import * as BK from "./bunker.js?v=1211150454";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -82,6 +82,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => s
 const VIEWS = ["square", "explore", "bunker", "chronicle", "roundtable", "rave"];
 function route() {
   let v = location.hash.slice(1);
+  if (v === "chronicle") { location.replace("#desktop"); return; } // 신념 화면은 없앰
   const desk = !v || v === "desktop" || v === "min";
   document.body.classList.toggle("on-desk", desk);
   if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; if (S.rpClosed) { S.rpClosed = false; renderRavePop(); } renderDesk(); setTask(v === "min"); return; }
