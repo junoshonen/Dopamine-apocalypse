@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140903";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140903";
-import * as SO from "./social.js?v=1211140903";
-import * as EX from "./explore.js?v=1211140903";
-import * as BK from "./bunker.js?v=1211140903";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211141151";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211141151";
+import * as SO from "./social.js?v=1211141151";
+import * as EX from "./explore.js?v=1211141151";
+import * as BK from "./bunker.js?v=1211141151";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -84,7 +84,7 @@ function route() {
   let v = location.hash.slice(1);
   const desk = !v || v === "desktop" || v === "min";
   document.body.classList.toggle("on-desk", desk);
-  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; renderDesk(); setTask(v === "min"); return; }
+  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; if (S.rpClosed) { S.rpClosed = false; renderRavePop(); } renderDesk(); setTask(v === "min"); return; }
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
