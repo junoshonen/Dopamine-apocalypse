@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143704";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143704";
-import * as SO from "./social.js?v=1211143704";
-import * as EX from "./explore.js?v=1211143704";
-import * as BK from "./bunker.js?v=1211143704";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143724";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143724";
+import * as SO from "./social.js?v=1211143724";
+import * as EX from "./explore.js?v=1211143724";
+import * as BK from "./bunker.js?v=1211143724";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -576,7 +576,7 @@ function renderRaves() {
   $("#rvList").querySelectorAll("[data-rv]").forEach((x) => { const go = () => { S.rvSel = x.dataset.rv; S.rvMode === "view" ? renderRaves() : setRvMode(S.rvMode === "apps" ? "apps" : "view"); }; x.onclick = go; x.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
   const r = list.find((x) => x.id === S.rvSel), kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
   const mine = r && done.includes(r.id);
-  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${mine ? " · 신청 완료" : ""}${ad && r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${r.place ? `<div class="kv"><span>장소</span><span>${cipher()}${ad ? `<small class="real">관리자만 보임 · ${esc(r.place)}</small>` : ""}</span></div>` : ""}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p>` : ""}`
+  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${mine ? " · 신청 완료" : ""}${ad && r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${r.place ? `<div class="kv"><span>장소</span><span>${cipher()}</span></div>` : ""}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p>` : ""}`
     : "";
   if (S.rvMode === "view") $("#rvDetail").hidden = !r;
   if (r) $("#rvApT").textContent = r.title;
