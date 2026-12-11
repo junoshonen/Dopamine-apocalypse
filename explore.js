@@ -110,6 +110,7 @@ function ensureMap() {
   X.map = L.map("exMap", { zoomControl: true, attributionControl: true }).setView([37.55, 126.98], 10);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(X.map);
   X.layer = L.layerGroup().addTo(X.map);
+  X.sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" });
   X.ring = null;
 }
 function drawMap() {
@@ -121,7 +122,8 @@ function drawMap() {
     L.marker([s.lat, s.lon], { icon, title: s.name || KINDS[grp] }).on("click", () => openCard(s._doc)).addTo(X.layer);
   }
   if (X.ring) { X.ring.remove(); X.ring = null; }
-  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#1c1d20", weight: 2, fill: false, dashArray: "6 6" }).addTo(X.map);
+  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#7CFF6A", weight: 1, fill: false, dashArray: "6 6" }).addTo(X.map);
+  renderMapList();
 }
 
 /* ───── 위성사진 (Esri, z18 3×3) ───── */
@@ -137,7 +139,7 @@ function satHTML(lat, lon) {
 
 /* ───── 장소 카드 ───── */
 function openCard(docId) {
-  X.sel = docId; drawRadar();
+  X.sel = docId; drawRadar(); renderMapList();
   const s = X.spots.find((x) => x._doc === docId), box = $("#spotCard"), { esc } = D();
   if (!s) { box.innerHTML = ""; return; }
   const grp = kindGroup(s.kind), name = s.name || s.public_title || `${KINDS[grp]} · ${s.region || ""}`.trim();
@@ -145,28 +147,33 @@ function openCard(docId) {
   const kakao = `https://map.kakao.com/link/map/${encodeURIComponent(name || "후보")},${s.lat},${s.lon}`;
   const rv = s.rv_url || `https://map.kakao.com/link/roadview/${s.road_lat ?? s.lat},${s.road_lon ?? s.lon}`;
   const rvImgs = (s.img_rv || []).filter((u) => /^data:image\//.test(u)).map((u) => `<img alt="로드뷰" src="${esc(u)}" style="width:100%;margin-top:6px">`).join("");
-  box.innerHTML = `<h3>${GLYPH[grp]} ${esc(name)} <span class="badge">${esc(s.status)}</span></h3>
+  const sid = String(s.id), seen = X.visited.has(sid), sent = X.reported.has(sid);
+  const kv = (k, v) => v === "" || v == null ? "" : `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`;
+  const nr = s.near_res_bld_m;
+  box.innerHTML = `<p class="eb3">${esc(s.status)}${s.region ? " · " + esc(s.region) : ""}</p><h2>${GLYPH[grp]} ${esc(name)}</h2>
+    ${kv("종류", KINDS[grp])}
+    ${kv("가장 가까운 집", nr == null ? "" : nr >= 9999 ? "반경 안에 없음" : km(nr))}
+    ${kv("500m 안 생활시설", s.life_500m >= 0 ? s.life_500m + "곳" : "")}
+    ${kv("차량 진입", s.road ? `가능 · ${s.road}${s.road_dist_m != null ? " " + Math.round(s.road_dist_m) + "m" : ""}` : "확인 안 됨")}
+    ${kv("주변", s.near_flags ? nearText(s.near_flags) : "")}
+    ${kv("중심에서", d || "")}
+    <div class="acts"><a class="btn" id="spVisit" href="${esc(rv)}" target="_blank" rel="noopener">${seen ? "답사함 ✓" : "로드뷰로 답사"}</a><button class="btn p" id="spRepOpen" type="button"${sent ? " hidden" : ""}>이 장소 제보하기</button></div>
+    <div class="row" id="spRepRow" hidden><input id="spRepMemo" maxlength="300" placeholder="왜 좋은지 한 줄 (예: 진입로 넓고 주변에 집 없음)" style="flex:1"><button class="btn p sm" id="spRep" type="button">보내기</button></div>
+    <p class="note" id="spRepDone"${sent ? "" : " hidden"}>제보했습니다. 관리자가 원탁 제보함에서 확인합니다.</p>
+    <p class="note" style="margin:6px 0 0">제보한 장소에서만 벙커 물건이 발견됩니다.</p>
+    <details><summary>자세히 · 위성사진 · 저장 · 답사 기록</summary>
     ${satHTML(s.lat, s.lon)}${rvImgs}
-    <table style="margin-top:10px"><tbody>
-      <tr><th>종류</th><td>${esc(KINDS[grp])} (${esc(s.kind)})</td></tr>
-      ${s.area_m2 ? `<tr><th>면적</th><td>${Math.round(s.area_m2).toLocaleString()}㎡</td></tr>` : ""}
-      ${s.score != null ? `<tr><th>점수</th><td>${esc(s.score)}</td></tr>` : ""}
-      ${s.road ? `<tr><th>진입 도로</th><td>${esc(s.road)}${s.road_dist_m != null ? ` · ${Math.round(s.road_dist_m)}m` : ""}</td></tr>` : ""}
-      ${s.near_res_bld_m != null ? `<tr><th>가까운 주거</th><td>${s.near_res_bld_m >= 9999 ? "반경 안에 없음" : km(s.near_res_bld_m)}</td></tr>` : ""}
-      ${s.life_500m >= 0 || s.bld_500m >= 0 ? `<tr><th>500m 안</th><td>${s.life_500m >= 0 ? `생활시설 ${s.life_500m}곳` : ""}${s.bld_500m >= 0 ? ` · 쓰이는 건물 ${s.bld_500m}채` : ""}</td></tr>` : ""}
-      ${s.near_flags ? `<tr><th>주변</th><td>${esc(nearText(s.near_flags))}</td></tr>` : ""}
-      ${d ? `<tr><th>중심에서</th><td>${d}</td></tr>` : ""}
-      <tr><th>찾은 사람</th><td>${esc((s.finders || [s.finder]).join(", "))}${s.found_by ? ` · ${esc(s.found_by)}` : ""}</td></tr>
-    </tbody></table>
-    <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">카카오 로드뷰</a></div>
+    ${kv("면적", s.area_m2 ? Math.round(s.area_m2).toLocaleString() + "㎡" : "")}${kv("500m 안 쓰이는 건물", s.bld_500m >= 0 ? s.bld_500m + "채" : "")}${kv("점수", s.score ?? "")}${kv("찾은 사람", (s.finders || [s.finder]).filter(Boolean).join(", "))}
+    <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a></div>
     <p class="note">사유지·공공부지일 수 있습니다. 들어가기 전에 출입 허가를 꼭 확인하십시오.</p>
     ${s.temp ? `<div class="row"><button class="btn" id="spSave" type="button">내 목록에 저장</button><span class="note">저장하면 상태를 바꾸고 답사 기록을 남기고 대원들과 공유할 수 있습니다.</span></div>` : ""}
-    <div class="row"${s.temp ? " hidden" : ""}>${s.owner === D().S.user?.uid ? `<button class="btn sm" id="spShare" type="button">${s.shared ? "공유 끄기 (나만 보기)" : "대원들과 공유"}</button>` : ""}<span class="note">${s.shared ? `대원들과 공유됨 · ${esc(s.ownerName || "")}` : "나만 보는 탐색 결과"}</span></div>
+    <div class="row"${s.temp ? " hidden" : ""}>${s.owner === D().S.user?.uid ? `<button class="btn sm" id="spShare" type="button">${s.shared ? "공유 끄기 (나만 보기)" : "대원들과 공유"}</button>` : ""}<span class="note">${s.shared ? `대원들과 공유됨 · ${esc(s.ownerName || "")}` : "나만 보는 탐사 결과"}</span></div>
     <div${s.temp ? " hidden" : ""}><label class="note" for="spStatus">상태</label>
-    <select id="spStatus" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px">${STATUSES.map((x) => `<option${x === s.status ? " selected" : ""}>${x}</option>`).join("")}</select>
+    <select id="spStatus" style="width:100%;padding:8px">${STATUSES.map((x) => `<option${x === s.status ? " selected" : ""}>${x}</option>`).join("")}</select>
     <h3 style="margin-top:14px">답사 기록</h3>
     <ul class="users">${(s.notes || []).map((n) => `<li style="display:block">${esc(typeof n === "string" ? n : n.text)}<br><span class="note">${esc(n.by || "")} ${esc(n.at || "")}</span></li>`).join("") || `<li class="note">아직 기록이 없습니다.</li>`}</ul>
-    <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div></div>`;
+    <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;padding:8px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div></div>
+    </details>`;
   if (s.temp) {
     $("#spSave").onclick = async () => {
       const u = D().S.user, { _doc, temp, finders, ...sp } = s;
@@ -185,17 +192,13 @@ function openCard(docId) {
       .then(() => D().toast("기록을 남겼습니다."), (er) => D().toast("실패: " + er.code));
   };
   // 답사(로드뷰 확인) → 제보(관리자에게 발송)
-  const rep = document.createElement("div"), sid = String(s.id), seen = X.visited.has(sid), sent = X.reported.has(sid);
-  rep.className = "win pad"; rep.style.marginTop = "12px";
-  rep.innerHTML = `<h3 style="margin-top:0">답사와 제보</h3>
-    <p class="note">① <b>답사</b>로 로드뷰를 직접 확인하고 ② 쓸 만하면 <b>제보</b>로 관리자에게 보냅니다. 제보한 곳에서만 물건을 발견합니다.</p>
-    <div class="row"><a class="btn sm" id="spVisit" href="${esc(rv)}" target="_blank" rel="noopener">${seen ? "답사함 ✓" : "답사 (로드뷰 보기)"}</a></div>
-    <div class="row" style="margin-top:8px"${seen && !sent ? "" : " hidden"} id="spRepRow"><input id="spRepMemo" maxlength="300" placeholder="왜 좋은지 한 줄 (예: 진입로 넓고 주변에 집 없음)" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spRep" type="button">제보</button></div>
-    <p class="note" id="spRepDone"${sent ? "" : " hidden"}>제보했습니다. 관리자가 원탁 제보함에서 확인합니다.</p>`;
-  box.appendChild(rep);
+  $("#spRepOpen").addEventListener("click", () => {
+    if (!X.visited.has(sid)) return D().toast("먼저 '로드뷰로 답사'로 직접 확인하십시오. 답사한 곳만 제보할 수 있습니다.");
+    $("#spRepRow").hidden = false; $("#spRepMemo").focus();
+  });
   $("#spVisit").addEventListener("click", () => {
     X.visited.add(sid); try { localStorage.setItem("da-visited", JSON.stringify([...X.visited].slice(-300))); } catch {}
-    $("#spVisit").textContent = "답사함 ✓"; if (!X.reported.has(sid)) $("#spRepRow").hidden = false;
+    $("#spVisit").textContent = "답사함 ✓";
   });
   $("#spRep").onclick = async () => {
     const { S } = D(), u = S.user; if (!u) return D().toast("제보는 구글로 등록한 대원만 할 수 있습니다.");
@@ -205,7 +208,7 @@ function openCard(docId) {
     try {
       await S.fb.addDoc(S.fb.collection(S.fb.db, "reports"), { uid: u.uid, name: S.profile?.nick || u.displayName || "", spot, memo, status: "새 제보", at: S.fb.serverTimestamp() });
       X.reported.add(sid); try { localStorage.setItem("da-reported", JSON.stringify([...X.reported].slice(-300))); } catch {}
-      $("#spRepRow").hidden = true; $("#spRepDone").hidden = false; D().toast("관리자에게 제보했습니다.");
+      $("#spRepRow").hidden = true; $("#spRepOpen").hidden = true; $("#spRepDone").hidden = false; D().toast("관리자에게 제보했습니다.");
       D().bunker?.onFind(s, "report");
     } catch (er) { $("#spRep").disabled = false; D().toast("제보 실패: " + (er.code || er.message)); }
   };
@@ -365,7 +368,7 @@ function myPos() {
 }
 function setCenter(lat, lon, label, rkm) {
   X.center = { lat, lon }; X.centerLabel = label || "중심"; if (rkm) X.radiusKm = rkm;
-  $("#rdRadius").value = String(X.radiusKm);
+  $("#rdRadius").value = String(X.radiusKm); psSync(); chipsSync();
   drawRadar(); drawMap();
   if (X.map) X.map.setView([lat, lon], X.radiusKm <= 2 ? 14 : X.radiusKm <= 5 ? 13 : 11);
 }
@@ -378,15 +381,15 @@ function renderReqs() {
   box.querySelectorAll("[data-again]").forEach((b) => b.addEventListener("click", () => {
     const r = list[+b.dataset.again];
     $("#rqPlace").value = r.place === "내 위치" ? "" : r.place; $("#rqRadius").value = r.radius_km; $("#rqArea").value = r.min_area_m2; $("#rqRes").value = r.min_res_m; $("#rqRoad").checked = !!r.need_road;
-    document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = (r.kinds || []).includes(c.value); });
+    document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = (r.kinds || []).includes(c.value); }); psSync();
     search(r.place === "내 위치");
   }));
 }
 
 /* ───── 지도에 보이는 장소 (종류는 탐색 조건과 같이 움직임) ───── */
 function syncFilterUI() {
-  document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = X.filter.kinds.has(c.value); });
-  $("#fStatus").value = X.filter.status;
+  document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = X.filter.kinds.has(c.value); }); psSync();
+  $("#fStatus").value = X.filter.status; psSync();
 }
 
 /* ───── 에이전트 연결 (관리자) ───── */
@@ -470,6 +473,103 @@ export function render() {
   setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); drawRadar(); }, 50);
 }
 
+/* ───── 플스식 설정 줄: ◀ 값 ▶ 과 켜기/끄기 (값은 숨긴 입력칸에 그대로 둔다) ───── */
+const KSEL = (v) => `[name=rqKind][value=${v}]`, NSEL = (v) => `[name=rqNear][value="${v}"]`;
+const PS = [
+  { k: "지역", t: "text", id: "rqPlace", h: "탐사할 곳의 이름을 적습니다. 동네, 섬, 공장지대 이름이면 됩니다. 비우고 '내 위치에서 탐사'를 눌러도 됩니다." },
+  { k: "반경", t: "cy", id: "rqRadius", o: [1, 2, 3, 5, 10, 20, 30], f: (v) => v + "km", h: "지역 가운데에서 몇 km 안을 찾을지 정합니다." },
+  { k: "종류", t: "mc", it: [[KSEL("bridge"), "다리 밑"], [KSEL("abandoned"), "폐시설"], [KSEL("open"), "빈 땅"]],
+    c: [[1, 1, 1], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]], none: "없음",
+    h: "어떤 곳을 찾을지 고릅니다. 다리 밑은 아래에 땅이 있는 곳만, 폐시설은 문 닫은 공장·창고·건물, 빈 땅은 나대지·공터·풀밭입니다." },
+  { k: "500m 안 생활시설", t: "cy", id: "rqLife", o: ["", 0, 1, 2, 3, 5, 10], f: (v) => v === "" ? "상관없음" : v + "곳 이하", h: "가게, 식당, 편의점, 학교, 병원, 사무실을 셉니다. 적을수록 조용합니다." },
+  { k: "가장 가까운 집", t: "cy", id: "rqRes", o: [0, 50, 100, 200, 300, 500], f: (v) => +v ? v + "m 이상" : "상관없음", h: "가장 가까운 집까지의 거리입니다. 멀수록 소리 걱정이 줄어듭니다." },
+  { k: "차량 진입", t: "tg", id: "rqRoad", h: "차가 들어갈 수 있는 길이 붙어 있는 곳만 찾습니다. 장비를 싣고 가려면 켜 둡니다." },
+  { k: "주변 환경", t: "mc", it: [[NSEL("2"), "논밭·시골"], [NSEL("4"), "산·숲"], [NSEL("8"), "물가·둔치"], [NSEL("16"), "항구"], [NSEL("32"), "국립공원"]],
+    c: [[0, 0, 0, 0, 0], [1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 1]], none: "상관없음",
+    h: "고르면 그 환경 근처만 찾습니다. 상관없음이면 어디든 찾습니다." },
+  { k: "공사장 근처", t: "tg", sel: NSEL("1"), h: "켜면 공사장 근처만 찾습니다. 공사장은 밤에 비어 있는 곳이 많습니다." },
+  { g: "더 자세히" },
+  { k: "500m 안 쓰이는 건물", t: "cy", id: "rqBld", o: ["", 5, 10, 20, 50, 100], f: (v) => v === "" ? "상관없음" : v + "채 이하", h: "사람이 쓰는 건물 수입니다. 폐건물과 공사 중인 건물은 세지 않습니다." },
+  { k: "빈 땅 최소 면적", t: "cy", id: "rqArea", o: [0, 100, 200, 500, 1000, 3000], f: (v) => +v ? (+v).toLocaleString() + "㎡ 이상" : "상관없음", h: "빈 땅을 찾을 때 이보다 좁은 곳은 뺍니다." },
+  { k: "메모", t: "text", id: "rqMemo", h: "나중에 볼 메모입니다. 예) 서해 일몰 보이면 좋음" }
+];
+const PS2 = [
+  { g: "지도와 레이더에 띄울 장소" },
+  { k: "보기", t: "sel", id: "fScope" },
+  { k: "상태", t: "sel", id: "fStatus" }
+];
+const PSL = { s: PS, r: PS2 };
+const psEl = (r) => r.id ? document.getElementById(r.id) : document.querySelector(r.sel);
+const mcNow = (r) => r.it.map(([s]) => (document.querySelector(s)?.checked ? 1 : 0));
+const mcText = (r) => { const on = r.it.filter((_, i) => mcNow(r)[i]).map(([, l]) => l); return on.length ? on.join(" · ") : r.none; };
+function psVal(r) {
+  if (r.t === "mc") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 앞으로">◀</button><b>${D().esc(mcText(r))}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 다음">▶</button></span>`;
+  const el = psEl(r); if (!el) return "";
+  if (r.t === "tg") return `<span class="tg${el.checked ? " y" : ""}">${el.checked ? "켜기" : "끄기"}<span class="sw"></span></span>`;
+  if (r.t === "sel") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 앞으로">◀</button><b>${D().esc(el.options[el.selectedIndex]?.text || "")}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 다음">▶</button></span>`;
+  if (r.t === "cy") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 줄이기">◀</button><b>${r.f(el.value)}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 늘리기">▶</button></span>`;
+  return "";
+}
+function psStep(r, d) {
+  if (r.t === "mc") {
+    const now = mcNow(r).join(""), cur = r.c.findIndex((x) => x.join("") === now), i = cur < 0 ? (d > 0 ? 0 : r.c.length - 1) : (cur + d + r.c.length) % r.c.length;
+    r.it.forEach(([s], j) => { const el = document.querySelector(s); if (el && el.checked !== !!r.c[i][j]) { el.checked = !!r.c[i][j]; el.dispatchEvent(new Event("change")); } });
+    return psSync();
+  }
+  const el = psEl(r); if (!el) return;
+  if (r.t === "tg") { el.checked = !el.checked; el.dispatchEvent(new Event("change")); }
+  else if (r.t === "sel") { const n = el.options.length; el.selectedIndex = (el.selectedIndex + d + n) % n; el.dispatchEvent(new Event("change")); }
+  else if (r.t === "cy") {
+    const cur = r.o.findIndex((x) => String(x) === String(el.value)), i = cur < 0 ? 0 : (cur + d + r.o.length) % r.o.length;
+    el.value = String(r.o[i]); el.dispatchEvent(new Event("change"));
+  }
+  psSync();
+}
+function psPick(box, L, i) {
+  const r = L[i];
+  box.querySelectorAll(".pr").forEach((x) => x.classList.toggle("on", +x.dataset.i === i));
+  if (box.id === "psList" && r.h) { PSEL = i; psHelp(); }
+}
+let PSEL = -1;
+function psNow(r) {
+  if (r.t === "mc") return mcText(r);
+  const el = psEl(r); if (!el) return "";
+  if (r.t === "tg") return el.checked ? "켜기" : "끄기";
+  if (r.t === "cy") return r.f(el.value);
+  return el.value.trim();
+}
+function psHelp() {
+  const r = PS[PSEL]; if (!r) return;
+  const v = psNow(r);
+  $("#psHelp").innerHTML = `<h3>${D().esc(r.k)}</h3><p>${D().esc(r.h)}</p>${v ? `<p>지금 · <b>${D().esc(v)}</b></p>` : ""}`;
+}
+export function psSync() {
+  document.querySelectorAll(".ps .pr").forEach((row) => { const r = PSL[row.dataset.l][+row.dataset.i]; if (r.t !== "text") row.querySelector(".v").innerHTML = psVal(r); });
+  psHelp();
+}
+function psBuild(box, L, key) {
+  if (!box) return;
+  box.innerHTML = L.map((r, i) => r.g ? `<div class="pg">${r.g}</div>` :
+    `<div class="pr" role="listitem" tabindex="0" data-l="${key}" data-i="${i}"><span class="k">${r.k}</span><span class="v">${r.t === "text" ? "" : psVal(r)}</span></div>`).join("");
+  // 글자 칸은 원래 입력칸을 그대로 옮겨 쓴다
+  box.querySelectorAll(".pr").forEach((row) => {
+    const r = L[+row.dataset.i];
+    if (r.t === "text") { const el = psEl(r); el.classList.add("tx"); el.removeAttribute("style"); row.querySelector(".v").replaceWith(el); }
+    row.addEventListener("click", (ev) => {
+      psPick(box, L, +row.dataset.i);
+      const ar = ev.target.closest(".ar");
+      if (ar) psStep(r, +ar.dataset.d); else if (r.t === "tg") psStep(r, 1); else if (r.t === "text") psEl(r).focus();
+    });
+    row.addEventListener("focusin", () => psPick(box, L, +row.dataset.i));
+    row.addEventListener("keydown", (ev) => {
+      if (ev.target.tagName === "INPUT") return;
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); psStep(r, ev.key === "ArrowLeft" ? -1 : 1); }
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); if (r.t === "tg") psStep(r, 1); else if (r.t === "text") psEl(r).focus(); }
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); const rows = [...box.querySelectorAll(".pr")], k = rows.indexOf(row) + (ev.key === "ArrowDown" ? 1 : -1); rows[k]?.focus(); }
+    });
+  });
+}
+
 /* ───── 화면 연결 (한 번) ───── */
 
 /* ───── 내가 아는 베뉴 제보 ───── */
@@ -492,8 +592,12 @@ function shrink(file) {
   });
 }
 function tipThumbs() {
-  $("#tipThumbs").innerHTML = TIP.photos.map((p, i) => `<span style="position:relative;display:inline-block"><img src="${p}" alt="" style="width:80px;height:80px;object-fit:cover;border:2px solid var(--mid)"><button class="btn sm" data-rm="${i}" type="button" style="position:absolute;top:2px;right:2px;min-height:0;padding:0 6px">X</button></span>`).join("");
-  $("#tipThumbs").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { TIP.photos.splice(+b.dataset.rm, 1); tipThumbs(); });
+  const box = $("#tipThumbs");
+  box.innerHTML = [0, 1, 2].map((i) => TIP.photos[i]
+    ? `<div class="slot"><img src="${TIP.photos[i]}" alt="제보 사진 ${i + 1}"><button class="rm" data-rm="${i}" type="button" aria-label="사진 빼기">X</button></div>`
+    : `<button class="slot" type="button" data-add aria-label="사진 넣기">+</button>`).join("");
+  box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { TIP.photos.splice(+b.dataset.rm, 1); tipThumbs(); });
+  box.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => $("#tipPhotos").click());
 }
 function tipSetPos(lat, lon, label) {
   TIP.pos = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
@@ -530,6 +634,22 @@ export function setSub(t) {
   if (card && slot && card.parentElement !== slot) slot.appendChild(card);
   if (X.sub === "map") setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); }, 30);
   if (X.sub === "radar") drawRadar();
+  chipsSync();
+}
+function chipsSync() { document.querySelectorAll("#rdChips [data-km]").forEach((b) => b.classList.toggle("on", +b.dataset.km === X.radiusKm)); }
+function setRadius(k) { X.radiusKm = k; $("#rdRadius").value = String(k); chipsSync(); drawRadar(); drawMap(); }
+/* 지도 탭 왼쪽 목록 */
+function renderMapList() {
+  const box = $("#mList"); if (!box) return;
+  const { esc } = D(), list = visible().slice().sort((a, b) => (b.near_res_bld_m ?? 0) - (a.near_res_bld_m ?? 0)).slice(0, 60);
+  box.innerHTML = list.map((s) => {
+    const grp = kindGroup(s.kind), nr = s.near_res_bld_m;
+    return `<div class="mr${X.sel === s._doc ? " on" : ""}" role="listitem" tabindex="0" data-id="${esc(s._doc)}"><span>${GLYPH[grp]} ${esc(s.name || KINDS[grp])}</span><span class="d">${esc(s.region || "")}${nr != null ? ` · ${nr >= 9999 ? "집 없음" : km(nr)}` : ""}</span></div>`;
+  }).join("") || `<div class="empty">아직 찾은 장소가 없습니다. 탐사 탭에서 탐사를 시작하십시오.</div>`;
+  box.querySelectorAll(".mr").forEach((r) => {
+    const go = () => { openCard(r.dataset.id); const s = X.spots.find((x) => x._doc === r.dataset.id); if (s && X.map) X.map.setView([s.lat, s.lon], Math.max(X.map.getZoom(), 15)); };
+    r.addEventListener("click", go); r.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go(); });
+  });
 }
 function wireTip() {
   document.querySelectorAll(".exsub").forEach((b) => b.addEventListener("click", () => {
@@ -547,10 +667,10 @@ function wireTip() {
   $("#tipMe").addEventListener("click", async () => { try { const c = await myPos(); tipSetPos(c.lat, c.lon, "내 위치"); } catch { D().toast("위치를 못 읽었습니다. 주소를 적어 주십시오."); } });
   $("#tipPick").addEventListener("click", (e) => {
     ensureMap(); if (!X.map) return;
-    TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르십시오" : "지도에서 찍기";
+    TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르십시오" : "지도에서 고르기";
     if (TIP.picking) {
       setSub("map"); D().toast("지도에서 베뉴 위치를 누르십시오.");
-      X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 찍기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 찍음"); setSub("tip"); setTimeout(() => $("#tipBox").scrollIntoView({ behavior: "smooth", block: "center" }), 60); });
+      X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 고르기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 고름"); location.hash = "tip"; });
     }
   });
 }
@@ -558,6 +678,22 @@ function wireTip() {
 export function wire() {
   wireTip();
   $("#rqSend").addEventListener("click", () => search(false));
+  tipThumbs();
+  $("#rqReset").addEventListener("click", () => {
+    const set = (id, v) => { $(id).value = v; };
+    set("#rqPlace", ""); set("#rqRadius", "3"); set("#rqLife", "3"); set("#rqBld", ""); set("#rqRes", "100"); set("#rqArea", "200"); set("#rqMemo", "");
+    $("#rqRoad").checked = true;
+    document.querySelectorAll("[name=rqKind]").forEach((c) => { c.checked = true; c.dispatchEvent(new Event("change")); });
+    document.querySelectorAll("[name=rqNear]").forEach((c) => { c.checked = false; });
+    psSync(); D().toast("기본값으로 되돌렸습니다.");
+  });
+  document.querySelectorAll("#rdChips [data-km]").forEach((b) => b.addEventListener("click", () => setRadius(+b.dataset.km)));
+  document.querySelectorAll("[data-go-ex]").forEach((b) => b.addEventListener("click", () => setSub(b.dataset.goEx)));
+  $("#mSat").addEventListener("click", (ev) => {
+    ensureMap(); if (!X.map) return;
+    const on = !X.map.hasLayer(X.sat); on ? X.sat.addTo(X.map) : X.sat.remove();
+    $("#exMap").classList.toggle("sat", on); ev.target.setAttribute("aria-pressed", String(on)); ev.target.textContent = on ? "일반 지도" : "위성 사진";
+  });
   $("#rqMe").addEventListener("click", () => search(true));
   $("#rqPlace").addEventListener("keydown", (e) => { if (e.key === "Enter") search(false); });
   $("#rdMe").addEventListener("click", async () => {
@@ -570,6 +706,7 @@ export function wire() {
   $("#fStatus").addEventListener("change", (e) => { X.filter.status = e.target.value; drawRadar(); drawMap(); });
   $("#fScope").addEventListener("change", (e) => { X.filter.scope = e.target.value; drawRadar(); drawMap(); });
   $("#fStatus").innerHTML = ["열린 곳", "전체", ...STATUSES].map((s) => `<option>${s}</option>`).join("");
+  psBuild($("#psList"), PS, "s"); psBuild($("#psRadar"), PS2, "r");
   drawRadar();
   requestAnimationFrame(spin);
 }

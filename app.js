@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211122553";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211122553";
-import * as SO from "./social.js?v=1211122553";
-import * as EX from "./explore.js?v=1211122553";
-import * as BK from "./bunker.js?v=1211122553";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211123737";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211123737";
+import * as SO from "./social.js?v=1211123737";
+import * as EX from "./explore.js?v=1211123737";
+import * as BK from "./bunker.js?v=1211123737";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -115,7 +115,10 @@ document.querySelectorAll(".sub").forEach((b) => b.addEventListener("click", () 
 document.querySelectorAll(".bkt").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".bkt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   document.querySelectorAll(".bkp").forEach((p) => { p.hidden = p.dataset.bkp !== b.dataset.bk; });
+  BK.render();
 }));
+// 아래 "← 돌아가기"는 메인 메뉴로
+document.addEventListener("click", (e) => { if (e.target.closest(".goback")) location.hash = "desktop"; });
 
 /* ───── 머리: 로그인 ───── */
 function renderAuth() {
@@ -275,14 +278,23 @@ function renderAgenda() {
   const set = PICK.agenda;
   bulk("agenda", "agenda", list.map((a) => a.id), $("#agBar"), renderAgenda,
     `<button class="btn sm" id="agHold" type="button"${set.size ? "" : " disabled"}>선택 보류</button><button class="btn sm" id="agBack" type="button"${set.size ? "" : " disabled"}>선택 되살리기</button>`);
-  $("#agenda").innerHTML = list.length ? list.map((a) => `<li>
-      <input type="checkbox" class="pick" id="ag-${esc(a.id)}" data-id="${esc(a.id)}"${set.has(a.id) ? " checked" : ""}>
-      <label for="ag-${esc(a.id)}"><b>${esc(a.title)}</b> <span class="badge">${esc(a.status || "대기")}</span>${a.desc ? `<br><span class="note">${esc(a.desc)}</span>` : ""}<br><span class="note">${esc(a.from || "직접")} · ${esc(fmt(a.createdAt))}</span></label></li>`).join("")
-    : `<li class="note">${S.agF === "open" ? "열린 안건이 없습니다. 낙서장에 던지면 Claude가 안건으로 올립니다." : "없습니다."}</li>`;
+  if (!list.find((a) => a.id === S.agSel)) S.agSel = list[0]?.id || null;
+  $("#agN").textContent = `${list.length}건`;
+  $("#agenda").innerHTML = list.length ? list.map((a) => `<div class="li${S.agSel === a.id ? " on" : ""}" role="listitem" tabindex="0" data-ag-id="${esc(a.id)}"><span class="l">${esc(a.title)}${set.has(a.id) ? `<span class="pk">✓ 회의</span>` : ""}</span><span class="r">${esc(a.status || "대기")}</span></div>`).join("")
+    : `<p class="emp">${S.agF === "open" ? "열린 안건이 없습니다. 낙서장에 던지면 Claude가 안건으로 올립니다." : "없습니다."}</p>`;
+  $("#agenda").querySelectorAll("[data-ag-id]").forEach((r) => {
+    const go = () => { S.agSel = r.dataset.agId; renderAgenda(); };
+    r.onclick = go; r.onkeydown = (ev) => { if (ev.key === "Enter") go(); };
+  });
+  const cur = S.agenda.find((a) => a.id === S.agSel);
+  $("#agDetail").innerHTML = cur ? `<p class="eb3">${esc(cur.status || "대기")}</p><h2>${esc(cur.title)}</h2>${cur.desc ? `<p>${esc(cur.desc)}</p>` : ""}<p class="note">${esc(cur.from || "직접")} · ${esc(fmt(cur.createdAt))}</p>`
+    : `<p class="note" style="margin:0">왼쪽에서 안건을 고르십시오.</p>`;
+  const done = cur?.status === "의결";
+  $("#agPick").disabled = !cur || done;
+  $("#agPick").textContent = cur && set.has(cur.id) ? "회의에서 빼기" : "회의에 올리기";
   const open = [...set].filter((id) => S.agenda.find((a) => a.id === id && a.status !== "의결"));
   $("#startMeeting").disabled = !open.length;
-  $("#startMeeting").textContent = open.length ? `체크한 안건 ${open.length}개로 회의 진행` : "회의 진행";
-  wirePicks($("#agenda"), "agenda", renderAgenda);
+  $("#startMeeting").textContent = open.length ? `안건 ${open.length}개로 회의 열기` : "안건 열기";
   const setStatus = async (st) => {
     const { db, doc, writeBatch } = S.fb, b = writeBatch(db);
     for (const id of set) b.update(doc(db, "agenda", id), { status: st });
@@ -291,6 +303,10 @@ function renderAgenda() {
   $("#agHold").onclick = () => setStatus("보류");
   $("#agBack").onclick = () => setStatus("대기");
 }
+$("#agPick").addEventListener("click", () => {
+  const id = S.agSel; if (!id) return;
+  PICK.agenda.has(id) ? PICK.agenda.delete(id) : PICK.agenda.add(id); renderAgenda();
+});
 $("#agAdd").addEventListener("click", async () => {
   const t = $("#agTitle").value.trim(); if (!t) return toast("안건을 적어 주십시오.");
   const { db, addDoc, collection, serverTimestamp } = S.fb;
