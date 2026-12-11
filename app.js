@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143724";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143724";
-import * as SO from "./social.js?v=1211143724";
-import * as EX from "./explore.js?v=1211143724";
-import * as BK from "./bunker.js?v=1211143724";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143849";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143849";
+import * as SO from "./social.js?v=1211143849";
+import * as EX from "./explore.js?v=1211143849";
+import * as BK from "./bunker.js?v=1211143849";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -576,7 +576,7 @@ function renderRaves() {
   $("#rvList").querySelectorAll("[data-rv]").forEach((x) => { const go = () => { S.rvSel = x.dataset.rv; S.rvMode === "view" ? renderRaves() : setRvMode(S.rvMode === "apps" ? "apps" : "view"); }; x.onclick = go; x.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
   const r = list.find((x) => x.id === S.rvSel), kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
   const mine = r && done.includes(r.id);
-  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${mine ? " · 신청 완료" : ""}${ad && r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${r.place ? `<div class="kv"><span>장소</span><span>${cipher()}</span></div>` : ""}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p>` : ""}`
+  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${mine ? " · 신청 완료" : ""}${ad && r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${kv("장소", r.place)}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p>` : ""}`
     : "";
   if (S.rvMode === "view") $("#rvDetail").hidden = !r;
   if (r) $("#rvApT").textContent = r.title;
@@ -632,12 +632,6 @@ $("#rvPop").addEventListener("click", async () => {
   const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
   try { await S.fb.updateDoc(S.fb.doc(S.fb.db, "raves", r.id), { popup: !r.popup }); toast(r.popup ? "팝업을 내렸습니다." : "팝업으로 띄웠습니다."); } catch (er) { toast("실패: " + (er.code || er.message)); }
 });
-// 장소는 암호처럼 보이게: 글자가 계속 뒤섞인다
-const CIPH = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ#$%&@*▓▒░█01ⅡⅣ※¤∆Ωψλ";
-function cipher(n = 11) { return `<span class="ciph" data-n="${n}" title="암호화된 좌표">${scr(n)}</span>`; }
-function scr(n) { let s = ""; for (let i = 0; i < n; i++) s += CIPH[Math.floor(Math.random() * CIPH.length)]; return s; }
-setInterval(() => document.querySelectorAll(".ciph").forEach((el) => { if (el.offsetParent) el.textContent = scr(+el.dataset.n); }), 120);
-
 // 신청 저장 (레이브 탭과 팝업이 같이 씀)
 async function applyRave(r, name, phone, intro) {
   const digits = phone.replace(/[^0-9]/g, "");
@@ -660,7 +654,7 @@ function renderRavePop() {
   $("#rpT").textContent = r.title;
   $("#rpId").textContent = "MSG-" + r.id.slice(0, 6).toUpperCase() + " · 암호 해제됨";
   const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
-  $("#rpInfo").innerHTML = kv("날짜", r.date) + (r.place ? `<div class="kv"><span>장소</span><span>${cipher()}</span></div>` : "") + (r.body ? `<p class="body">${esc(r.body)}</p>` : "");
+  $("#rpInfo").innerHTML = kv("날짜", r.date) + kv("장소", r.place) + (r.body ? `<p class="body">${esc(r.body)}</p>` : "");
   const done = applied().includes(r.id);
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
   $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
