@@ -670,8 +670,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .rpbox .eb3{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.06em;color:#7d8a73;margin:0 0 10px}
 .rpbox h2{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:23px;color:#E6F2DC;text-shadow:0 0 12px rgba(95,155,69,.25);margin:0 0 14px}
 .rpbox .kv{font-size:13.5px;border-bottom:1px dashed rgba(238,236,230,.14)}
-.rpbox .kv span:first-child{color:#7d8a73}.rpbox .kv span:first-child::before{content:"$ ";color:var(--g)}
-.rpbox .kv span:last-child{color:#E6F2DC}
+.rpbox .kv>span:first-child{color:#7d8a73}.rpbox .kv>span:first-child::before{content:"$ ";color:var(--g)}
+.rpbox .kv>span:last-child{color:#E6F2DC}
 .rpbox .body{font-size:14px;color:#cfd6c8;border-left:2px solid rgba(95,155,69,.4);padding-left:12px;margin-top:14px}
 .rpbox .fl{font-family:"JetBrains Mono",monospace;color:#9aa58f}
 .rpbox .fi{background:#000!important;border:1px solid rgba(95,155,69,.35)!important;color:#E6F2DC!important;font-family:"JetBrains Mono","Noto Sans KR",monospace}
@@ -742,6 +742,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard .satlink .on{display:none}#spotCard .satlink[open] .on{display:inline}#spotCard .satlink[open] .off{display:none}
 #spotCard .satlink .sv{color:var(--g);transition:transform .15s}#spotCard .satlink[open] .sv{transform:rotate(180deg)}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
+
+.ciph{font-family:"JetBrains Mono","Noto Sans KR",monospace;color:var(--g);letter-spacing:.08em;text-shadow:0 0 8px rgba(95,155,69,.45);filter:blur(.3px);white-space:nowrap}
+.ciph::after{content:" ⟨암호⟩";font-size:.75em;color:#7d8a73;letter-spacing:0;filter:none}
+.kv .real{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 </style>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
@@ -1200,6 +1204,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211143423"></script>
+<script type="module" src="app.js?v=1211143623"></script>
 </body>
 </html>
