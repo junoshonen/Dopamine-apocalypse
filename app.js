@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140653";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140653";
-import * as SO from "./social.js?v=1211140653";
-import * as EX from "./explore.js?v=1211140653";
-import * as BK from "./bunker.js?v=1211140653";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140833";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140833";
+import * as SO from "./social.js?v=1211140833";
+import * as EX from "./explore.js?v=1211140833";
+import * as BK from "./bunker.js?v=1211140833";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -710,7 +710,7 @@ async function bootScreen() {
   let skip = false; const stop = () => { skip = true; }; box.addEventListener("click", stop); addEventListener("keydown", stop, { once: true });
   const wait = (ms) => new Promise((ok) => setTimeout(ok, skip ? 0 : ms));
   const add = async (html, ms = 260, cls = "ln") => { const p = document.createElement("div"); p.className = cls; p.innerHTML = html; log.appendChild(p); await wait(ms); return p; };
-  const hex = () => Array.from({ length: 6 }, (_, i) => `<div><span class="dim">${(i * 16).toString(16).padStart(8, "0")}</span>  ${Array.from({ length: 16 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0")).join(" ")}</div>`).join("");
+  const nb = innerWidth < 600 ? 8 : 16, hex = () => Array.from({ length: 6 }, (_, i) => `<div><span class="dim">${(i * nb).toString(16).padStart(8, "0")}</span>  ${Array.from({ length: nb }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0")).join(" ")}</div>`).join("");
   const onion = "dpmnapclps7xq4k2vz6hwr3ty5ub8nme2jd4fo9ls6ica1gxwqtr7yd.onion";
   // 1장: 접속 과정을 한 화면에 모두
   await add(`<span class="dim">Tor 0.4.9 · 이 연결은 기록되지 않습니다</span>`, 280);

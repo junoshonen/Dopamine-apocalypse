@@ -359,7 +359,7 @@ header .logo{display:none}
 #winBody main.wrap>.wrap,#winBody section>.wrap{padding:0}
 .band{padding:18px 0 48px}
 /* ── 접속 화면 ── */
-#boot{background:#050505;color:#cfcdc6;font:14px/1.9 "JetBrains Mono",monospace;padding:clamp(20px,5vw,64px)}
+#boot{background:#050505;color:#cfcdc6;font:14px/1.9 "JetBrains Mono","Noto Sans KR",monospace;padding:clamp(20px,5vw,64px)}
 #boot::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
 #boot .dim{color:#6d6a62}#boot .ok,#boot .hot{color:var(--g)}
 #boot .cur{background:#cfcdc6;width:9px;height:17px}
@@ -685,6 +685,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .rpbox #ppMsg{color:var(--g)}
 .rpbox{animation:rpGlitch .45s steps(2,end)}
 @keyframes rpGlitch{0%{opacity:0;transform:translateX(-4px);filter:blur(2px)}40%{opacity:.7;transform:translateX(3px)}70%{opacity:.4;transform:none}100%{opacity:1;filter:none}}
+
+@media(max-width:600px){
+  #boot{font-size:11.5px;line-height:1.75;padding:18px 16px;letter-spacing:0}
+  #boot .hex{font-size:10.5px;line-height:1.6;margin:6px 0 6px 8px}
+  #boot .warn{padding:10px 12px;font-size:11.5px}
+  #boot .skip{right:14px;bottom:14px;font-size:10.5px}
+}
 </style>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
@@ -1143,6 +1150,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211140653"></script>
+<script type="module" src="app.js?v=1211140833"></script>
 </body>
 </html>
