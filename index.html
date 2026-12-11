@@ -712,6 +712,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   .actbar{margin-top:10px}
   #psHelp p{margin:6px 0}
 }
+#psHelp .hh{font-size:clamp(16px,1.2vw,22px);margin:22px 0 6px;color:var(--fg)}
+@media(max-width:600px){#psHelp .hh{font-size:15.5px;margin:14px 0 4px}}
 </style>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
@@ -953,7 +955,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
                 <div style="grid-column:1/-1"><label for="rqMemo">메모 <span class="note">선택</span></label><input type="text" id="rqMemo"></div>
               </div></div>
           </div>
-          <div class="side-p win pad"><div id="psHelp"><h3>조용한 곳을 찾습니다</h3><p>가장 중요한 건 <b>주변이 조용한지</b>입니다. 줄을 누르면 여기에 설명이 나옵니다.</p></div>
+          <div class="side-p win pad"><div id="psHelp"><h3><b>탐사의 조건</b></h3><p>우리가 안전하게 모일 수 있는 공간을 제보해 주세요.</p><h4 class="hh">조용한 곳을 찾습니다</h4><p>가장 중요한 건 주변이 조용한지입니다.<br>적들로부터 충분한 거리를 확보해야 합니다.</p><h4 class="hh">폐허를 찾습니다</h4><p>도파민 아포칼립스는 폐허 사이로만 움직입니다.</p></div>
             <h3 style="margin-top:22px">최근 탐사</h3><ul class="users" id="rqList"></ul><p class="note" id="exBuilt" style="margin-bottom:0"></p></div>
         </div>
         <div class="actbar"><button class="btn g goback" type="button">← 돌아가기</button><button class="btn" id="rqReset" type="button">기본값으로 초기화</button><button class="btn" id="rqMe" type="button">내 위치에서 탐사</button><button class="btn p" id="rqSend" type="button">탐사 시작</button></div>
@@ -1170,6 +1172,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211141925"></script>
+<script type="module" src="app.js?v=1211142429"></script>
 </body>
 </html>
