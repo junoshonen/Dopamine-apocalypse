@@ -213,20 +213,22 @@ function renderSearch() {
 export function panel() {
   const box = $("#profile"); if (!box) return;
   const { S, esc } = D(), P = people(), id = G.sel || hubId(P), p = P.get(id), me = S.user?.uid;
-  if (!p) { box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">구글로 등록하면 내가 가운데에 옵니다.</p>`; return; }
+  if (!p) { box.innerHTML = `<p class="eb3">SURVIVOR</p><h2>생존자 지도</h2><p>구글로 등록하면 내가 가운데에 옵니다.</p>`; return; }
   const pr = p.prof || {}, c = p.crew;
-  const back = me && id !== me && P.has(me) ? `<div class="row" style="margin-top:0"><button class="btn sm" id="toMe" type="button">나를 가운데로</button></div>` : "";
-  const rows = FIELDS.filter(([k]) => pr[k]).map(([k, t]) => `<dt>${t}</dt><dd>${esc(pr[k])}</dd>`).join("");
-  box.innerHTML = back + `<h3>${esc(p.label)}${c?.core ? ` <span class="badge">창립</span>` : ""}${id === me ? ` <span class="badge">나</span>` : ""}</h3>
-    <dl class="profile" style="margin:0">${pr.showReal && pr.real ? `<dt>본명</dt><dd>${esc(pr.real)}</dd>` : ""}${rows}
-    ${c ? `${c.role ? `<dt>세계관 속 역할</dt><dd>${esc(c.role)}</dd>` : ""}${c.story ? `<dt>서사</dt><dd>${esc(c.story)}</dd>` : ""}${c.traits?.length ? `<dt>특징</dt><dd>${c.traits.map(esc).join(" · ")}</dd>` : ""}` : ""}
-    ${!rows && !c && !pr.real ? `<dd class="empty" style="margin:0">아직 적은 프로필이 없습니다.</dd>` : ""}</dl>
-    ${p.uid ? relControls(p.uid) : ""}
-    ${S.admin && c ? `<details class="edit" style="margin-top:14px"><summary class="btn sm" style="display:inline-block">세계관 서사 고치기</summary>
+  const back = me && id !== me && P.has(me) ? `<div class="row"><button class="lnk" id="toMe" type="button">나를 가운데로</button></div>` : "";
+  const line = pr.bio || c?.role || "";
+  const rows = FIELDS.filter(([k]) => pr[k] && k !== "bio").map(([k, t]) => `<dt>${t}</dt><dd>${esc(pr[k])}</dd>`).join("");
+  box.innerHTML = `<p class="eb3">SURVIVOR${c?.core ? " · 창립" : ""}${id === me ? " · 나" : ""}</p><h2>${esc(p.label)}</h2>${line ? `<p>${esc(line)}</p>` : ""}
+    <dl class="profile">${pr.showReal && pr.real ? `<dt>본명</dt><dd>${esc(pr.real)}</dd>` : ""}${rows}
+    ${c ? `${c.role && c.role !== line ? `<dt>세계관 속 역할</dt><dd>${esc(c.role)}</dd>` : ""}${c.story ? `<dt>서사</dt><dd>${esc(c.story)}</dd>` : ""}${c.traits?.length ? `<dt>특징</dt><dd>${c.traits.map(esc).join(" · ")}</dd>` : ""}` : ""}</dl>
+    ${p.uid ? `<div class="relbox" id="pfRelBox">${relControls(p.uid)}</div>` : ""}${back}
+    ${S.admin && c ? `<details class="edit" style="margin-top:14px"><summary class="lnk">세계관 서사 고치기</summary>
       <label for="cRole">세계관 속 역할</label><input id="cRole" value="${esc(c.role || "")}">
       <label for="cStory">서사</label><textarea id="cStory">${esc(c.story || "")}</textarea>
       <label for="cTraits">특징 (쉼표로 구분)</label><input id="cTraits" value="${esc((c.traits || []).join(", "))}">
       <div class="row"><button class="btn sm" id="cSave" type="button">저장</button></div></details>` : ""}`;
+  G.pfSel = p.uid || null;
+  $("#pfRel").hidden = $("#pfNote").hidden = !p.uid || p.uid === me;
   const tm = $("#toMe"); if (tm) tm.onclick = () => { G.hub = G.sel = me; draw(); panel(); };
   const em = $("#editMe"); if (em) em.onclick = () => D().openReg(false);
   box.querySelectorAll("[data-ra]").forEach((b) => b.onclick = () => relAct(b.dataset.ra, p.uid, $("#relType")?.value));
@@ -247,6 +249,11 @@ export function stop() { G.unsub?.(); G.unsub = null; G.rels = []; G.hub = null;
 export function wire() {
   $("#pfSearch").addEventListener("input", (e) => { G.q = e.target.value; renderSearch(); });
   $("#bookSearch").addEventListener("input", (e) => { G.bq = e.target.value; renderBook(); });
+  $("#pfRel").addEventListener("click", () => { const t = $("#relType") || $("#pfRelBox button"); $("#pfRelBox")?.scrollIntoView({ behavior: "smooth", block: "center" }); t?.focus(); });
+  $("#pfNote").addEventListener("click", () => {
+    const n = D().S.profiles?.[G.pfSel]?.nick || ""; setTab("posts");
+    const t = $("#postText"); if (t) { if (!t.value.startsWith("@" + n)) t.value = `@${n} ` + t.value; t.focus(); }
+  });
   $("#bookRel").addEventListener("click", () => { const t = $("#relType") || $("#relBox button"); $("#relBox")?.scrollIntoView({ behavior: "smooth", block: "center" }); t?.focus(); });
   $("#bookNote").addEventListener("click", () => {
     const n = D().S.profiles?.[G.bsel]?.nick || ""; setTab("posts");

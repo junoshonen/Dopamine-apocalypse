@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211130945";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211130945";
-import * as SO from "./social.js?v=1211130945";
-import * as EX from "./explore.js?v=1211130945";
-import * as BK from "./bunker.js?v=1211130945";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211131254";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211131254";
+import * as SO from "./social.js?v=1211131254";
+import * as EX from "./explore.js?v=1211131254";
+import * as BK from "./bunker.js?v=1211131254";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -166,24 +166,46 @@ document.querySelectorAll(".chip[data-f]").forEach((c) => c.addEventListener("cl
   document.querySelectorAll(".chip[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
   renderNotes();
 }));
+function setCompose(on) {
+  S.nWrite = on;
+  $("#noteCompose").hidden = !on; $("#noteDetail").hidden = on;
+  $("#nWrite").textContent = on ? "던지기" : "쪽지 쓰기";
+  $("#nDel").textContent = on ? "취소" : "지우기";
+  $("#nDel").hidden = !on && !S.scribbles.find((n) => n.id === S.nSel);
+  if (on) setTimeout(() => ta.focus(), 30);
+}
+$("#nWrite").addEventListener("click", () => { if (S.nWrite) $("#throwBtn").click(); else setCompose(true); });
+$("#nDel").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  if (S.nWrite) return setCompose(false);
+  const n = S.scribbles.find((x) => x.id === S.nSel); if (!n) return;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말 지우기?"; setTimeout(() => { delete b.dataset.armed; if (!S.nWrite) b.textContent = "지우기"; }, 4000); return; }
+  delete b.dataset.armed;
+  try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "scribbles", n.id)); toast("쪽지를 지웠습니다."); } catch (er) { toast("지우기 실패: " + (er.code || er.message)); }
+});
 function renderNotes() {
   const box = $("#notes");
   $("#throwHint").textContent = !S.fb ? "Firebase 설정 전" : "";
   if (!S.fb || !S.admin) {
-    $("#nBar").innerHTML = "";
-    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "기록소가 아직 문을 열지 않았습니다. 관리자가 Firebase를 연결하면 쪽지가 여기에 쌓입니다." : "관리자만 볼 수 있습니다."}</div></div>`;
-    return;
+    $("#nBar").innerHTML = ""; $("#nN").textContent = "";
+    box.innerHTML = `<p class="emp">${!S.fb ? "기록소가 아직 문을 열지 않았습니다." : "관리자만 볼 수 있습니다."}</p>`;
+    $("#noteDetail").innerHTML = ""; return;
   }
   const list = S.scribbles.filter((n) => S.filter === "all" || (S.filter === "wait" && !n.processed) || (S.filter === "done" && n.processed) || (S.filter === "mine" && n.uid === S.user.uid));
-  if (!list.length) { $("#nBar").innerHTML = ""; box.innerHTML = `<div class="parch"><div class="txt">아직 여기엔 쪽지가 없습니다. 첫 낙서를 던져 주십시오.</div></div>`; return; }
+  $("#nN").textContent = `${list.length}장`;
+  if (!list.find((n) => n.id === S.nSel)) S.nSel = list[0]?.id || null;
   bulk("scribbles", "scribbles", list.map((n) => n.id), $("#nBar"), renderNotes);
-  box.innerHTML = list.map((n, i) => `<article class="parch" style="transform:rotate(${((i * 37) % 7 - 3) * 0.5}deg)">
-      <input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="position:absolute;top:12px;right:14px;width:20px;height:20px;accent-color:#3a2914">
-      <div class="meta"><b>${esc(n.name)}</b><span>${esc(fmt(n.createdAt))}</span></div>
-      <div class="txt">${esc(n.text)}</div>
-      ${n.processed ? `<span class="stamp">정리됨</span><div style="height:18px"></div>` : ""}
-    </article>`).join("");
+  box.innerHTML = list.map((n) => `<div class="li${S.nSel === n.id ? " on" : ""}" role="listitem" tabindex="0" data-nid="${esc(n.id)}"><span class="l"><input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="width:16px;height:16px;accent-color:#7CFF6A;flex:none"><span class="t1">${esc(n.text.split("\n")[0])}</span></span><span class="r">${esc(n.name)} · ${n.processed ? "정리됨" : "대기"}</span></div>`).join("")
+    || `<p class="emp">아직 여기엔 쪽지가 없습니다. 첫 낙서를 던져 주십시오.</p>`;
+  box.querySelectorAll("[data-nid]").forEach((r) => {
+    const go = (ev) => { if (ev.target.closest("input")) return; S.nSel = r.dataset.nid; if (S.nWrite) setCompose(false); renderNotes(); };
+    r.onclick = go; r.onkeydown = (ev) => { if (ev.key === "Enter") go(ev); };
+  });
   wirePicks(box, "scribbles", renderNotes);
+  const n = S.scribbles.find((x) => x.id === S.nSel);
+  $("#noteDetail").innerHTML = n ? `<p class="eb3">${n.processed ? "정리됨" : "정리 대기"}</p><h2>${esc(n.name)}</h2><p class="full">${esc(n.text)}</p><p class="note">${esc(fmt(n.createdAt))}</p>`
+    : `<p class="note" style="margin:0">쪽지를 고르거나, '쪽지 쓰기'로 새 낙서를 던지십시오.</p>`;
+  if (!S.nWrite) $("#nDel").hidden = !n;
 }
 
 /* ───── 광장 ───── */
@@ -374,60 +396,75 @@ function renderDecisions() {
   wirePicks($("#decisions"), "decisions", renderDecisions);
 }
 
+document.querySelectorAll(".ct").forEach((b) => b.addEventListener("click", () => {
+  S.crewTab = b.dataset.ct; document.querySelectorAll(".ct").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $("#ct-users").hidden = S.crewTab === "log"; $("#ct-log").hidden = S.crewTab !== "log";
+  S.crewTab === "log" ? renderBotlog() : renderUsers();
+}));
+function crewBtns(a, b) {
+  for (const [el, d] of [[$("#cA"), a], [$("#cB"), b]]) {
+    el.hidden = !d; if (!d) continue;
+    el.textContent = d.t; delete el.dataset.armed;
+    el.onclick = async () => {
+      if (d.sure && el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = d.sure; setTimeout(() => { if (el.dataset.armed) { delete el.dataset.armed; el.textContent = d.t; } }, 4000); return; }
+      delete el.dataset.armed; await d.f();
+    };
+  }
+}
 function renderUsers() {
-  if (!S.admin) return;
+  if (!S.admin || S.crewTab === "log") return;
   const owner = (u) => (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
   const nm = (u) => u.nick || S.profilesAll?.[u.id]?.nick || u.name || "이름 없음";
+  const role = (u) => owner(u) ? "최고 관리자" : S.bans.has(u.id) ? "추방됨" : S.admins.has(u.id) ? "관리자" : "대원";
   const list = [...S.users].sort((a, b) => (S.bans.has(a.id) ? 1 : 0) - (S.bans.has(b.id) ? 1 : 0));
-  $("#users").innerHTML = list.length ? list.map((u) => {
-    const on = owner(u) || S.admins.has(u.id), banned = S.bans.has(u.id), self = u.id === S.user?.uid;
-    const real = u.name && u.name !== nm(u) ? ` <span class="note">(${esc(u.name)})</span>` : "";
-    let btns;
-    if (owner(u)) btns = `<span class="badge">최고 관리자</span>`;
-    else if (banned) btns = `<span class="badge">추방됨</span><button class="btn sm" data-unban="${esc(u.id)}">추방 해제</button>`;
-    else btns = `<button class="btn sm" data-uid="${esc(u.id)}" data-on="${on ? 1 : 0}">${on ? "관리자 해제" : "관리자로 임명"}</button>${self ? "" : `<button class="btn sm" data-ban="${esc(u.id)}">추방</button>`}`;
-    return `<li${banned ? ' style="opacity:.6"' : ""}><b>${esc(nm(u))}</b>${real}<span class="note">${esc(u.email)}</span><span class="sp"></span>${btns}</li>`;
-  }).join("") : `<li class="note">아직 로그인한 사람이 없습니다.</li>`;
-  const { db, doc, setDoc, deleteDoc, serverTimestamp } = S.fb, find = (id) => S.users.find((x) => x.id === id);
-  $("#users").querySelectorAll("[data-uid]").forEach((b) => b.addEventListener("click", async () => {
-    const u = find(b.dataset.uid);
-    try {
-      if (b.dataset.on === "1") { await deleteDoc(doc(db, "admins", u.id)); toast(`${nm(u)} 님의 관리자 권한을 거뒀습니다.`); }
-      else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${nm(u)} 님을 관리자로 임명했습니다.`); }
-    } catch (e) { toast("실패: " + (e.code || e.message)); }
-  }));
-  $("#users").querySelectorAll("[data-ban]").forEach((b) => b.addEventListener("click", async () => {
-    const u = find(b.dataset.ban);
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 추방?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "추방"; } }, 4000); return; }
-    try {
-      await setDoc(doc(db, "bans", u.id), { name: nm(u), email: u.email || "", by: S.user.email, at: serverTimestamp() });
-      if (S.admins.has(u.id)) await deleteDoc(doc(db, "admins", u.id));
-      toast(`${nm(u)} 님을 추방했습니다.`);
-    } catch (e) { toast("실패: " + (e.code || e.message)); }
-  }));
-  $("#users").querySelectorAll("[data-unban]").forEach((b) => b.addEventListener("click", async () => {
-    const u = find(b.dataset.unban);
-    try { await deleteDoc(doc(db, "bans", u.id)); toast(`${nm(u)} 님의 추방을 풀었습니다.`); }
-    catch (e) { toast("실패: " + (e.code || e.message)); }
-  }));
+  if (!list.find((u) => u.id === S.userSel)) S.userSel = list[0]?.id || null;
+  $("#usersN").textContent = `${list.length}명`;
+  $("#users").innerHTML = list.map((u) => `<div class="li${S.userSel === u.id ? " on" : ""}" role="listitem" tabindex="0" data-uid="${esc(u.id)}"${S.bans.has(u.id) ? ' style="opacity:.6"' : ""}><span class="l">${esc(nm(u))}</span><span class="r">${role(u)}</span></div>`).join("")
+    || `<p class="emp">아직 로그인한 사람이 없습니다.</p>`;
+  $("#users").querySelectorAll("[data-uid]").forEach((r) => { const go = () => { S.userSel = r.dataset.uid; renderUsers(); }; r.onclick = go; r.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
+  const u = list.find((x) => x.id === S.userSel), det = $("#crewDetail");
+  if (!u) { det.innerHTML = ""; return crewBtns(); }
+  const pr = S.profilesAll?.[u.id] || {};
+  det.innerHTML = `<p class="eb3">${role(u)}</p><h2>${esc(nm(u))}</h2>${pr.bio ? `<p>${esc(pr.bio)}</p>` : ""}
+    <div class="kv"><span>본명</span><span>${esc(u.realName || u.name || "-")}</span></div><div class="kv"><span>이메일</span><span>${esc(u.email || "-")}</span></div>
+    ${pr.prevJob ? `<div class="kv"><span>멸망 이전</span><span>${esc(pr.prevJob)}</span></div>` : ""}${pr.role ? `<div class="kv"><span>현재 역할</span><span>${esc(pr.role)}</span></div>` : ""}
+    <p class="note" style="margin-top:16px">관리자는 원탁에 들어오고 다른 사람을 관리자로 임명할 수 있습니다. 추방하면 로그인해도 쫓겨나고 광장·주소록에서 보이지 않습니다.</p>`;
+  const { db, doc, setDoc, deleteDoc, serverTimestamp } = S.fb, on = S.admins.has(u.id), banned = S.bans.has(u.id), self = u.id === S.user?.uid;
+  if (owner(u)) return crewBtns();
+  if (banned) return crewBtns(null, { t: "추방 해제", f: async () => { try { await deleteDoc(doc(db, "bans", u.id)); toast(`${nm(u)} 님의 추방을 풀었습니다.`); } catch (e) { toast("실패: " + (e.code || e.message)); } } });
+  crewBtns(
+    { t: on ? "관리자 해제" : "관리자로 임명", f: async () => {
+      try {
+        if (on) { await deleteDoc(doc(db, "admins", u.id)); toast(`${nm(u)} 님의 관리자 권한을 거뒀습니다.`); }
+        else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${nm(u)} 님을 관리자로 임명했습니다.`); }
+      } catch (e) { toast("실패: " + (e.code || e.message)); }
+    } },
+    self ? null : { t: "추방", sure: "정말 추방?", f: async () => {
+      try {
+        await setDoc(doc(db, "bans", u.id), { name: nm(u), email: u.email || "", by: S.user.email, at: serverTimestamp() });
+        if (S.admins.has(u.id)) await deleteDoc(doc(db, "admins", u.id));
+        toast(`${nm(u)} 님을 추방했습니다.`);
+      } catch (e) { toast("실패: " + (e.code || e.message)); }
+    } });
 }
 
 function renderBotlog() {
-  if (!S.admin) return;
+  if (!S.admin || S.crewTab !== "log") return;
   const box = $("#botlog");
-  box.innerHTML = S.botlog.length ? S.botlog.map((l) => `<li style="display:block"><b>${esc(fmt(l.at))}</b> <span class="note">${esc((l.changed || []).join(", ") || "바뀐 것 없음")}</span>${l.undone ? ` <span class="badge">되돌림</span>` : ""}
-      <div>${esc(l.summary || "")}</div>${l.sources?.length ? `<div class="note">읽은 것: ${esc(l.sources.join(", "))}</div>` : ""}
-      ${l.before && !l.undone ? `<div class="row" style="margin-top:6px"><button class="btn sm" data-undo="${esc(l.id)}" type="button">신념 되돌리기</button></div>` : ""}</li>`).join("")
-    : `<li class="note">아직 자동 정리 기록이 없습니다.</li>`;
-  box.querySelectorAll("[data-undo]").forEach((b) => b.addEventListener("click", async () => {
-    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "이 정리 전으로 되돌릴까?"; return; }
-    const l = S.botlog.find((x) => x.id === b.dataset.undo), { db, doc, writeBatch } = S.fb, w = writeBatch(db);
-    try {
-      w.set(doc(db, "chronicle", "main"), JSON.parse(l.before));
-      w.update(doc(db, "botlog", l.id), { undone: true });
-      await w.commit(); toast("신념을 되돌렸습니다.");
-    } catch (e) { toast("되돌리기 실패: " + (e.code || e.message)); }
-  }));
+  if (!S.botlog.find((l) => l.id === S.logSel)) S.logSel = S.botlog[0]?.id || null;
+  $("#logN").textContent = `${S.botlog.length}건`;
+  box.innerHTML = S.botlog.map((l) => `<div class="li${S.logSel === l.id ? " on" : ""}" role="listitem" tabindex="0" data-lid="${esc(l.id)}"><span class="l">${esc(fmt(l.at))}</span><span class="r">${l.undone ? "되돌림" : (l.changed || []).length ? `${(l.changed || []).length}곳 바꿈` : "바뀐 것 없음"}</span></div>`).join("")
+    || `<p class="emp">아직 자동 정리 기록이 없습니다.</p>`;
+  box.querySelectorAll("[data-lid]").forEach((r) => { const go = () => { S.logSel = r.dataset.lid; renderBotlog(); }; r.onclick = go; r.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
+  const l = S.botlog.find((x) => x.id === S.logSel), det = $("#crewDetail");
+  if (!l) { det.innerHTML = ""; return crewBtns(); }
+  det.innerHTML = `<p class="eb3">자동 정리${l.undone ? " · 되돌림" : ""}</p><h2>${esc(fmt(l.at))}</h2><p class="full">${esc(l.summary || "")}</p>
+    ${(l.changed || []).length ? `<div class="kv"><span>바꾼 곳</span><span>${esc(l.changed.join(", "))}</span></div>` : ""}${l.sources?.length ? `<div class="kv"><span>읽은 것</span><span>${esc(l.sources.join(", "))}</span></div>` : ""}`;
+  crewBtns(null, l.before && !l.undone ? { t: "신념 되돌리기", sure: "이 정리 전으로 되돌릴까?", f: async () => {
+    const { db, doc, writeBatch } = S.fb, w = writeBatch(db);
+    try { w.set(doc(db, "chronicle", "main"), JSON.parse(l.before)); w.update(doc(db, "botlog", l.id), { undone: true }); await w.commit(); toast("신념을 되돌렸습니다."); }
+    catch (e) { toast("되돌리기 실패: " + (e.code || e.message)); }
+  } } : null);
 }
 
 /* ───── 생존자 등록 (닉네임) ───── */
@@ -467,45 +504,55 @@ $("#regSave").addEventListener("click", async () => {
 /* ───── 제보함 ───── */
 const REP_ST = ["새 제보", "검토함", "채택", "보류", "거점 확정"];
 const KW = { bridge: "다리 밑", abandoned: "폐시설", parking: "주차장", landfill: "매립지", sand: "모래밭", shingle: "자갈밭", quarry: "채석장", brownfield: "재개발 터", greenfield: "빈 터" };
+const repName = (sp) => sp.name || `${KW[sp.kind] || "공터"}${sp.region ? " · " + sp.region : ""}`;
+async function setRepStatus(r, now) {
+  const { db, doc, updateDoc } = S.fb, was = r.status;
+  try {
+    await updateDoc(doc(db, "reports", r.id), { status: now });
+    // 그 베뉴에서 진행하기로 확정되면 제보한 대원에게 '정찰병'
+    const nm = repName(r.spot || {}), bref = doc(db, "bunkers", r.uid);
+    const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " ").replace("-", ".");
+    if (now === "거점 확정" && was !== "거점 확정") {
+      const snap = await S.fb.getDoc(bref), cur = snap.exists() ? snap.data() : {};
+      const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 탐사를 열기로 했습니다. 정찰병 칭호를 받았습니다.` }, ...(cur.log || [])].slice(0, 80);
+      await S.fb.setDoc(bref, { titles, log }, { merge: true });
+      toast(`${r.name || "제보한 대원"} 님에게 정찰병 칭호를 줬습니다.`);
+    } else if (was === "거점 확정" && now !== "거점 확정") {
+      const other = (S.reports || []).some((x) => x.id !== r.id && x.uid === r.uid && x.status === "거점 확정");
+      if (!other) { const snap = await S.fb.getDoc(bref); if (snap.exists()) await S.fb.setDoc(bref, { titles: (snap.data().titles || []).filter((t) => t !== "정찰병") }, { merge: true }); toast("확정을 풀어서 정찰병 칭호도 거뒀습니다."); }
+      else toast("상태를 바꿨습니다.");
+    } else toast("상태를 바꿨습니다.");
+  } catch (e) { toast("실패: " + (e.code || e.message)); }
+}
+$("#repDel").addEventListener("click", (e) => {
+  const b = e.currentTarget, r = (S.reports || []).find((x) => x.id === S.repSel); if (!r) return;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말 지우기?"; setTimeout(() => { delete b.dataset.armed; b.textContent = "지우기"; }, 4000); return; }
+  delete b.dataset.armed; b.textContent = "지우기";
+  S.fb.deleteDoc(S.fb.doc(S.fb.db, "reports", r.id)).then(() => toast("지웠습니다."), (er) => toast("실패: " + er.code));
+});
 function renderReports() {
   const list = S.reports || [], fresh = list.filter((r) => r.status === "새 제보").length;
   $("#repCount").hidden = !fresh; $("#repCount").textContent = fresh;
-  $("#reports").innerHTML = list.length ? list.map((r) => {
-    const sp = r.spot || {}, nm = sp.name || `${KW[sp.kind] || "공터"}${sp.region ? " · " + sp.region : ""}`;
-    const kakao = `https://map.kakao.com/link/map/${encodeURIComponent(nm)},${sp.lat},${sp.lon}`, rv = `https://map.kakao.com/link/roadview/${sp.lat},${sp.lon}`;
-    return `<li style="display:block"><b>${esc(nm)}</b> <span class="badge">${esc(r.status || "")}</span>${r.type ? ` <span class="badge" style="background:var(--fire);color:#111">${esc(r.type)}${r.been ? " · 가 봄" : ""}</span>` : ""}<br>
-      <span class="note">${esc(KW[sp.kind] || sp.kind || "")}${sp.area_m2 ? ` · ${Math.round(sp.area_m2).toLocaleString()}㎡` : ""}${sp.road ? ` · 진입 ${esc(sp.road)}` : ""} · 제보 ${esc(r.name || "")} ${esc(fmt(r.at))}</span>
-      ${sp.address ? `<span class="note">주소 · ${esc(sp.address)}</span><br>` : ""}
-      ${r.memo ? `<p style="margin:6px 0;white-space:pre-wrap">${esc(r.memo)}</p>` : ""}
-      ${(r.photos || []).filter((p) => /^data:image\//.test(p)).map((p) => `<img class="rep-ph" src="${esc(p)}" alt="제보 사진" title="눌러서 크게 보기" style="width:120px;height:120px;object-fit:cover;border:2px solid var(--mid);margin:4px 6px 4px 0;cursor:zoom-in">`).join("")}
-      <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">로드뷰</a>
-      <select data-rep="${esc(r.id)}" style="background:#111214;border:2px solid var(--mid);padding:6px">${REP_ST.map((x) => `<option${x === r.status ? " selected" : ""}>${x}</option>`).join("")}</select>
-      <button class="btn sm" data-repdel="${esc(r.id)}" type="button">지우기</button></div></li>`;
-  }).join("") : `<li class="note">아직 제보가 없습니다.</li>`;
-  $("#reports").querySelectorAll(".rep-ph").forEach((im) => im.onclick = () => { const big = im.style.width === "100%"; im.style.width = big ? "120px" : "100%"; im.style.height = big ? "120px" : "auto"; im.style.cursor = big ? "zoom-in" : "zoom-out"; });
-  const { db, doc, updateDoc, deleteDoc } = S.fb;
-  $("#reports").querySelectorAll("[data-rep]").forEach((s) => s.onchange = async () => {
-    const r = (S.reports || []).find((x) => x.id === s.dataset.rep), was = r.status, now = s.value;
-    try {
-      await updateDoc(doc(db, "reports", r.id), { status: now });
-      // 그 베뉴에서 진행하기로 확정되면 제보한 대원에게 '정찰병'
-      const sp = r.spot || {}, nm = sp.name || `${KW[sp.kind] || "공터"}${sp.region ? " · " + sp.region : ""}`, bref = doc(db, "bunkers", r.uid);
-      const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " ").replace("-", ".");
-      if (now === "거점 확정" && was !== "거점 확정") {
-        const snap = await S.fb.getDoc(bref), cur = snap.exists() ? snap.data() : {};
-        const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 탐사를 열기로 했습니다. 정찰병 칭호를 받았습니다.` }, ...(cur.log || [])].slice(0, 80);
-        await S.fb.setDoc(bref, { titles, log }, { merge: true });
-        toast(`${r.name || "제보한 대원"} 님에게 정찰병 칭호를 줬습니다.`);
-      } else if (was === "거점 확정" && now !== "거점 확정") {
-        const other = (S.reports || []).some((x) => x.id !== r.id && x.uid === r.uid && x.status === "거점 확정");
-        if (!other) { const snap = await S.fb.getDoc(bref); if (snap.exists()) await S.fb.setDoc(bref, { titles: (snap.data().titles || []).filter((t) => t !== "정찰병") }, { merge: true }); toast("확정을 풀어서 정찰병 칭호도 거뒀습니다."); }
-        else toast("상태를 바꿨습니다.");
-      } else toast("상태를 바꿨습니다.");
-    } catch (e) { toast("실패: " + (e.code || e.message)); }
-  });
-  $("#reports").querySelectorAll("[data-repdel]").forEach((b) => b.onclick = () => {
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 지우기?"; return; }
-    deleteDoc(doc(db, "reports", b.dataset.repdel)).then(() => toast("지웠습니다."), (e) => toast("실패: " + e.code));
+  if (!list.find((r) => r.id === S.repSel)) S.repSel = list[0]?.id || null;
+  $("#repN").textContent = `${list.length}건`;
+  $("#reports").innerHTML = list.map((r) => `<div class="li${S.repSel === r.id ? " on" : ""}" role="listitem" tabindex="0" data-rid="${esc(r.id)}"><span class="l"><span class="t1">${esc(repName(r.spot || {}))}</span></span><span class="r">${esc(r.status || "")}</span></div>`).join("")
+    || `<p class="emp">아직 제보가 없습니다.</p>`;
+  $("#reports").querySelectorAll("[data-rid]").forEach((x) => { const go = () => { S.repSel = x.dataset.rid; renderReports(); }; x.onclick = go; x.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
+  const r = list.find((x) => x.id === S.repSel), det = $("#repDetail");
+  $("#repDel").hidden = !r; $("#repRv").hidden = !r;
+  if (!r) { det.innerHTML = `<p class="note" style="margin:0">대원들이 보낸 장소 제보가 여기에 쌓입니다.</p>`; return; }
+  const sp = r.spot || {}, nm = repName(sp), kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
+  $("#repRv").href = `https://map.kakao.com/link/roadview/${sp.lat},${sp.lon}`;
+  det.innerHTML = `<p class="eb3">${esc(r.type || "제보")}${r.been ? " · 가 봄" : ""}</p><h2>${esc(nm)}</h2>${r.memo ? `<p class="full">${esc(r.memo)}</p>` : ""}
+    <div class="phs">${(r.photos || []).filter((p) => /^data:image\//.test(p)).map((p) => `<img src="${esc(p)}" alt="제보 사진" title="눌러서 크게 보기">`).join("")}</div>
+    ${kv("종류", KW[sp.kind] || sp.kind)}${kv("면적", sp.area_m2 ? Math.round(sp.area_m2).toLocaleString() + "㎡" : "")}${kv("차량 진입", sp.road)}${kv("주소", sp.address)}${kv("제보", `${r.name || ""} · ${fmt(r.at)}`)}
+    <div class="stp"><span>상태</span><span class="cy"><button class="ar" type="button" data-d="-1" aria-label="상태 앞으로">◀</button><b>${esc(r.status || "새 제보")}</b><button class="ar" type="button" data-d="1" aria-label="상태 다음">▶</button></span></div>
+    <p class="note">'거점 확정'으로 바꾸면 제보한 대원이 정찰병 칭호를 받습니다.</p>
+    <div class="row"><a class="lnk" href="https://map.kakao.com/link/map/${encodeURIComponent(nm)},${sp.lat},${sp.lon}" target="_blank" rel="noopener">카카오맵에서 보기</a></div>`;
+  det.querySelectorAll(".phs img").forEach((im) => im.onclick = () => im.classList.toggle("big"));
+  det.querySelectorAll(".stp .ar").forEach((b) => b.onclick = () => {
+    const k = REP_ST.indexOf(r.status), n = REP_ST[(Math.max(k, 0) + +b.dataset.d + REP_ST.length) % REP_ST.length];
+    setRepStatus(r, n);
   });
 }
 
