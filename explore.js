@@ -58,7 +58,7 @@ function drawRadar() {
   const S = 400, C = S / 2, Rr = 160;
   const list = X.center ? visible().map((s) => ({ s, d: dist(X.center, s), b: bearing(X.center, s) })).filter((o) => o.d <= X.radiusKm * 1000) : [];
   blips = list;
-  const cy = C + 6, G = "#8FCB63";
+  const cy = C + 6, G = "#5F9B45";
   let g = `<defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${G}" stop-opacity="0"/><stop offset="1" stop-color="${G}" stop-opacity=".38"/></linearGradient></defs>`;
   g += `<circle cx="${C}" cy="${cy}" r="${Rr + 10}" fill="rgba(5,6,6,.62)"/>`;
   for (let k = 1; k <= 4; k++) {
@@ -71,9 +71,9 @@ function drawRadar() {
   g += `<g id="sweepArm"><path d="M${C},${cy} L${C},${cy - Rr} A${Rr},${Rr} 0 0,1 ${C + Rr * Math.sin(rad(40))},${cy - Rr * Math.cos(rad(40))} Z" fill="url(#sweep)" transform="rotate(-40 ${C} ${cy})"/><line x1="${C}" y1="${cy}" x2="${C}" y2="${cy - Rr}" stroke="${G}" stroke-width="2"/></g>`;
   for (const o of list) {
     const r = Rr * o.d / (X.radiusKm * 1000), x = C + r * Math.sin(rad(o.b)), y = cy - r * Math.cos(rad(o.b)), grp = kindGroup(o.s.kind);
-    const col = X.sel === o.s._doc || o.s.status === "거점확정" ? "#8FCB63" : "#EEECE6";
+    const col = X.sel === o.s._doc || o.s.status === "거점확정" ? "#5F9B45" : "#EEECE6";
     g += `<g class="blip" data-id="${D().esc(o.s._doc)}" tabindex="0" role="button" aria-label="${D().esc(o.s.name || KINDS[grp])} ${km(o.d)}" style="cursor:pointer">
-      <circle cx="${x}" cy="${y}" r="16" fill="transparent"${X.sel === o.s._doc ? ' stroke="#8FCB63" stroke-width="2"' : ""}/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
+      <circle cx="${x}" cy="${y}" r="16" fill="transparent"${X.sel === o.s._doc ? ' stroke="#5F9B45" stroke-width="2"' : ""}/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
   }
   g += `<circle cx="${C}" cy="${cy}" r="5" fill="#EEECE6"/><text x="${C}" y="${cy + 22}" fill="#B9B6AD" font-size="12" text-anchor="middle">나</text>`;
   svg.innerHTML = g;
@@ -122,7 +122,7 @@ function drawMap() {
     L.marker([s.lat, s.lon], { icon, title: s.name || KINDS[grp] }).on("click", () => openCard(s._doc)).addTo(X.layer);
   }
   if (X.ring) { X.ring.remove(); X.ring = null; }
-  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#8FCB63", weight: 1, fill: false, dashArray: "6 6" }).addTo(X.map);
+  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#5F9B45", weight: 1, fill: false, dashArray: "6 6" }).addTo(X.map);
   renderMapList();
 }
 
@@ -620,7 +620,7 @@ function tipThumbs() {
 function tipSetPos(lat, lon, label) {
   TIP.pos = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
   $("#tipPos").textContent = `위치: ${label ? label + " · " : ""}${TIP.pos.lat}, ${TIP.pos.lon}`;
-  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#8FCB63", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
+  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#5F9B45", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
 }
 async function tipSend() {
   const { S, toast } = D(), u = S.user;

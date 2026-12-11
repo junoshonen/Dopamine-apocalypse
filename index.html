@@ -271,7 +271,7 @@ body.on-desk #win,#win[hidden]{display:none}
    VOICE: ~습니다. 짧고 건조하게.
    LOOK: 폐허 사진 위 왼쪽 어둠, 얇은 고딕, 영어는 좁은 대문자, 포인트는 야간투시경 녹색 하나.
    예전 픽셀 테마는 브랜치 legacy-v1 에 그대로 있습니다. */
-:root{--g:#8FCB63;--gd:#06210a;--fg:#EEECE6;--mut:#B9B6AD;--ln:rgba(238,236,230,.18);--pn:rgba(8,9,9,.74);
+:root{--g:#5F9B45;--gd:#06210a;--fg:#EEECE6;--mut:#B9B6AD;--ln:rgba(238,236,230,.18);--pn:rgba(8,9,9,.74);
   --ink:var(--fg);--dim:var(--mut);--mid:rgba(238,236,230,.28);--line:var(--ln);--panel:#0b0c0c;--bg:#050606;--bg2:transparent;--fire:var(--g)}
 body{background:#050606;font:300 16px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
 b,strong{font-weight:500}
@@ -368,7 +368,7 @@ header .logo{display:none}
 #boot .warn{border:1px solid var(--g);padding:20px 26px;max-width:560px;margin-top:22px}
 #boot .warn .t{color:var(--g);letter-spacing:.25em;font-size:13px;margin-bottom:10px}
 #boot .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#boot .gate .big{font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(56px,9vw,112px);line-height:.9;letter-spacing:.06em;color:#e9e7e0;text-shadow:3px 0 rgba(143,203,99,.5),-3px 0 rgba(80,160,170,.35)}
+#boot .gate .big{font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(56px,9vw,112px);line-height:.9;letter-spacing:.06em;color:#e9e7e0;text-shadow:3px 0 rgba(95,155,69,.5),-3px 0 rgba(80,160,170,.35)}
 #boot .gate .btn{margin-top:30px;letter-spacing:.15em;font-family:"JetBrains Mono",monospace}
 #boot .skip{color:#4f4d47}
 
@@ -402,7 +402,7 @@ header .logo{display:none}
 .slot:hover{border-color:var(--g);color:var(--g)}.slot img{width:100%;height:100%;object-fit:cover}
 .slot .rm{position:absolute;top:4px;right:4px;background:#050606cc;border:0;color:var(--fg);font-size:13px;padding:2px 7px;cursor:pointer}
 .tipx{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--ln)}
-.chk{display:flex;gap:8px;align-items:center;color:var(--mut)}.chk input{accent-color:#8FCB63}
+.chk{display:flex;gap:8px;align-items:center;color:var(--mut)}.chk input{accent-color:#5F9B45}
 .rcol{display:flex;flex-direction:column;align-items:center}
 .legend{display:flex;gap:26px;justify-content:center;color:var(--mut);font-size:16px;margin:10px 0 0}
 .rchips{display:flex;gap:12px;margin-top:14px}.rchips .btn{min-width:84px;padding:8px 14px}
@@ -480,7 +480,7 @@ header .logo{display:none}
 .rows .form2>div:empty{display:none}
 .rows .form2>div>label{flex:1;font-size:15px;color:var(--fg)}
 .rows .form2 input[type=text],.rows .form2 input[type=number],.rows .form2 select{width:48%!important;flex:none;padding:7px 10px!important}
-.rows .form2 .qh{display:block;margin:0;padding:14px 20px 8px;border-top:0;font-size:13px;color:var(--g);font-weight:500;letter-spacing:.06em;background:rgba(143,203,99,.04)}
+.rows .form2 .qh{display:block;margin:0;padding:14px 20px 8px;border-top:0;font-size:13px;color:var(--g);font-weight:500;letter-spacing:.06em;background:rgba(95,155,69,.04)}
 .rows .form2 .qh .note{color:var(--mut)}
 .rows .form2 .kinds{gap:8px 18px}
 .rows .form2>div:hover{background:rgba(238,236,230,.05)}
@@ -538,11 +538,11 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
   .actbar .btn.g{border-color:transparent;padding-left:8px;padding-right:8px}
 }
 [hidden]{display:none!important}
-#boot{display:flex;flex-direction:column;align-items:center;justify-content:center}#bootLog{width:min(640px,100%)}#boot .gate{border:0!important;background:none!important;max-width:none!important;position:static;inset:auto;align-items:center;justify-content:flex-start;text-align:center;padding:0;margin-top:8px}#boot .warn{max-width:none}#boot .gate .big{font-size:clamp(44px,7vw,96px)}#boot .warn{margin-top:16px;padding:14px 18px}
+#boot .gate{border:0!important;background:none!important;max-width:none!important}#boot .warn{margin-top:16px;padding:14px 18px}
 
 /* 레이브 공지 팝업 (가운데 작은 창) */
 .rpwrap{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.rpbox{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b0d0b;border:1px solid rgba(143,203,99,.4);border-top:3px solid var(--g);padding:26px 26px 12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:rpIn .3s ease-out}
+.rpbox{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b0d0b;border:1px solid rgba(95,155,69,.4);border-top:3px solid var(--g);padding:26px 26px 12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:rpIn .3s ease-out}
 .rpbox .eb3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.28em;color:var(--g);font-size:13px;margin:0 0 8px}
 .rpbox h2{font-size:24px;margin:0 0 12px;line-height:1.3}
 .rpbox .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(238,236,230,.15);font-size:14.5px}.rpbox .kv span:first-child{color:var(--mut)}
@@ -550,7 +550,7 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
 .rpbox .fl{margin:12px 0 6px;font-size:13px}.rpbox .fi{padding:10px 12px!important;font-size:15px}
 .rpbox #ppMsg{margin:10px 0 0;min-height:0}
 .rpgo{width:100%;margin-top:16px;padding:14px!important;font-size:16px!important}
-.rpgo[disabled]{background:none!important;color:var(--g)!important;border-color:rgba(143,203,99,.5)!important;opacity:1}
+.rpgo[disabled]{background:none!important;color:var(--g)!important;border-color:rgba(95,155,69,.5)!important;opacity:1}
 .rpfoot{display:flex;justify-content:space-between;margin-top:10px}.rpfoot .lnk{font-size:13px}
 @keyframes rpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
@@ -564,7 +564,7 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
 
 /* 레이브 공지 팝업 */
 body[data-view=rave] .vtabs::after{content:"RAVE"}
-.ravepop{position:fixed;z-index:2800;top:84px;right:4.4vw;width:min(380px,calc(100vw - 32px));background:rgba(8,10,8,.92);border:1px solid rgba(143,203,99,.45);border-left:3px solid var(--g);padding:16px 44px 16px 20px;cursor:pointer;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:rpIn .35s ease-out}
+.ravepop{position:fixed;z-index:2800;top:84px;right:4.4vw;width:min(380px,calc(100vw - 32px));background:rgba(8,10,8,.92);border:1px solid rgba(95,155,69,.45);border-left:3px solid var(--g);padding:16px 44px 16px 20px;cursor:pointer;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:rpIn .35s ease-out}
 .ravepop:hover{background:rgba(18,24,16,.95)}
 .ravepop .eb3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.25em;color:var(--g);font-size:13px}
 .ravepop b{font-size:19px;font-weight:500;color:var(--fg)}.ravepop #rpS{color:var(--mut);font-size:14px}
@@ -582,16 +582,16 @@ body[data-view=rave] .ravepop{display:none}
 .ps .pr[aria-expanded=true] .dda{transform:rotate(180deg)}
 .ps .pdd{background:rgba(20,22,22,.9);padding:10px clamp(22px,1.7vw,33px) 16px;border-left:3px solid var(--g)}
 .ps .pdg{margin:10px 0 8px;font-size:13px;color:var(--g);letter-spacing:.04em}
-.ps .pdl{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;font-size:clamp(15px,1.05vw,19px);border-bottom:1px solid rgba(238,236,230,.08)}.ps .pdl:last-child{border-bottom:0}.ps .pdl input{width:18px;height:18px;accent-color:#8FCB63;flex:none}
+.ps .pdl{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;font-size:clamp(15px,1.05vw,19px);border-bottom:1px solid rgba(238,236,230,.08)}.ps .pdl:last-child{border-bottom:0}.ps .pdl input{width:18px;height:18px;accent-color:#5F9B45;flex:none}
 .ps .pdc label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:clamp(15px,1.05vw,19px)}
-.ps .pdc input{width:18px;height:18px;accent-color:#8FCB63}
+.ps .pdc input{width:18px;height:18px;accent-color:#5F9B45}
 .ps .cy.y b{color:var(--fg)}
 .rqx{position:absolute;top:8px;right:0;width:32px;height:32px;border:1px solid var(--ln);background:none;color:var(--mut);cursor:pointer}
 .rqx:hover{color:var(--g);border-color:var(--g)}
 /* 프로필 창 글자 */
 dialog,dialog .parch{color:var(--fg)}
 dialog .parch p,dialog .parch .note{color:var(--mut)!important;opacity:1!important}
-dialog input[type=checkbox]{accent-color:#8FCB63!important}
+dialog input[type=checkbox]{accent-color:#5F9B45!important}
 #regMsg{color:#ff8a7a!important}
 dialog label{color:var(--fg)}
 dialog input,dialog textarea,dialog select{color:var(--fg)!important;background:rgba(0,0,0,.55)!important;border:1px solid rgba(238,236,230,.35)!important}
@@ -660,6 +660,29 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   #spotCard .note,#spotCard p{font-size:13px}
   .actbar{padding:8px 0}
 }
+
+/* 공지 팝업: 다크웹 비밀 쪽지 */
+.rpwrap{background:rgba(0,0,0,.72)}
+.rpbox{position:relative;background:#040504;border:1px solid rgba(95,155,69,.55);border-top:1px solid rgba(95,155,69,.55);padding:0 22px 14px;font-family:"JetBrains Mono","Noto Sans KR",monospace;box-shadow:0 0 0 1px #000,0 0 40px rgba(95,155,69,.12),0 24px 70px rgba(0,0,0,.8)}
+.rpbox::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.rphead{display:flex;justify-content:space-between;margin:0 -22px 18px;padding:8px 14px;background:rgba(95,155,69,.12);border-bottom:1px dashed rgba(95,155,69,.45);color:var(--g);font-size:11px;letter-spacing:.18em}
+.rphead #rpId{color:#7d8a73;letter-spacing:.08em}
+.rpbox .eb3{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.06em;color:#7d8a73;margin:0 0 10px}
+.rpbox h2{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:23px;color:#E6F2DC;text-shadow:0 0 12px rgba(95,155,69,.25);margin:0 0 14px}
+.rpbox .kv{font-size:13.5px;border-bottom:1px dashed rgba(238,236,230,.14)}
+.rpbox .kv span:first-child{color:#7d8a73}.rpbox .kv span:first-child::before{content:"$ ";color:var(--g)}
+.rpbox .kv span:last-child{color:#E6F2DC}
+.rpbox .body{font-size:14px;color:#cfd6c8;border-left:2px solid rgba(95,155,69,.4);padding-left:12px;margin-top:14px}
+.rpbox .fl{font-family:"JetBrains Mono",monospace;color:#9aa58f}
+.rpbox .fi{background:#000!important;border:1px solid rgba(95,155,69,.35)!important;color:#E6F2DC!important;font-family:"JetBrains Mono","Noto Sans KR",monospace}
+.rpgo{font-family:"JetBrains Mono","Noto Sans KR",monospace!important;letter-spacing:.12em;background:transparent!important;color:var(--g)!important;border:1px solid var(--g)!important;box-shadow:inset 0 0 18px rgba(95,155,69,.12)}
+.rpgo::before{content:"[ "}.rpgo::after{content:" ]"}
+.rpgo:hover{background:var(--g)!important;color:#050606!important}
+.rpburn{font-size:11px;color:#5e6857;text-align:center;margin:10px 0 0;letter-spacing:.04em}
+.rpfoot{border-top:1px dashed rgba(238,236,230,.12);padding-top:10px}.rpfoot .lnk{font-family:"JetBrains Mono","Noto Sans KR",monospace;font-size:12px;color:#7d8a73}
+.rpbox #ppMsg{color:var(--g)}
+.rpbox{animation:rpGlitch .45s steps(2,end)}
+@keyframes rpGlitch{0%{opacity:0;transform:translateX(-4px);filter:blur(2px)}40%{opacity:.7;transform:translateX(3px)}70%{opacity:.4;transform:none}100%{opacity:1;filter:none}}
 </style>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
@@ -667,7 +690,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <body>
 <div class="rpwrap" id="ravePop" hidden>
   <div class="rpbox" role="dialog" aria-modal="true" aria-labelledby="rpT">
-    <p class="eb3">RAVE · 공지</p>
+    <div class="rphead"><span>■ ENCRYPTED NOTE</span><span id="rpId">암호 해제됨</span></div>
+    <p class="eb3">&gt; 수신 · 생존자 레이빙 네트워크</p>
     <h2 id="rpT"></h2>
     <div id="rpInfo"></div>
     <div id="rpForm" hidden>
@@ -677,6 +701,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     </div>
     <p class="note" id="ppMsg"></p>
     <button class="btn p rpgo" id="rpGo" type="button">지금 등록하세요</button>
+    <p class="rpburn">읽은 뒤 이 쪽지는 밖으로 옮기지 마십시오.</p>
     <div class="rpfoot"><button class="lnk" id="rpToday" type="button">오늘 하루 보지 않기</button><button class="lnk" id="rpX" type="button">닫기</button></div>
   </div>
 </div>
@@ -1116,6 +1141,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211140338"></script>
+<script type="module" src="app.js?v=1211140540"></script>
 </body>
 </html>

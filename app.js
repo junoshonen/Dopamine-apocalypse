@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140338";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140338";
-import * as SO from "./social.js?v=1211140338";
-import * as EX from "./explore.js?v=1211140338";
-import * as BK from "./bunker.js?v=1211140338";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140540";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140540";
+import * as SO from "./social.js?v=1211140540";
+import * as EX from "./explore.js?v=1211140540";
+import * as BK from "./bunker.js?v=1211140540";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -63,11 +63,11 @@ function drawScene() {
   s += person(47, 51, "#e9e9e9");
   // 불씨
   s += r(80, 64, 10, 2, "#1c1d20") + r(81, 61, 8, 3, "#55575d") + r(82, 66, 1, 2, "#1c1d20") + r(87, 66, 1, 2, "#1c1d20");
-  s += `<g class="f1">${r(83, 55, 4, 6, "#8FCB63") + r(82, 58, 6, 3, "#8FCB63") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
-  s += `<g class="f2">${r(84, 54, 3, 7, "#8FCB63") + r(82, 57, 6, 4, "#8FCB63") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
-  s += r(74, 52, 22, 16, "#8FCB63", .08) + r(70, 56, 30, 10, "#8FCB63", .07);
+  s += `<g class="f1">${r(83, 55, 4, 6, "#5F9B45") + r(82, 58, 6, 3, "#5F9B45") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
+  s += `<g class="f2">${r(84, 54, 3, 7, "#5F9B45") + r(82, 57, 6, 4, "#5F9B45") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
+  s += r(74, 52, 22, 16, "#5F9B45", .08) + r(70, 56, 30, 10, "#5F9B45", .07);
   // 솥
-  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#8FCB63", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
+  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#5F9B45", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
   // 대원들
   for (const [x, c] of [[70, "#d9d9d9"], [75, "#bfc0c4"], [104, "#e9e9e9"], [109, "#bfc0c4"], [126, "#d9d9d9"], [160, "#a6a8ae"]]) s += person(x, 58, c);
   $("#sceneSvg").innerHTML = s;
@@ -196,7 +196,7 @@ function renderNotes() {
   $("#nN").textContent = `${list.length}장`;
   if (!list.find((n) => n.id === S.nSel)) S.nSel = list[0]?.id || null;
   bulk("scribbles", "scribbles", list.map((n) => n.id), $("#nBar"), renderNotes);
-  box.innerHTML = list.map((n) => `<div class="li${S.nSel === n.id ? " on" : ""}" role="listitem" tabindex="0" data-nid="${esc(n.id)}"><span class="l"><input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="width:16px;height:16px;accent-color:#8FCB63;flex:none"><span class="t1">${esc(n.text.split("\n")[0])}</span></span><span class="r">${esc(n.name)} · ${n.processed ? "정리됨" : "대기"}</span></div>`).join("")
+  box.innerHTML = list.map((n) => `<div class="li${S.nSel === n.id ? " on" : ""}" role="listitem" tabindex="0" data-nid="${esc(n.id)}"><span class="l"><input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="width:16px;height:16px;accent-color:#5F9B45;flex:none"><span class="t1">${esc(n.text.split("\n")[0])}</span></span><span class="r">${esc(n.name)} · ${n.processed ? "정리됨" : "대기"}</span></div>`).join("")
     || `<p class="emp">아직 여기엔 쪽지가 없습니다. 첫 낙서를 던져 주십시오.</p>`;
   box.querySelectorAll("[data-nid]").forEach((r) => {
     const go = (ev) => { if (ev.target.closest("input")) return; S.nSel = r.dataset.nid; if (S.nWrite) setCompose(false); renderNotes(); };
@@ -653,6 +653,7 @@ function renderRavePop() {
   if (!box.hidden && box.dataset.id === r.id) return;
   box.dataset.id = r.id;
   $("#rpT").textContent = r.title;
+  $("#rpId").textContent = "MSG-" + r.id.slice(0, 6).toUpperCase() + " · 암호 해제됨";
   const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
   $("#rpInfo").innerHTML = kv("날짜", r.date) + kv("장소", r.place) + (r.body ? `<p class="body">${esc(r.body)}</p>` : "");
   const done = applied().includes(r.id);
@@ -711,14 +712,22 @@ async function bootScreen() {
   const add = async (html, ms = 260, cls = "ln") => { const p = document.createElement("div"); p.className = cls; p.innerHTML = html; log.appendChild(p); await wait(ms); return p; };
   const hex = () => Array.from({ length: 6 }, (_, i) => `<div><span class="dim">${(i * 16).toString(16).padStart(8, "0")}</span>  ${Array.from({ length: 16 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0")).join(" ")}</div>`).join("");
   const onion = "dpmnapclps7xq4k2vz6hwr3ty5ub8nme2jd4fo9ls6ica1gxwqtr7yd.onion";
-  // 한 장: 터미널 몇 줄 → 경고 → 입구가 같은 화면에 차례로 쌓인다
+  // 1장: 접속 과정을 한 화면에 모두
   await add(`<span class="dim">Tor 0.4.9 · 이 연결은 기록되지 않습니다</span>`, 280);
   await add(`<span class="hot">$</span> torsocks connect ${onion.slice(0, 30)}…`, 300);
+  await add(`<span class="hot">&gt;</span> 디렉터리 서버에 합의 문서를 요청합니다 … 수신`, 240);
   for (const [i, n] of [["1", "가드 노드"], ["2", "중계 노드"], ["3", "히든 서비스 랑데부"]]) await add(`<span class="hot">&gt;</span> 회로를 만듭니다 [${i}/3] ${n} … 연결`, 220);
-  await add(`<span class="hot">&gt;</span> 히든 서비스 서술자를 확인합니다 … 확인`, 380);
-  await add(`<div class="t">! 경고</div>이 주소는 검색되지 않습니다. 초대받은 사람만 이 문을 압니다.`, 700, "warn");
-  if (skip) { box.hidden = true; log.innerHTML = ""; return; }
-  await add(`<div class="dim" style="letter-spacing:.3em;font-size:12px;margin:26px 0 14px">CONNECTION SECURED · 4 HOPS</div><div class="big">Dopamine<br>Apocalypse</div><div style="margin-top:18px;color:#a9a69d">${S.user ? esc(myName()) + " 님, " : ""}생존자 레이빙 네트워크에 접속했습니다.</div><button class="btn p" type="button" id="bootIn">입장합니다</button>`, 0, "gate");
+  await add(`<span class="hot">&gt;</span> 핸드셰이크 ntor v3`, 120);
+  await add(hex(), 380, "hex");
+  await add(`<span class="hot">&gt;</span> 히든 서비스 서술자를 확인합니다 … 확인`, 300);
+  await add(`<span class="dim">회로 · 4홉</span>`, 160);
+  const hops = [["이 브라우저", ""], ["가드 노드", "비공개"], ["중계 노드", "비공개"], ["중계 노드", "비공개"], [onion.slice(0, 22) + "….onion", "생존자 레이빙 네트워크"]];
+  await add(hops.map(([x, y], i) => `<span class="${i === hops.length - 1 ? "hot" : ""}">■ ${x}</span> <span class="dim">${y}</span>`).join(`<span class="dim"> ─ </span>`), 300);
+  await add(`<div class="t">! 경고</div>이 주소는 검색되지 않습니다.<br>초대받은 사람만 이 문을 압니다.<br>들어간 뒤의 기록은 밖으로 나가지 않습니다.`, 1200, "warn");
+  // 2장: 입구
+  log.innerHTML = "";
+  if (skip) { box.hidden = true; return; }
+  await add(`<div class="dim" style="letter-spacing:.3em;font-size:12px;margin-bottom:24px">CONNECTION SECURED · 4 HOPS</div><div class="big">Dopamine<br>Apocalypse</div><div style="margin-top:24px;color:#a9a69d">${S.user ? esc(myName()) + " 님, " : ""}생존자 레이빙 네트워크에 접속했습니다.</div><button class="btn p" type="button" id="bootIn">입장합니다</button><div class="dim" style="font-size:11px;margin-top:36px">${onion}</div>`, 0, "gate");
   await new Promise((ok) => { $("#bootIn").addEventListener("click", ok, { once: true }); setTimeout(ok, 8000); });
   box.hidden = true; log.innerHTML = "";
 }
