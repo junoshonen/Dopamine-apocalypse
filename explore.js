@@ -58,31 +58,24 @@ function drawRadar() {
   const S = 400, C = S / 2, Rr = 160;
   const list = X.center ? visible().map((s) => ({ s, d: dist(X.center, s), b: bearing(X.center, s) })).filter((o) => o.d <= X.radiusKm * 1000) : [];
   blips = list;
-  let g = `<defs><radialGradient id="face" cx="50%" cy="45%"><stop offset="0" stop-color="#2b2d31"/><stop offset="1" stop-color="#141517"/></radialGradient>
-    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f2" stop-opacity="0"/><stop offset="1" stop-color="#f4f4f2" stop-opacity=".35"/></linearGradient></defs>`;
-  // 시계 몸통과 용두
-  g += `<rect x="${C - 14}" y="6" width="28" height="18" fill="#5c5e65" stroke="#f4f4f2" stroke-width="3"/><rect x="${C - 6}" y="0" width="12" height="8" fill="#a6a8ae"/>`;
-  g += `<circle cx="${C}" cy="${C + 6}" r="${Rr + 26}" fill="#3a3b40" stroke="#f4f4f2" stroke-width="4"/><circle cx="${C}" cy="${C + 6}" r="${Rr + 8}" fill="url(#face)" stroke="#a6a8ae" stroke-width="2"/>`;
-  const cy = C + 6;
-  for (let i = 0; i < 60; i++) {
-    const a = rad(i * 6), long = i % 5 === 0, r1 = Rr + 6, r2 = long ? Rr - 6 : Rr;
-    g += `<line x1="${C + r1 * Math.sin(a)}" y1="${cy - r1 * Math.cos(a)}" x2="${C + r2 * Math.sin(a)}" y2="${cy - r2 * Math.cos(a)}" stroke="#a6a8ae" stroke-width="${long ? 3 : 1}"/>`;
-  }
+  const cy = C + 6, G = "#7CFF6A";
+  let g = `<defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${G}" stop-opacity="0"/><stop offset="1" stop-color="${G}" stop-opacity=".38"/></linearGradient></defs>`;
+  g += `<circle cx="${C}" cy="${cy}" r="${Rr + 10}" fill="rgba(5,6,6,.62)"/>`;
   for (let k = 1; k <= 4; k++) {
     const r = Rr * k / 4;
-    g += `<circle cx="${C}" cy="${cy}" r="${r}" fill="none" stroke="#5c5e65" stroke-width="2" stroke-dasharray="${k === 4 ? "0" : "4 4"}"/>`;
-    g += `<text x="${C + 4}" y="${cy - r + 14}" fill="#a6a8ae" font-size="12">${km(X.radiusKm * 1000 * k / 4)}</text>`;
+    g += `<circle cx="${C}" cy="${cy}" r="${r}" fill="none" stroke="rgba(238,236,230,${k === 4 ? .32 : .16})" stroke-width="1"/>`;
+    g += `<text x="${C + 4}" y="${cy - r + 14}" fill="#8f8c84" font-size="11">${km(X.radiusKm * 1000 * k / 4)}</text>`;
   }
-  g += `<line x1="${C}" y1="${cy - Rr}" x2="${C}" y2="${cy + Rr}" stroke="#2f3034"/><line x1="${C - Rr}" y1="${cy}" x2="${C + Rr}" y2="${cy}" stroke="#2f3034"/>`;
-  g += `<text x="${C}" y="${cy - Rr - 12}" fill="#f4f4f2" font-size="14" text-anchor="middle" font-weight="700">N</text>`;
-  g += `<g id="sweepArm"><path d="M${C},${cy} L${C},${cy - Rr} A${Rr},${Rr} 0 0,1 ${C + Rr * Math.sin(rad(28))},${cy - Rr * Math.cos(rad(28))} Z" fill="url(#sweep)" transform="rotate(-28 ${C} ${cy})"/><line x1="${C}" y1="${cy}" x2="${C}" y2="${cy - Rr}" stroke="#f4f4f2" stroke-width="3"/></g>`;
+  g += `<line x1="${C}" y1="${cy - Rr}" x2="${C}" y2="${cy + Rr}" stroke="rgba(238,236,230,.1)"/><line x1="${C - Rr}" y1="${cy}" x2="${C + Rr}" y2="${cy}" stroke="rgba(238,236,230,.1)"/>`;
+  g += `<text x="${C}" y="${cy - Rr - 16}" fill="#EEECE6" font-size="13" text-anchor="middle" font-family="Barlow Condensed,sans-serif" letter-spacing="2">N</text>`;
+  g += `<g id="sweepArm"><path d="M${C},${cy} L${C},${cy - Rr} A${Rr},${Rr} 0 0,1 ${C + Rr * Math.sin(rad(40))},${cy - Rr * Math.cos(rad(40))} Z" fill="url(#sweep)" transform="rotate(-40 ${C} ${cy})"/><line x1="${C}" y1="${cy}" x2="${C}" y2="${cy - Rr}" stroke="${G}" stroke-width="2"/></g>`;
   for (const o of list) {
     const r = Rr * o.d / (X.radiusKm * 1000), x = C + r * Math.sin(rad(o.b)), y = cy - r * Math.cos(rad(o.b)), grp = kindGroup(o.s.kind);
-    const col = o.s.status === "거점확정" ? "#7CFF6A" : "#f4f4f2";
+    const col = X.sel === o.s._doc || o.s.status === "거점확정" ? "#7CFF6A" : "#EEECE6";
     g += `<g class="blip" data-id="${D().esc(o.s._doc)}" tabindex="0" role="button" aria-label="${D().esc(o.s.name || KINDS[grp])} ${km(o.d)}" style="cursor:pointer">
-      <circle cx="${x}" cy="${y}" r="16" fill="transparent"/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
+      <circle cx="${x}" cy="${y}" r="16" fill="transparent"${X.sel === o.s._doc ? ' stroke="#7CFF6A" stroke-width="2"' : ""}/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
   }
-  g += `<circle cx="${C}" cy="${cy}" r="6" fill="#f4f4f2"/>`;
+  g += `<circle cx="${C}" cy="${cy}" r="5" fill="#EEECE6"/><text x="${C}" y="${cy + 22}" fill="#B9B6AD" font-size="12" text-anchor="middle">나</text>`;
   svg.innerHTML = g;
   svg.querySelectorAll(".blip").forEach((b) => {
     const pick = () => openCard(b.dataset.id);
@@ -349,7 +342,7 @@ async function search(useMe) {
     const label = useMe ? "내 위치" : f.place;
     const res = await runSearch(f, c, label);
     X.filter.kinds = new Set(f.kinds); X.filter.minArea = 0; X.filter.status = "열린 곳"; X.filter.scope = "전체"; syncFilterUI();
-    X.results = []; setCenter(c.lat, c.lon, label, f.radius_km);
+    X.results = []; setSub("radar"); setCenter(c.lat, c.lon, label, f.radius_km);
     saveRecent({ ...f, place: label, lat: c.lat, lon: c.lon, found: res.length, at: Date.now() });
     // 띠띠 하며 하나씩 나타나기
     const byNear = res.slice().sort((a, b) => dist(c, b) - dist(c, a));
@@ -528,13 +521,21 @@ async function tipSend() {
   $("#tipSend").disabled = false;
 }
 export function setSub(t) {
-  X.sub = t === "tip" ? "tip" : "search";
+  const SUBS = ["search", "radar", "map", "tip"];
+  if (SUBS.includes(t)) X.sub = t; else if (!X.sub || X.sub === "tip") X.sub = "search";
   document.querySelectorAll(".exsub").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === X.sub)));
   $("#ex-tip").hidden = X.sub !== "tip"; $("#exBody").hidden = X.sub === "tip";
-  if (X.sub === "search") setTimeout(() => X.map?.invalidateSize(), 30);
+  for (const k of ["search", "radar", "map"]) $("#ex-" + k).hidden = X.sub !== k;
+  const card = $("#spotCard"), slot = X.sub === "map" ? $("#spotSlotM") : $("#spotSlotR");
+  if (card && slot && card.parentElement !== slot) slot.appendChild(card);
+  if (X.sub === "map") setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); }, 30);
+  if (X.sub === "radar") drawRadar();
 }
 function wireTip() {
-  document.querySelectorAll(".exsub").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.ex === "tip" ? "tip" : "explore"; }));
+  document.querySelectorAll(".exsub").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.ex === "tip") { location.hash = "tip"; return; }
+    setSub(b.dataset.ex); if (location.hash !== "#explore") history.replaceState(null, "", "#explore");
+  }));
   $("#tipSend").addEventListener("click", tipSend);
   $("#tipPhotos").addEventListener("change", async (ev) => {
     for (const f of [...ev.target.files]) {
@@ -548,7 +549,7 @@ function wireTip() {
     ensureMap(); if (!X.map) return;
     TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르십시오" : "지도에서 찍기";
     if (TIP.picking) {
-      setSub("search"); D().toast("지도에서 베뉴 위치를 누르십시오."); $("#exMap").scrollIntoView({ behavior: "smooth", block: "center" });
+      setSub("map"); D().toast("지도에서 베뉴 위치를 누르십시오.");
       X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 찍기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 찍음"); setSub("tip"); setTimeout(() => $("#tipBox").scrollIntoView({ behavior: "smooth", block: "center" }), 60); });
     }
   });

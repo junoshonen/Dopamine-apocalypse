@@ -157,7 +157,7 @@ function renderRequests() {
 function setTab(t) {
   G.tab = t;
   document.querySelectorAll(".sq").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sq === t)));
-  $("#sq-map").hidden = t !== "map"; $("#sq-book").hidden = t !== "book";
+  $("#sq-map").hidden = t !== "map"; $("#sq-posts").hidden = t !== "posts"; $("#sq-book").hidden = t !== "book";
   if (t === "map") setTimeout(draw, 30); else renderBook();
 }
 function renderBook() {

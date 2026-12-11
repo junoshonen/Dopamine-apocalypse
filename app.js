@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211120155";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211120155";
-import * as SO from "./social.js?v=1211120155";
-import * as EX from "./explore.js?v=1211120155";
-import * as BK from "./bunker.js?v=1211120155";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211122553";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211122553";
+import * as SO from "./social.js?v=1211122553";
+import * as EX from "./explore.js?v=1211122553";
+import * as BK from "./bunker.js?v=1211122553";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -88,13 +88,13 @@ function route() {
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
-  if (v === "scribble" || v === "room" || v === "report") { S.sub = v; v = "roundtable"; }
+  if (v === "scribble" || v === "room" || v === "report" || v === "crew") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
-  let exSub = "search"; if (v === "tip") { exSub = "tip"; v = "explore"; }
+  let exSub = null; if (v === "tip") { exSub = "tip"; v = "explore"; }
   if (!VIEWS.includes(v)) v = "square";
   if (v === "roundtable" && !S.admin) v = "square";
   for (const b of document.querySelectorAll(".sub")) b.setAttribute("aria-pressed", String(b.dataset.sub === S.sub));
-  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room"; $("#sub-report").hidden = S.sub !== "report";
+  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room"; $("#sub-report").hidden = S.sub !== "report"; $("#sub-crew").hidden = S.sub !== "crew";
   for (const x of VIEWS) {
     $("#v-" + x).classList.toggle("on", x === v);
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
@@ -111,6 +111,11 @@ function route() {
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; }));
 addEventListener("hashchange", route);
 document.querySelectorAll(".sub").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.sub; }));
+// 벙커 안 탭
+document.querySelectorAll(".bkt").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".bkt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll(".bkp").forEach((p) => { p.hidden = p.dataset.bkp !== b.dataset.bk; });
+}));
 
 /* ───── 머리: 로그인 ───── */
 function renderAuth() {

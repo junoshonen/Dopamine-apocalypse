@@ -370,6 +370,37 @@ header .logo{display:none}
 #boot .gate .big{font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(56px,9vw,112px);line-height:.9;letter-spacing:.06em;color:#e9e7e0;text-shadow:3px 0 rgba(124,255,106,.5),-3px 0 rgba(80,160,170,.35)}
 #boot .gate .btn{margin-top:30px;letter-spacing:.15em;font-family:"JetBrains Mono",monospace}
 #boot .skip{color:#4f4d47}
+
+/* ── 화면 안 구조 (시안) ── */
+.vtabs{margin:4px 0 26px}
+.two{display:grid;grid-template-columns:minmax(0,600px) minmax(0,440px);gap:36px;align-items:start}
+.two.wide{grid-template-columns:minmax(0,1fr) minmax(0,400px)}
+.side-p{border-left:3px solid var(--g)!important}
+.side-p h3{font-size:20px;margin-bottom:12px}.side-p p{color:#DAD7CF;margin:0 0 12px;font-size:15px;line-height:1.75}
+.glabel{font-size:14px;color:var(--mut);margin:0 0 10px}
+.actbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding:18px 0 6px;margin-top:22px;background:linear-gradient(0deg,rgba(5,6,6,.85),rgba(5,6,6,0))}
+.gate{border:1px solid var(--ln);border-left:3px solid var(--g);background:var(--pn);padding:14px 18px;margin:0 0 20px;max-width:1076px}
+.eb2{font-size:14px;color:var(--g);letter-spacing:.2em;margin:0 0 12px}
+.rows{padding:0}
+.rows .form2{display:block}
+.rows .form2>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid var(--ln)}
+.rows .form2>div:empty{display:none}
+.rows .form2>div>label{flex:1;font-size:15px;color:var(--fg)}
+.rows .form2 input[type=text],.rows .form2 input[type=number],.rows .form2 select{width:48%!important;flex:none;padding:7px 10px!important}
+.rows .form2 .qh{display:block;margin:0;padding:14px 20px 8px;border-top:0;font-size:13px;color:var(--g);font-weight:500;letter-spacing:.06em;background:rgba(124,255,106,.04)}
+.rows .form2 .qh .note{color:var(--mut)}
+.rows .form2 .kinds{gap:8px 18px}
+.rows .form2>div:hover{background:rgba(238,236,230,.05)}
+.rows .bk-item{padding:10px 0}
+#radarSvg{max-width:520px;margin:0 auto}
+#ex-map #exMap{height:calc(100vh - 230px);min-height:420px}
+.bkp .rows{padding:8px 20px}
+#tipBox input:not([type=checkbox]):not([type=file]),#tipBox select,#tipBox textarea{width:100%;padding:8px 10px}#tipBox .row input{flex:1 1 160px;width:auto}#tipBox label.note{margin-top:12px!important}
+.qa{max-width:640px}.qa h2{font-size:clamp(32px,3.6vw,46px);font-weight:700}
+#qaA p:first-child{font-weight:500}
+#sq-map .map{grid-template-columns:minmax(0,600px) minmax(0,440px)}
+#posts.notes,#notes.notes{grid-template-columns:minmax(0,760px)}
+@media(max-width:900px){.two,.two.wide,#sq-map .map{grid-template-columns:minmax(0,1fr)}.rows .form2>div{flex-wrap:wrap}.rows .form2 input[type=text],.rows .form2 input[type=number],.rows .form2 select{width:100%!important}}
 @media(max-width:600px){
   .ico,.ico.admin{font-size:20px}.dlogo{font-size:52px}.dsub{margin-bottom:26px}
   .titlebar{height:50px;gap:10px}.wt-en,.wc-t{display:none}#winClose{font-size:20px}
@@ -434,26 +465,33 @@ header .logo{display:none}
   <!-- 벙커 -->
   <section class="view band" id="v-bunker" role="tabpanel" aria-labelledby="t-bunker">
     <div class="wrap">
-      <div id="bkGate"><div class="parch"><div class="txt">구글로 등록한 대원만 자기 벙커를 가질 수 있습니다.</div></div></div>
+      <div id="bkGate" class="gate">구글로 등록한 대원만 자기 벙커를 가질 수 있습니다.</div>
       <div id="bkBody" hidden>
-        <h2>내 벙커</h2>
-        <p class="lead">탐사에서 베뉴를 답사하고 제보하면 그 자리에서 물건을 발견합니다. 배낭에 챙겨 와서 벙커를 꾸밉니다.</p>
-        <div class="bk-grid">
-          <div class="win pad" id="bkProfile"></div>
-          <div class="win pad"><div id="bkRoom"></div><p class="note" id="bkHint" style="text-align:center;margin:6px 0 0"></p></div>
+        <div class="filters vtabs" role="tablist" aria-label="벙커 메뉴">
+          <button class="chip bkt" role="tab" data-bk="room" aria-pressed="true">방</button>
+          <button class="chip bkt" role="tab" data-bk="bag" aria-pressed="false">배낭</button>
+          <button class="chip bkt" role="tab" data-bk="stash" aria-pressed="false">보관함</button>
+          <button class="chip bkt" role="tab" data-bk="make" aria-pressed="false">만들기</button>
+          <button class="chip bkt" role="tab" data-bk="left" aria-pressed="false">두고 온 것</button>
+          <button class="chip bkt" role="tab" data-bk="log" aria-pressed="false">일지</button>
         </div>
-        <div class="bk-grid2">
-          <div class="win pad"><h3>배낭</h3><div id="bkBag"></div><button class="btn sm" id="bkDrop" type="button" style="margin-top:10px">벙커에 내려놓기</button></div>
-          <div class="win pad"><h3>보관함</h3><div id="bkStash"></div></div>
-          <div class="win pad"><h3>손보기 · 만들기</h3><div id="bkMake"></div></div>
-          <div class="win pad"><h3>두고 온 것</h3><ul class="users" id="bkLeft"></ul></div>
+        <div class="two">
+          <div>
+            <div class="bkp" data-bkp="room"><div class="win pad"><div id="bkRoom"></div><p class="note" id="bkHint" style="text-align:center;margin:6px 0 0"></p></div></div>
+            <div class="bkp" data-bkp="bag" hidden><p class="glabel">배낭</p><div class="win rows pad"><div id="bkBag"></div></div><div class="actbar"><button class="btn p" id="bkDrop" type="button">벙커에 내려놓기</button></div></div>
+            <div class="bkp" data-bkp="stash" hidden><p class="glabel">보관함</p><div class="win rows pad"><div id="bkStash"></div></div></div>
+            <div class="bkp" data-bkp="make" hidden><p class="glabel">손보기 · 만들기</p><div class="win rows pad"><div id="bkMake"></div></div></div>
+            <div class="bkp" data-bkp="left" hidden><p class="glabel">두고 온 것</p><div class="win rows pad"><ul class="users" id="bkLeft"></ul></div></div>
+            <div class="bkp" data-bkp="log" hidden><p class="glabel">탐사 일지</p><div class="win rows pad"><table class="bk-log"><tbody id="bkLog"></tbody></table></div></div>
+          </div>
+          <div class="side-p win pad" id="bkProfile"></div>
         </div>
-        <div class="win pad" style="margin-top:16px"><h3>탐사 일지</h3><table class="bk-log"><tbody id="bkLog"></tbody></table></div>
       </div>
     </div>
   </section>
 
   <section class="view band" id="v-chronicle" role="tabpanel" aria-labelledby="t-chronicle">
+    <p class="en eb2">Dopamine Apocalypse</p>
     <div class="sect qa">
       <h2 id="qaQ">왜 도파민 아포칼립스입니까?</h2>
       <div id="qaA"><p>정해진 도파민에서 벗어납니다.</p><p>폰은 맡기고, 아무 데나 가서, 하고 싶은 걸 하면서 레이브합니다.</p></div>
@@ -463,14 +501,14 @@ header .logo{display:none}
 
   <!-- 광장 -->
   <section class="view band" id="v-square" role="tabpanel" aria-labelledby="t-square">
-    <div class="filters" role="tablist" aria-label="광장 메뉴" style="margin-top:0">
+    <div class="filters vtabs" role="tablist" aria-label="광장 메뉴">
       <button class="chip sq" role="tab" data-sq="map" aria-pressed="true">생존자 지도</button>
+      <button class="chip sq" role="tab" data-sq="posts" aria-pressed="false">쪽지</button>
       <button class="chip sq" role="tab" data-sq="book" aria-pressed="false">주소록 <span id="reqCount"></span></button>
     </div>
     <div id="sq-map">
     <div class="sect">
-      <h2>생존자 지도</h2>
-      <p class="lead">가운데에는 내가 있고, 나와 이어진 생존자들이 바깥으로 퍼져 나갑니다. 생존자를 찾거나 눌러서 친구로 추가하고, 원하면 가족·연인·부부·동료로 관계를 정하십시오. 관계는 선으로 이어집니다.</p>
+      <p class="lead">가운데가 나입니다. 이어진 생존자가 바깥으로 퍼집니다.</p>
       <div class="row" style="margin:0 0 14px"><input id="pfSearch" type="search" placeholder="생존자 찾기 (닉네임)" aria-label="생존자 찾기" style="flex:1;min-width:200px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:16px"></div>
       <div class="row" id="pfResults" style="margin:-6px 0 14px"></div>
       <div class="map">
@@ -479,9 +517,9 @@ header .logo{display:none}
       </div>
       <p class="note legend">선: <span style="color:#f4f4f2">── 친구</span> · <span style="color:#f4f4f2">══ 가족</span> · <span style="color:#ff7a3d">- - 연인</span> · <span style="color:#ff7a3d">━━ 부부</span> · <span style="color:#a6a8ae">··· 동료</span> · <span style="color:#a6a8ae">- - 요청 중</span></p>
     </div>
+    </div>
+    <div id="sq-posts" hidden>
     <div class="sect">
-      <h2>광장</h2>
-      <p class="lead">대원들이 생각을 나누는 곳. 오늘 무엇을 다시 세웠는지, 요즘 붙잡고 있는 생각이 뭔지 쪽지로 붙여 두십시오.</p>
       <div class="win pad compose">
         <label for="postText" class="note">광장에 생각 붙이기</label>
         <textarea id="postText" maxlength="2000" placeholder="예) 멸망 4일차. 오늘은 미적분 단원 하나를 끝냈습니다."></textarea>
@@ -492,8 +530,7 @@ header .logo{display:none}
     </div>
     <div id="sq-book" hidden>
       <div class="sect">
-        <h2>주소록</h2>
-        <p class="lead">나와 이어진 생존자들. 관계를 바꾸거나 끊고, 새 생존자를 찾아 친구로 추가할 수 있습니다.</p>
+        
         <div class="win pad" id="relReq" hidden style="margin-bottom:16px"></div>
         <div class="win pad" style="margin-bottom:16px">
           <h3>친구 추가</h3>
@@ -507,18 +544,17 @@ header .logo{display:none}
 
   <!-- 탐사 -->
   <section class="view band" id="v-explore" role="tabpanel" aria-labelledby="t-explore">
-    <div class="sect">
-      <h2>탐사</h2>
-      <p class="lead">다음 거점이 될 곳을 찾습니다. 조건을 적고 탐색을 누르면, 미리 뽑아 둔 전국 후보에서 조건에 맞는 곳이 레이더에 바로 뜹니다.</p>
-      <div class="filters" role="tablist" aria-label="탐사 메뉴" style="margin-top:0">
-        <button class="chip exsub" role="tab" data-ex="search" aria-pressed="true">탐사</button>
-        <button class="chip exsub" role="tab" data-ex="tip" aria-pressed="false">제보</button>
-      </div>
-      <div id="ex-tip" hidden>
-        <h2>내가 아는 베뉴 제보</h2>
-        <div style="max-width:720px">
-            <div class="win pad" id="tipBox">
-              <p class="note" style="margin-top:0">집 근처나 잘 알려지지 않은 곳, 이미 가 봤거나 알고 있는 베뉴를 운영진에게 바로 알려 주십시오. 답사할 곳이 줄어서 가장 큰 도움이 됩니다.</p>
+    <div class="filters vtabs" role="tablist" aria-label="탐사 메뉴">
+      <button class="chip exsub" role="tab" data-ex="search" aria-pressed="true">탐사</button>
+      <button class="chip exsub" role="tab" data-ex="radar" aria-pressed="false">레이더</button>
+      <button class="chip exsub" role="tab" data-ex="map" aria-pressed="false">지도</button>
+      <button class="chip exsub" role="tab" data-ex="tip" aria-pressed="false">제보</button>
+    </div>
+    <div id="exGate" class="gate">둘러보는 건 누구나 할 수 있습니다. <b>탐사</b>는 구글로 등록한 대원만 쓸 수 있습니다.</div>
+    <div id="ex-tip" hidden>
+      <div class="two">
+        <div><p class="glabel">내가 아는 장소 제보</p><div class="win pad" id="tipBox">
+              
               <label class="note" for="tipName" style="display:block">장소 이름</label>
               <input id="tipName" maxlength="60" placeholder="예) ○○천 하류 둔치, 폐업한 양계장 뒤 공터">
               <label class="note" for="tipWhere" style="display:block;margin-top:8px">주소</label>
@@ -532,16 +568,16 @@ header .logo{display:none}
               <input type="file" id="tipPhotos" accept="image/*" multiple style="width:100%">
               <div id="tipThumbs" class="row" style="margin-top:6px"></div>
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tipBeen"> 직접 가 봤습니다</label>
-              <div class="row"><button class="btn" id="tipSend" type="button">제보하기</button></div>
-            </div>
-        </div>
+              
+        </div></div>
+        <div class="side-p win pad"><h3>제보하면</h3><p>집 근처나 잘 알려지지 않은 곳, 이미 가 봤거나 알고 있는 장소를 운영진에게 바로 보냅니다. 답사할 곳이 줄어서 가장 큰 도움이 됩니다.</p><p>제보한 장소에서는 벙커 물건이 발견됩니다. 탐사 장소로 정해지면 정찰병 칭호를 받습니다.</p></div>
       </div>
-      <div id="exBody">
-        <div id="exGate" style="margin-bottom:18px"><div class="parch"><div class="txt">둘러보는 건 누구나 할 수 있습니다. <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있습니다.</div></div></div>
-        <div class="sect grid2" style="margin-bottom:28px">
-          <div>
-            <h2>탐색 조건</h2>
-            <div class="win pad">
+      <div class="actbar"><button class="btn p" id="tipSend" type="button">제보 보내기</button></div>
+    </div>
+    <div id="exBody">
+      <div id="ex-search">
+        <div class="two">
+          <div><p class="glabel">탐사 조건</p><div class="win rows">
               <div class="form2">
                 <div style="grid-column:1/-1" class="qh">① 어디서</div>
                 <div style="grid-column:1/-1"><label for="rqPlace">지역</label><input type="text" id="rqPlace" placeholder="예) 영종도, 시흥 공장지대, 형도"></div>
@@ -561,56 +597,49 @@ header .logo{display:none}
                 <div style="grid-column:1/-1"><div class="kinds"><label><input type="checkbox" name="rqNear" value="1">공사장</label><label><input type="checkbox" name="rqNear" value="2">논밭·시골</label><label><input type="checkbox" name="rqNear" value="4">산·숲</label><label><input type="checkbox" name="rqNear" value="8">물가·둔치</label><label><input type="checkbox" name="rqNear" value="16">항구</label><label><input type="checkbox" name="rqNear" value="32">국립공원·보호구역</label></div></div>
                 <div style="grid-column:1/-1"><label for="rqMemo">메모 <span class="note">선택</span></label><input type="text" id="rqMemo" placeholder="예) 서해 일몰 보이면 좋음, 바람막이 필요"></div>
               </div>
-              <div class="row"><button class="btn" id="rqSend" type="button">탐색</button><button class="btn" id="rqMe" type="button">내 위치에서 탐색</button></div>
-              <p class="note" style="margin-bottom:0">누르면 바로 나옵니다. 결과는 내 화면에만 뜨고, 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하십시오. 저장한 곳은 <b>대원들과 공유</b>할 수 있습니다. 지도 데이터 기준이라 위성사진과 로드뷰로 실제 모습을 꼭 확인하십시오.</p>
-              <p class="note" id="exBuilt" style="margin-bottom:0"></p>
-            </div>
-          </div>
-          <div>
-            <h2>최근 탐색</h2>
-            <div class="win pad"><ul class="users" id="rqList"></ul></div>
-
-          </div>
+          </div></div>
+          <div class="side-p win pad"><h3>조용한 곳을 찾습니다</h3><p>가장 중요한 건 <b>주변이 조용한지</b>입니다. 500m 안 생활시설과 가장 가까운 집까지의 거리로 거릅니다.</p><p>탐사를 시작하면 미리 뽑아 둔 전국 후보에서 조건에 맞는 곳이 레이더에 뜹니다. 결과는 내 화면에만 보이고, 마음에 드는 곳은 카드에서 저장합니다.</p>
+            <h3 style="margin-top:22px">최근 탐사</h3><ul class="users" id="rqList"></ul><p class="note" id="exBuilt" style="margin-bottom:0"></p></div>
         </div>
-        <div class="ex">
+        <div class="actbar"><button class="btn" id="rqMe" type="button">내 위치에서 탐사</button><button class="btn p" id="rqSend" type="button">탐사 시작</button></div>
+        <div class="win pad" id="agentBox" hidden style="margin-top:24px"></div>
+      </div>
+      <div id="ex-radar" hidden>
+        <div class="two">
           <div>
-            <div class="watch win pad" style="padding:14px">
-              <svg id="radarSvg" viewBox="0 0 400 420" role="img" aria-label="장소 레이더"></svg>
-              <p class="note" id="radarRead" style="text-align:center;margin:6px 0 0"></p>
-              <div class="row" style="justify-content:center"><button class="btn sm" id="rdMe" type="button">내 위치로</button>
+            <svg id="radarSvg" viewBox="0 0 400 420" role="img" aria-label="장소 레이더"></svg>
+            <p class="note" id="radarRead" style="text-align:center;margin:6px 0 0"></p>
+            <p class="note legend" style="text-align:center;margin:4px 0 0">▲ 다리 밑 · ■ 폐시설 · ● 빈 땅</p>
+                          <div class="row" style="justify-content:center"><button class="btn sm" id="rdMe" type="button">내 위치로</button>
                 <select id="rdRadius" aria-label="레이더 반경" style="width:auto"><option value="1">1km</option><option value="3" selected>3km</option><option value="5">5km</option><option value="10">10km</option><option value="20">20km</option></select>
                 <button class="btn sm" id="rdSound" type="button" aria-pressed="false">소리 켜기</button></div>
-            </div>
-            <div class="win pad" style="margin-top:18px">
-              <h3>지도에 보이는 장소</h3>
-              <p class="note" style="margin:0">탐색 조건은 위에서 정하고, 여기서는 지도와 레이더에 무엇을 띄울지만 고릅니다.</p>
-              <div class="form2" style="margin-top:10px"><div style="grid-column:1/-1"><label for="fScope">보기</label><select id="fScope" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px 10px;font-size:16px"><option>전체</option><option>내 탐색</option><option>공유된 곳</option></select></div><div><label for="fStatus">상태</label><select id="fStatus"></select></div></div>
-            </div>
+            <div class="win pad" style="margin-top:18px"><p class="glabel" style="margin-top:0">레이더와 지도에 띄울 장소</p>
+              
+              <div class="form2" style="margin-top:10px"><div style="grid-column:1/-1"><label for="fScope">보기</label><select id="fScope" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px 10px;font-size:16px"><option>전체</option><option>내 탐색</option><option>공유된 곳</option></select></div><div><label for="fStatus">상태</label><select id="fStatus"></select></div></div></div>
           </div>
-          <div>
-            <div id="exMap" role="region" aria-label="장소 지도"></div>
-            <p class="note">지도 © OpenStreetMap contributors · 위성사진 © Esri</p>
-            <div class="win pad" id="spotCard"><p class="note" style="margin:0">레이더나 지도에서 장소를 누르면 여기에 카드가 뜹니다.</p></div>
-          </div>
+          <div id="spotSlotR"><div class="side-p win pad" id="spotCard"><p class="note" style="margin:0">레이더나 지도에서 장소를 누르면 여기에 카드가 뜹니다.</p></div></div>
         </div>
-
-        <div class="sect win pad" id="agentBox" hidden></div>
+      </div>
+      <div id="ex-map" hidden>
+        <div class="two wide">
+          <div><div id="exMap" role="region" aria-label="장소 지도"></div><p class="note">지도 © OpenStreetMap contributors · 위성사진 © Esri</p></div>
+          <div id="spotSlotM"></div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 원탁 (관리자) -->
   <section class="view band" id="v-roundtable" role="tabpanel" aria-labelledby="t-roundtable">
-    <p class="lead" style="margin-bottom:10px">원탁 · 관리자만 들어오는 회의실</p>
-    <div class="filters" role="tablist" aria-label="원탁 메뉴" style="margin-top:0">
+    <div class="filters vtabs" role="tablist" aria-label="원탁 메뉴">
       <button class="chip sub" role="tab" data-sub="scribble" aria-pressed="true">낙서장</button>
       <button class="chip sub" role="tab" data-sub="room" aria-pressed="false">회의실</button>
       <button class="chip sub" role="tab" data-sub="report" aria-pressed="false">제보함 <span id="repCount" class="badge" hidden></span></button>
+      <button class="chip sub" role="tab" data-sub="crew" aria-pressed="false">대원</button>
     </div>
     <div id="sub-scribble">
     <div class="sect">
-      <h2>낙서장</h2>
-      <p class="lead">회의 재료입니다. 아이디어든 정할 것이든 뭐든 던지십시오. Claude가 매일 읽고 아이디어와 정할 것을 회의 안건에 올립니다. 정리된 쪽지에는 도장이 찍힙니다.</p>
+      
       <div class="win pad compose">
         <label for="scribbleText" class="note">쪽지 쓰기 · 오늘 있었던 일, 세계관, 프로그램, 음악, 장소, 사람, 아무 말</label>
         <textarea id="scribbleText" maxlength="4000" placeholder="예) 격리함을 탄약 상자처럼 생긴 철제 박스로 바꾸면 어때"></textarea>
@@ -628,21 +657,18 @@ header .logo{display:none}
     </div>
 
     <div id="sub-report" hidden>
-      <h2>제보함</h2>
-      <p class="lead">대원들이 탐사에서 로드뷰로 답사하고 보낸 베뉴와, 직접 알고 있는 베뉴를 사진·주소·설명과 함께 보낸 제보가 쌓입니다. 사진을 누르면 크게 보입니다.</p>
+      
       <ul class="users" id="reports"></ul>
     </div>
 
     <div id="sub-room" hidden>
-      <div class="filters" role="tablist" aria-label="회의실 메뉴" style="margin-top:0">
+      <div class="filters" role="tablist" aria-label="회의실 메뉴">
         <button class="chip mt" role="tab" data-mt="agenda" aria-pressed="true">안건</button>
         <button class="chip mt" role="tab" data-mt="meeting" aria-pressed="false">회의록</button>
         <button class="chip mt" role="tab" data-mt="decision" aria-pressed="false">의결 사항</button>
       </div>
 
       <div id="mt-agenda" class="sect">
-        <h2>안건</h2>
-        <p class="lead">낙서장에서 건진 아이디어가 여기 모입니다. 다룰 안건을 체크하고 <b>회의 진행</b>을 누르면 회의록이 열립니다.</p>
         <div class="win pad">
           <div class="row" style="margin:0 0 8px">
             <button class="btn" id="startMeeting" type="button" disabled>회의 진행</button><span class="sp"></span>
@@ -661,8 +687,6 @@ header .logo{display:none}
       </div>
 
       <div id="mt-meeting" class="sect" hidden>
-        <h2>회의록</h2>
-        <p class="lead">위에는 이번 회의의 안건, 아래에는 회의에서 한 이야기를 적습니다. 다 적으면 <b>저장</b>, 결론이 나면 <b>의결</b>을 누르십시오.</p>
         <div class="rt">
           <div class="win pad"><div class="row bar" id="mtBar" style="margin-top:0"></div><ul class="rtlist" id="mtList"></ul></div>
           <div class="win pad" id="mtEditor"></div>
@@ -670,12 +694,12 @@ header .logo{display:none}
       </div>
 
       <div id="mt-decision" class="sect" hidden>
-        <h2>의결 사항</h2>
-        <p class="lead">회의에서 결정된 것들입니다.</p>
         <p class="note" id="decPending"></p>
         <div class="win pad"><div class="row bar" id="decBar" style="margin-top:0"></div><ul class="agenda" id="decisions"></ul></div>
       </div>
 
+    </div>
+    <div id="sub-crew" hidden>
       <div class="sect">
         <h2>자동 정리 기록</h2>
         <p class="lead">Claude가 매일 새벽 낙서와 의결된 회의를 읽고 안건과 의결 사항을 정리합니다. 잘못 고쳤으면 되돌리십시오.</p>
@@ -774,6 +798,6 @@ header .logo{display:none}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211120155"></script>
+<script type="module" src="app.js?v=1211122553"></script>
 </body>
 </html>
