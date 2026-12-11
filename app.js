@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143943";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143943";
-import * as SO from "./social.js?v=1211143943";
-import * as EX from "./explore.js?v=1211143943";
-import * as BK from "./bunker.js?v=1211143943";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211144035";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211144035";
+import * as SO from "./social.js?v=1211144035";
+import * as EX from "./explore.js?v=1211144035";
+import * as BK from "./bunker.js?v=1211144035";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -591,7 +591,9 @@ function renderRaves() {
   }
   // 아래 버튼
   const m = S.rvMode;
-  $("#rvWrite").hidden = !ad || m === "apply" || m === "apps"; $("#rvWrite").textContent = m === "write" ? "올리기" : "공지 올리기";
+  $("#rvWrite").hidden = !ad || m === "apply" || m === "apps"; $("#rvWrite").textContent = m === "write" ? (S.rvEditId ? "저장" : "올리기") : "공지 올리기";
+  $("#rvEdit").hidden = !ad || m !== "view" || !r;
+  $("#rvFormT").textContent = S.rvEditId ? "공지 수정" : "공지 올리기";
   $("#rvAppsBtn").hidden = !ad || !r || m === "write" || m === "apply"; $("#rvAppsBtn").textContent = m === "apps" ? "공지 보기" : `신청자 보기`;
   $("#rvDel").hidden = !ad || m === "apps" || m === "apply" || (m === "view" && !r); $("#rvDel").textContent = m === "write" ? "취소" : "지우기";
   $("#rvPop").hidden = !ad || m !== "view" || !r; if (r) $("#rvPop").textContent = r.popup ? "팝업 내리기" : "팝업 띄우기";
@@ -599,15 +601,18 @@ function renderRaves() {
   $("#rvJoin").textContent = m === "apply" ? "신청 보내기" : "신청하기";
   if (!ad && m === "apply") { $("#rvDel").hidden = false; $("#rvDel").textContent = "취소"; }
 }
+const rvFill = (r) => { $("#rvTitle").value = r?.title || ""; $("#rvDate").value = r?.date || ""; $("#rvPlace").value = r?.place || ""; $("#rvBody").value = r?.body || ""; $("#rvPopOn").checked = r ? !!r.popup : true; };
+$("#rvEdit").addEventListener("click", () => { const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return; S.rvEditId = r.id; rvFill(r); setRvMode("write"); });
 $("#rvWrite").addEventListener("click", async () => {
-  if (S.rvMode !== "write") return setRvMode("write");
+  if (S.rvMode !== "write") { S.rvEditId = null; rvFill(null); return setRvMode("write"); }
   const title = $("#rvTitle").value.trim(); if (!title) return toast("제목을 적어 주십시오.");
-  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  const data = { title, date: $("#rvDate").value.trim(), place: $("#rvPlace").value.trim(), body: $("#rvBody").value.trim(), popup: $("#rvPopOn").checked };
+  const { db, doc, addDoc, updateDoc, collection, serverTimestamp } = S.fb;
   try {
-    const ref = await addDoc(collection(db, "raves"), { title, date: $("#rvDate").value.trim(), place: $("#rvPlace").value.trim(), body: $("#rvBody").value.trim(), popup: $("#rvPopOn").checked, by: myName(), createdAt: serverTimestamp() });
-    for (const id of ["rvTitle", "rvDate", "rvPlace", "rvBody"]) $("#" + id).value = "";
-    S.rvSel = ref.id; setRvMode("view"); toast("레이브 공지를 올렸습니다.");
-  } catch (e) { toast("올리기 실패: " + (e.code || e.message)); }
+    if (S.rvEditId) { await updateDoc(doc(db, "raves", S.rvEditId), data); S.rvSel = S.rvEditId; toast("공지를 고쳤습니다."); }
+    else { const ref = await addDoc(collection(db, "raves"), { ...data, by: myName(), createdAt: serverTimestamp() }); S.rvSel = ref.id; toast("레이브 공지를 올렸습니다."); }
+    S.rvEditId = null; rvFill(null); setRvMode("view");
+  } catch (e) { toast("저장 실패: " + (e.code || e.message)); }
 });
 $("#rvAppsBtn").addEventListener("click", () => setRvMode(S.rvMode === "apps" ? "view" : "apps"));
 $("#rvJoin").addEventListener("click", async () => {
@@ -622,7 +627,7 @@ $("#rvJoin").addEventListener("click", async () => {
   $("#rvJoin").disabled = false;
 });
 $("#rvDel").addEventListener("click", async (e) => {
-  if (S.rvMode === "write" || S.rvMode === "apply") return setRvMode("view");
+  if (S.rvMode === "write" || S.rvMode === "apply") { S.rvEditId = null; return setRvMode("view"); }
   const b = e.currentTarget, r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말 지우기?"; setTimeout(() => { delete b.dataset.armed; renderRaves(); }, 4000); return; }
   delete b.dataset.armed;
