@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211142837";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211142837";
-import * as SO from "./social.js?v=1211142837";
-import * as EX from "./explore.js?v=1211142837";
-import * as BK from "./bunker.js?v=1211142837";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143413";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143413";
+import * as SO from "./social.js?v=1211143413";
+import * as EX from "./explore.js?v=1211143413";
+import * as BK from "./bunker.js?v=1211143413";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -725,10 +725,11 @@ async function bootScreen() {
   await add(`<div class="t">! 경고</div>이 주소는 검색되지 않습니다.<br>초대받은 사람만 이 문을 압니다.<br>들어간 뒤의 기록은 밖으로 나가지 않습니다.`, 1200, "warn");
   // 2장: 입구
   log.innerHTML = "";
-  if (skip) { box.hidden = true; return; }
+  if (skip) { box.hidden = true; renderRavePop(); return; }
   await add(`<div class="dim" style="letter-spacing:.3em;font-size:12px;margin-bottom:24px">CONNECTION SECURED · 4 HOPS</div><div class="big">Dopamine<br>Apocalypse</div><div style="margin-top:24px;color:#a9a69d">${S.user ? esc(myName()) + " 님, " : ""}생존자 레이빙 네트워크에 접속했습니다.</div><button class="btn p" type="button" id="bootIn">입장합니다</button><div class="dim" style="font-size:11px;margin-top:36px">${onion}</div>`, 0, "gate");
   await new Promise((ok) => { $("#bootIn").addEventListener("click", ok, { once: true }); setTimeout(ok, 8000); });
   box.hidden = true; log.innerHTML = "";
+  renderRavePop();
 }
 
 /* ───── 새 버전 알림 ───── */
@@ -792,9 +793,11 @@ async function boot() {
     const d = $("#banned"); if (d && !d.open) d.showModal();
   }
   $("#bannedOk").onclick = () => $("#banned").close();
-  onSnapshot(query(collection(db, "raves"), orderBy("createdAt", "desc"), limit(50)), (q) => {
-    S.raves = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRaves(); renderRavePop();
-  }, () => {});
+  const gotRaves = (q) => { S.raves = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRaves(); renderRavePop(); };
+  const ravesQ = query(collection(db, "raves"), orderBy("createdAt", "desc"), limit(50));
+  onSnapshot(ravesQ, gotRaves, (e) => console.warn("공지 실시간 연결 실패", e?.code));
+  // 실시간 연결이 막히는 브라우저를 위해 한 번 더 직접 읽어 온다
+  if (S.fb.getDocs) setTimeout(() => { if (!S.raves.length) S.fb.getDocs(ravesQ).then(gotRaves, (e) => console.warn("공지 읽기 실패", e?.code)); }, 2500);
   onSnapshot(doc(db, "chronicle", "main"), (d) => {
     S.chronicleSaved = d.exists();
     if (d.exists()) S.chronicle = normalize(d.data());
