@@ -130,6 +130,17 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 레이브 신청: 누구나(로그인 없이도) 낼 수 있고, 관리자만 본다 (전화번호가 있어서)
+    match /rave_apps/{id} {
+      allow create: if request.resource.data.keys().hasOnly(["rave", "raveTitle", "name", "phone", "intro", "uid", "createdAt"])
+        && request.resource.data.rave is string
+        && exists(/databases/$(db)/documents/raves/$(request.resource.data.rave))
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 9 && request.resource.data.phone.size() <= 20
+        && request.resource.data.intro is string && request.resource.data.intro.size() <= 500;
+      allow read, delete: if isAdmin();
+    }
+
     // 일대기: 누구나 읽고, 관리자만 고친다
     match /chronicle/{id} {
       allow read: if true;

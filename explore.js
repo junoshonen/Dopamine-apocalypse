@@ -177,6 +177,7 @@ function openCard(docId) {
   if (s.temp) {
     $("#spSave").onclick = async () => {
       const u = D().S.user, { _doc, temp, finders, ...sp } = s;
+      if (!u) return D().toast("저장은 메인 메뉴의 프로필에서 구글로 등록한 뒤에 할 수 있습니다.");
       try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐사 탭 탐색" }]); D().toast("내 목록에 저장했습니다."); }
       catch (e) { D().toast("저장 실패: " + (e.code || e.message)); }
     };
@@ -201,7 +202,7 @@ function openCard(docId) {
     $("#spVisit").textContent = "답사함 ✓";
   });
   $("#spRep").onclick = async () => {
-    const { S } = D(), u = S.user; if (!u) return D().toast("제보는 구글로 등록한 대원만 할 수 있습니다.");
+    const { S } = D(), u = S.user; if (!u) return D().toast("제보는 메인 메뉴의 프로필에서 구글로 등록한 뒤에 할 수 있습니다.");
     const memo = $("#spRepMemo").value.trim();
     const spot = Object.fromEntries(Object.entries({ id: sid, kind: s.kind, name: s.name || "", region: s.region || "", lat: s.lat, lon: s.lon, area_m2: s.area_m2 ?? null, road: s.road || "", road_dist_m: s.road_dist_m ?? null, near_res_m: s.near_res_bld_m ?? null, score: s.score ?? null }).filter(([, v]) => v !== undefined));
     $("#spRep").disabled = true;
@@ -333,7 +334,6 @@ async function runSearch(f, c, label) {
 }
 async function search(useMe) {
   const { toast } = D(), f = readReqForm();
-  if (!D().S.user) { toast("탐색은 구글로 등록한 대원만 할 수 있습니다. 오른쪽 위 '구글로 등록'을 눌러 주십시오."); $("#exGate").classList.remove("blink"); void $("#exGate").offsetWidth; $("#exGate").classList.add("blink"); return; }
   if (!f.kinds.length) return toast("종류를 하나 이상 골라 주십시오.");
   if (!useMe && !f.place) return toast("지역을 적거나 '내 위치에서 탐색'을 눌러 주십시오.");
   const btns = [$("#rqSend"), $("#rqMe")]; btns.forEach((b) => b.disabled = true);
@@ -473,8 +473,8 @@ export async function admin(on) {
   renderAgent();
 }
 export function render() {
-  const { S } = D(), on = !!(S.fb && S.user);
-  $("#exGate").hidden = on; $("#exBody").hidden = X.sub === "tip";
+  $("#exGate").hidden = true; $("#exBody").hidden = X.sub === "tip";
+  if (!X.idxTried) { X.idxTried = true; renderReqs(); tileIndex().catch(() => { $("#exBuilt").textContent = "전국 후보 파일 준비 중입니다."; }); }
   setTimeout(() => { ensureMap(); X.map?.invalidateSize(); drawMap(); drawRadar(); }, 50);
 }
 
@@ -624,7 +624,7 @@ function tipSetPos(lat, lon, label) {
 }
 async function tipSend() {
   const { S, toast } = D(), u = S.user;
-  if (!u) return toast("제보는 구글로 등록한 대원만 할 수 있습니다.");
+  if (!u) return toast("제보는 메인 메뉴의 프로필에서 구글로 등록한 뒤에 할 수 있습니다.");
   const name = $("#tipName").value.trim(), memo = $("#tipMemo").value.trim(), where = $("#tipWhere").value.trim();
   if (!name) return toast("장소 이름을 적어 주십시오.");
   if (!where && !TIP.pos) return toast("주소를 적어 주십시오. 내 위치나 지도에서 찍기도 됩니다.");
