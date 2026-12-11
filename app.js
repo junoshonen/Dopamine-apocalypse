@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143849";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143849";
-import * as SO from "./social.js?v=1211143849";
-import * as EX from "./explore.js?v=1211143849";
-import * as BK from "./bunker.js?v=1211143849";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143943";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143943";
+import * as SO from "./social.js?v=1211143943";
+import * as EX from "./explore.js?v=1211143943";
+import * as BK from "./bunker.js?v=1211143943";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -743,7 +743,7 @@ async function bootScreen() {
         try { sessionStorage.setItem("da-ver-tried", v); } catch {}
         // 아무것도 쓰는 중이 아니면 바로 새로고침 (Daily Anatomy처럼), 쓰는 중이면 안내만
         const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || $("#mtEditor")?.dataset.dirty === "1" || document.querySelector("dialog[open]");
-        if (!typing) return location.replace(location.pathname + "?v=" + v + location.hash);
+        if (!typing) return location.replace(location.pathname + "?v=" + v + (/[?&]debug/.test(location.search) ? "&debug" : "") + location.hash);
         if ($("#newVer")) return;
         const b = document.createElement("div");
         b.id = "newVer"; b.className = "toast win on"; b.style.bottom = "70px";
