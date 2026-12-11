@@ -1,13 +1,13 @@
 // 광장: 생존자 지도(나를 가운데 둔 관계도), 생존자 찾기, 친구 요청·수락, 관계 선
-// app.js가 window.DA = { S, toast, esc, fmt, login, openReg } 를 넘겨 준다.
+// app.js가 window.DA = { S, toast, esc, fmt, login, openReg } 를 넘겨 줍니다.
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
 export const TYPES = ["친구", "가족", "연인", "부부", "동료"];
 const STYLE = {
   "친구": { c: "#f4f4f2", w: 2, dash: "" },
   "가족": { c: "#f4f4f2", w: 6, dash: "", inner: true },
-  "연인": { c: "#ff7a3d", w: 2.5, dash: "8 5" },
-  "부부": { c: "#ff7a3d", w: 4, dash: "" },
+  "연인": { c: "#7CFF6A", w: 2.5, dash: "8 5" },
+  "부부": { c: "#7CFF6A", w: 4, dash: "" },
   "동료": { c: "#a6a8ae", w: 2, dash: "2 5" },
   "창립": { c: "#f4f4f2", w: 3, dash: "" },
   "요청 중": { c: "#5c5e65", w: 2, dash: "4 4" }
@@ -123,18 +123,18 @@ async function relAct(act, uid, type) {
     if (act === "decline") r.type ? await updateDoc(ref, { pending: null, updatedAt: serverTimestamp() }) : await deleteDoc(ref);
     if (act === "change") await updateDoc(ref, { pending: { type, from: me }, updatedAt: serverTimestamp() });
     if (act === "cut") await deleteDoc(ref);
-    toast({ add: "요청을 보냈어요. 상대가 수락하면 선이 이어져요.", accept: "관계가 이어졌어요.", decline: "요청을 거절했어요.", change: "관계 변경을 요청했어요. 상대가 수락하면 바뀌어요.", cut: "관계를 끊었어요." }[act]);
+    toast({ add: "요청을 보냈습니다. 상대가 수락하면 선이 이어집니다.", accept: "관계가 이어졌습니다.", decline: "요청을 거절했습니다.", change: "관계 변경을 요청했습니다. 상대가 수락하면 바뀝니다.", cut: "관계를 끊었습니다." }[act]);
   } catch (e) { toast("실패: " + (e.code || e.message)); }
 }
 function relControls(uid) {
   const { S, esc } = D(), me = S.user?.uid;
-  if (!me) return `<p class="note">구글로 등록하면 친구 추가를 할 수 있어요.</p>`;
+  if (!me) return `<p class="note">구글로 등록하면 친구 추가를 할 수 있습니다.</p>`;
   if (uid === me) return `<div class="row"><button class="btn sm" id="editMe" type="button">내 프로필 고치기</button></div>`;
   const r = relWith(uid), sel = (id, cur) => `<select id="${id}" style="background:#111214;border:2px solid var(--mid);padding:6px;font-size:16px">${TYPES.map((t) => `<option${t === cur ? " selected" : ""}>${t}</option>`).join("")}</select>`;
   if (!r) return `<div class="row">${sel("relType", "친구")}<button class="btn sm" data-ra="add" type="button">친구 추가</button></div>`;
   let h = r.type ? `<p style="margin:6px 0">나와의 관계: <b>${esc(r.type)}</b>${r.since ? ` <span class="note">· ${esc(r.since)}부터</span>` : ""}</p>` : "";
   if (r.pending && r.pending.from === me) h += `<div class="row"><span class="note">'${esc(r.pending.type)}' 요청 보냄 · 수락을 기다리는 중</span><button class="btn sm" data-ra="decline" type="button">요청 취소</button></div>`;
-  else if (r.pending) h += `<div class="row"><span>'${esc(r.pending.type)}'(으)로 이어지자는 요청이 왔어요</span><button class="btn sm" data-ra="accept" type="button">수락</button><button class="btn sm" data-ra="decline" type="button">거절</button></div>`;
+  else if (r.pending) h += `<div class="row"><span>'${esc(r.pending.type)}'(으)로 이어지자는 요청이 왔습니다</span><button class="btn sm" data-ra="accept" type="button">수락</button><button class="btn sm" data-ra="decline" type="button">거절</button></div>`;
   if (r.type && !r.pending) h += `<div class="row">${sel("relType", r.type)}<button class="btn sm" data-ra="change" type="button">관계 바꾸기</button><button class="btn sm" data-ra="cut" type="button">끊기</button></div>`;
   return h;
 }
@@ -163,7 +163,7 @@ function setTab(t) {
 function renderBook() {
   const list = $("#bookList"); if (!list) return;
   const { S, esc } = D(), me = S.user?.uid;
-  if (!me) { list.innerHTML = `<li class="note">구글로 등록하면 주소록을 쓸 수 있어요.</li>`; $("#bookFind").innerHTML = ""; return; }
+  if (!me) { list.innerHTML = `<li class="note">구글로 등록하면 주소록을 쓸 수 있습니다.</li>`; $("#bookFind").innerHTML = ""; return; }
   const sel = (id, cur) => `<select data-rt="${esc(id)}" aria-label="관계" style="background:#111214;border:2px solid var(--mid);padding:6px;font-size:15px">${TYPES.map((t) => `<option${t === cur ? " selected" : ""}>${t}</option>`).join("")}</select>`;
   const mine = G.rels.filter((r) => r.users.includes(me)), nick = (u) => S.profiles?.[u]?.nick || "생존자";
   const order = (r) => (r.type ? TYPES.indexOf(r.type) : 9);
@@ -176,10 +176,10 @@ function renderBook() {
     return `<li style="display:block"><div class="row" style="margin:0"><b>${esc(nick(o))}</b>${r.type ? ` <span class="badge">${esc(r.type)}</span>` : ""}<span class="note">${esc(info)}</span><span class="sp"></span><button class="btn sm" data-see="${esc(o)}">지도에서 보기</button></div>
       <div class="row" style="margin-top:6px">${act}</div></li>`;
   });
-  list.innerHTML = `<h3 style="margin:0 0 6px">이어진 생존자 ${mine.filter((r) => r.type).length}</h3>` + (rows.join("") || `<li class="note">아직 이어진 생존자가 없어요. 위에서 찾아 친구로 추가해 보세요.</li>`);
+  list.innerHTML = `<h3 style="margin:0 0 6px">이어진 생존자 ${mine.filter((r) => r.type).length}</h3>` + (rows.join("") || `<li class="note">아직 이어진 생존자가 없습니다. 위에서 찾아 친구로 추가해 보십시오.</li>`);
   const q = G.bq.trim().toLowerCase(), linked = new Set(mine.flatMap((r) => r.users));
   const hits = q ? Object.entries(S.profiles || {}).filter(([u, p]) => u !== me && !linked.has(u) && p.nick && (p.nick.toLowerCase().includes(q) || (p.showReal && (p.real || "").toLowerCase().includes(q)))).slice(0, 10) : [];
-  $("#bookFind").innerHTML = q ? (hits.map(([u, p]) => `<li><b>${esc(p.nick)}</b><span class="note">${esc([p.showReal && p.real, p.role].filter(Boolean).join(" · "))}</span><span class="sp"></span>${sel(u, "친구")}<button class="btn sm" data-b="add" data-u="${esc(u)}">친구 추가</button></li>`).join("") || `<li class="note">찾는 생존자가 없거나 이미 이어져 있어요.</li>`) : "";
+  $("#bookFind").innerHTML = q ? (hits.map(([u, p]) => `<li><b>${esc(p.nick)}</b><span class="note">${esc([p.showReal && p.real, p.role].filter(Boolean).join(" · "))}</span><span class="sp"></span>${sel(u, "친구")}<button class="btn sm" data-b="add" data-u="${esc(u)}">친구 추가</button></li>`).join("") || `<li class="note">찾는 생존자가 없거나 이미 이어져 있습니다.</li>`) : "";
   for (const box of [list, $("#bookFind")]) {
     box.querySelectorAll("[data-b]").forEach((b) => b.onclick = async () => {
       if (b.dataset.b === "cut" && b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말 삭제?"; return; }
@@ -195,7 +195,7 @@ function renderSearch() {
   const { S, esc } = D(), q = G.q.trim().toLowerCase();
   if (!q) { box.innerHTML = ""; return; }
   const hits = Object.entries(S.profiles || {}).filter(([, p]) => p.nick && (p.nick.toLowerCase().includes(q) || (p.showReal && (p.real || "").toLowerCase().includes(q)))).slice(0, 12);
-  box.innerHTML = hits.length ? hits.map(([uid, p]) => `<button class="chip" data-pf="${esc(uid)}" type="button">${esc(p.nick)}${p.showReal && p.real ? ` <span class="note">${esc(p.real)}</span>` : ""}</button>`).join("") : `<span class="note">찾는 생존자가 없어요.</span>`;
+  box.innerHTML = hits.length ? hits.map(([uid, p]) => `<button class="chip" data-pf="${esc(uid)}" type="button">${esc(p.nick)}${p.showReal && p.real ? ` <span class="note">${esc(p.real)}</span>` : ""}</button>`).join("") : `<span class="note">찾는 생존자가 없습니다.</span>`;
   box.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => { G.sel = G.hub = b.dataset.pf; draw(); panel(); $("#profile").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 }
 
@@ -203,14 +203,14 @@ function renderSearch() {
 export function panel() {
   const box = $("#profile"); if (!box) return;
   const { S, esc } = D(), P = people(), id = G.sel || hubId(P), p = P.get(id), me = S.user?.uid;
-  if (!p) { box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">구글로 등록하면 내가 가운데에 와요.</p>`; return; }
+  if (!p) { box.innerHTML = `<h3>생존자 지도</h3><p class="note" style="margin:0">구글로 등록하면 내가 가운데에 옵니다.</p>`; return; }
   const pr = p.prof || {}, c = p.crew;
   const back = me && id !== me && P.has(me) ? `<div class="row" style="margin-top:0"><button class="btn sm" id="toMe" type="button">나를 가운데로</button></div>` : "";
   const rows = FIELDS.filter(([k]) => pr[k]).map(([k, t]) => `<dt>${t}</dt><dd>${esc(pr[k])}</dd>`).join("");
   box.innerHTML = back + `<h3>${esc(p.label)}${c?.core ? ` <span class="badge">창립</span>` : ""}${id === me ? ` <span class="badge">나</span>` : ""}</h3>
     <dl class="profile" style="margin:0">${pr.showReal && pr.real ? `<dt>본명</dt><dd>${esc(pr.real)}</dd>` : ""}${rows}
     ${c ? `${c.role ? `<dt>세계관 속 역할</dt><dd>${esc(c.role)}</dd>` : ""}${c.story ? `<dt>서사</dt><dd>${esc(c.story)}</dd>` : ""}${c.traits?.length ? `<dt>특징</dt><dd>${c.traits.map(esc).join(" · ")}</dd>` : ""}` : ""}
-    ${!rows && !c && !pr.real ? `<dd class="empty" style="margin:0">아직 적은 프로필이 없어요.</dd>` : ""}</dl>
+    ${!rows && !c && !pr.real ? `<dd class="empty" style="margin:0">아직 적은 프로필이 없습니다.</dd>` : ""}</dl>
     ${p.uid ? relControls(p.uid) : ""}
     ${S.admin && c ? `<details class="edit" style="margin-top:14px"><summary class="btn sm" style="display:inline-block">세계관 서사 고치기</summary>
       <label for="cRole">세계관 속 역할</label><input id="cRole" value="${esc(c.role || "")}">
@@ -223,7 +223,7 @@ export function panel() {
   const cs = $("#cSave");
   if (cs) cs.onclick = async () => {
     c.role = $("#cRole").value.trim(); c.story = $("#cStory").value.trim(); c.traits = $("#cTraits").value.split(",").map((x) => x.trim()).filter(Boolean);
-    try { await S.fb.setDoc(S.fb.doc(S.fb.db, "chronicle", "main"), S.chronicle); D().toast("서사를 저장했어요."); } catch (e) { D().toast("저장 실패: " + e.code); }
+    try { await S.fb.setDoc(S.fb.doc(S.fb.db, "chronicle", "main"), S.chronicle); D().toast("서사를 저장했습니다."); } catch (e) { D().toast("저장 실패: " + e.code); }
   };
 }
 

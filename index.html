@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DOPAMINE APOCALYPSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <meta property="og:type" content="website">
@@ -157,7 +159,7 @@ dialog::backdrop{background:#000a}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;padding:10px 16px;display:none;max-width:calc(100% - 32px)}
 .toast.on{display:block}
 footer{border-top:3px solid var(--line);padding:22px 0 34px;color:var(--dim);font-size:14px}
-/* 탐험 */
+/* 탐사 */
 .ex{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 .watch{max-width:420px;margin:0 auto}
 #radarSvg{width:100%;height:auto;display:block}
@@ -263,28 +265,148 @@ body.on-desk #win,#win[hidden]{display:none}
   .scene svg{height:130px}
   input,textarea,select{font-size:16px!important}
 }
+
+/* ═════ 테마 v2 · 야간투시경 ═════
+   VOICE: ~습니다. 짧고 건조하게.
+   LOOK: 폐허 사진 위 왼쪽 어둠, 얇은 고딕, 영어는 좁은 대문자, 포인트는 야간투시경 녹색 하나.
+   예전 픽셀 테마는 브랜치 legacy-v1 에 그대로 있습니다. */
+:root{--g:#7CFF6A;--gd:#06210a;--fg:#EEECE6;--mut:#B9B6AD;--ln:rgba(238,236,230,.18);--pn:rgba(8,9,9,.74);
+  --ink:var(--fg);--dim:var(--mut);--mid:rgba(238,236,230,.28);--line:var(--ln);--panel:#0b0c0c;--bg:#050606;--bg2:transparent;--fire:var(--g)}
+body{background:#050606;font:300 16px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+b,strong{font-weight:500}
+.en{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em}
+h2{font-weight:500;font-size:clamp(24px,2.6vw,32px);line-height:1.25;letter-spacing:-.01em}
+h3{font-weight:500;font-size:18px}
+.lead,.note{color:var(--mut)}
+/* 버튼 */
+.btn{background:rgba(6,7,7,.55);border:1px solid rgba(238,236,230,.4);box-shadow:none;padding:10px 20px;min-height:44px;font-weight:400;transition:border-color .15s,background .15s}
+.btn:hover{background:rgba(238,236,230,.08);border-color:var(--g)}.btn:active{transform:none;box-shadow:none}
+.btn.sm{min-height:36px;padding:4px 14px}
+.btn.p,#rqSend,#tipSend,#spRep,#postSend,#noteSend{background:var(--g);border-color:var(--g);color:var(--gd);font-weight:700}
+.btn.p:hover,#rqSend:hover,#tipSend:hover,#spRep:hover{background:#9bff8d}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.ico:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.badge{background:var(--g);color:var(--gd);font-weight:500}
+/* 탭·칩: 글자 탭 */
+.tab,.chip,.ptab{border:0;background:none;color:var(--mut);padding:6px 2px;margin-right:22px;min-height:40px;font-size:18px;border-bottom:2px solid transparent}
+.tab[aria-selected=true],.chip[aria-pressed=true],.ptab[aria-selected=true]{color:var(--g);background:none;border-bottom-color:var(--g);font-weight:500}
+.tab[aria-selected=true]::before{content:none}
+.filters{gap:0;border-bottom:1px solid var(--ln);margin:6px 0 22px}
+/* 창 → 반투명 패널 */
+.win{background:var(--pn);border:1px solid var(--ln);box-shadow:none;backdrop-filter:blur(3px)}
+.win .win{background:rgba(255,255,255,.03)}
+#spotCard,.deskwin,#profile,#mtEditor{border-left:3px solid var(--g)}
+/* 쪽지(예전 양피지) */
+.parch{background:var(--pn);color:var(--fg);clip-path:none;filter:none;border:1px solid var(--ln);border-left:3px solid var(--g);backdrop-filter:blur(3px)}
+.parch a,.parch .xbtn{color:var(--fg)}.parch .badge{background:var(--g);color:var(--gd)}
+.stamp{border:1px solid var(--g);color:var(--g);transform:none;font-weight:500}
+/* 입력 */
+input,textarea,select,.compose textarea,.edit input,.edit textarea,.edit select,.rt input,.rt textarea,.rt select,.form2 input[type=text],.form2 input[type=number],.form2 select,#fStatus,#rdRadius,#mtNotes,#patch{background:rgba(0,0,0,.5)!important;border:1px solid rgba(238,236,230,.3)!important;color:var(--fg)}
+.kinds input,.agenda input[type=checkbox]{accent-color:var(--g)}
+th,td,.users li,.agenda li,.rtlist button,.times li,.bk-item,.bk-log td{border-bottom:1px solid var(--ln)}
+.rtlist button[aria-current=true]{background:rgba(238,236,230,.12);box-shadow:inset 3px 0 0 var(--g)}
+/* 설명서 */
+dialog{color:var(--fg)}
+.scroll-doc{background:#0b0c0c;border:1px solid var(--ln);border-left:3px solid var(--g)}
+.scroll-doc h2{color:var(--fg)}.scroll-doc h3{border-bottom:1px solid var(--ln)}
+.close{border:1px solid rgba(238,236,230,.4);color:var(--fg)}
+.toast{background:#0b0c0c;border:1px solid var(--ln);border-left:3px solid var(--g)}
+footer{border-top:1px solid var(--ln);color:var(--mut)}
+/* 탐사 */
+#exMap{border:1px solid var(--ln)}
+.leaflet-container{font-family:"Noto Sans KR",sans-serif}
+.pin-g{background:#0b0c0c;color:var(--fg);border:1px solid var(--fg)}.pin-on{background:var(--g);color:var(--gd)}
+.bk-slot{font:12px "Noto Sans KR",sans-serif;background:#0b0c0c;border:1px solid var(--ln)}
+.bk-item img,#bkFind img{image-rendering:pixelated}
+/* 옛 장면 띠는 감춘다 */
+.scene{display:none}
+/* ── 메인 메뉴 (예전 바탕화면) ── */
+#desk{background:#050606}
+#desk .dbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#desk .shade{background:linear-gradient(90deg,rgba(5,6,6,.93) 0%,rgba(5,6,6,.8) 30%,rgba(5,6,6,.2) 60%,rgba(5,6,6,0) 78%),linear-gradient(0deg,rgba(5,6,6,.6),rgba(5,6,6,0) 25%)}
+.dmenu{position:absolute;left:clamp(20px,6vw,88px);top:50%;transform:translateY(-52%);max-width:calc(100% - 40px)}
+.dmenu .eb{font-size:15px;color:var(--g);letter-spacing:.2em;margin:0 0 12px}
+.dlogo{margin:0;font-size:clamp(56px,7.4vw,104px);font-weight:600;line-height:.92;letter-spacing:.04em}
+.dsub{margin:16px 0 40px;color:var(--mut);letter-spacing:.3em;font-size:15px}
+.icons{position:static;transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:auto}
+.ico,.ico.admin{width:auto;display:flex;align-items:baseline;gap:14px;padding:6px 0 6px 20px;border:0;border-left:3px solid transparent;background:none;text-shadow:none;color:var(--mut);font-size:24px;text-align:left;cursor:pointer}
+body:not(.is-admin) .ico.admin{display:none}body.is-admin .ico.admin{display:flex}
+.ico .en{font-size:14px;color:rgba(185,182,173,.6)}
+.ico:hover,.ico:focus-visible{color:#fff;border-left-color:var(--g);background:none;outline:none}
+.ico:hover .en,.ico:focus-visible .en{color:var(--fg)}
+.ico svg{display:none}
+.ico.minor{font-size:17px;padding-top:3px;padding-bottom:3px}
+.ico.minor:first-of-type{margin-top:18px}
+.dfoot{position:absolute;left:clamp(20px,6vw,88px);bottom:28px;font-size:13px;color:var(--mut)}
+.bar0,.deskwin{display:none!important}
+/* ── 화면 창: 전체 화면 + 화면별 배경 ── */
+#win,#win.restored{left:0;right:0;top:0;bottom:0;border:0;box-shadow:none;background:#050606}
+#win::before{content:"";position:absolute;inset:0;background:var(--bgimg,url(bg/main.jpg)) center/cover no-repeat}
+#win::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,6,.92) 0%,rgba(5,6,6,.82) 45%,rgba(5,6,6,.5) 75%,rgba(5,6,6,.35) 100%);pointer-events:none}
+#win>*{position:relative;z-index:1}
+body[data-view=explore]{--bgimg:url(bg/explore.jpg)}body[data-view=bunker]{--bgimg:url(bg/bunker.jpg)}
+body[data-view=square]{--bgimg:url(bg/plaza.jpg)}body[data-view=chronicle]{--bgimg:url(bg/chron.jpg)}body[data-view=roundtable]{--bgimg:url(bg/table.jpg)}
+.titlebar{background:transparent;color:var(--fg);height:58px;padding:0 clamp(16px,5vw,72px);border-bottom:1px solid var(--ln);gap:16px}
+#winIcon,#winMin,#winMax{display:none}
+#winTitle{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:20px;letter-spacing:.16em;text-transform:uppercase}
+.titlebar .tb{width:auto;height:auto;background:none;border:0;color:var(--mut);font:400 15px "Noto Sans KR",sans-serif;padding:8px 0}
+.titlebar .tb:hover,.titlebar .tb:focus-visible{background:none;color:var(--g)}
+#winClose{order:-1}
+header{background:transparent;border:0;position:static;margin-left:auto}
+.titlebar header .top{padding:0;gap:12px;flex-wrap:nowrap}.titlebar header .wrap{padding:0;max-width:none}
+header .logo{display:none}
+#winBody .wrap{max-width:1180px;margin:0;padding:0 clamp(16px,5vw,72px)}
+#winBody main.wrap>.wrap,#winBody section>.wrap{padding:0}
+.band{padding:18px 0 48px}
+/* ── 접속 화면 ── */
+#boot{background:#050505;color:#cfcdc6;font:14px/1.9 "JetBrains Mono",monospace;padding:clamp(20px,5vw,64px)}
+#boot::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
+#boot .dim{color:#6d6a62}#boot .ok,#boot .hot{color:var(--g)}
+#boot .cur{background:#cfcdc6;width:9px;height:17px}
+#boot .hex{color:#8a877e;font-size:12px;line-height:1.7;margin:8px 0 8px 18px}
+#boot .circ{display:flex;flex-direction:column;gap:2px}
+#boot .warn{border:1px solid var(--g);padding:20px 26px;max-width:560px;margin-top:22px}
+#boot .warn .t{color:var(--g);letter-spacing:.25em;font-size:13px;margin-bottom:10px}
+#boot .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#boot .gate .big{font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(56px,9vw,112px);line-height:.9;letter-spacing:.06em;color:#e9e7e0;text-shadow:3px 0 rgba(124,255,106,.5),-3px 0 rgba(80,160,170,.35)}
+#boot .gate .btn{margin-top:30px;letter-spacing:.15em;font-family:"JetBrains Mono",monospace}
+#boot .skip{color:#4f4d47}
+@media(max-width:600px){
+  .ico,.ico.admin{font-size:20px}.dlogo{font-size:52px}.dsub{margin-bottom:26px}
+  .titlebar{height:50px;gap:10px}.wt-en,.wc-t{display:none}#winClose{font-size:20px}
+  #boot .gate .dim{word-break:break-all}
+  .tab,.chip,.ptab{font-size:15px;margin-right:16px;min-height:36px;padding:4px 0}
+  .btn,.btn.sm{box-shadow:none;border-width:1px}
+  #win::after{background:rgba(5,6,6,.8)}
+}
 </style>
 </head>
 <body>
-<div id="boot" role="dialog" aria-label="접속 중" hidden><div id="bootLog"></div><span class="skip">누르면 건너뛰기</span></div>
-<div id="desk" role="main" aria-label="바탕화면">
-  <svg class="bg" id="deskBg" viewBox="0 0 192 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div id="boot" role="dialog" aria-label="접속 중" hidden><div id="bootLog"></div><span class="skip">누르면 건너뜁니다</span></div>
+<div id="desk" role="main" aria-label="메인 메뉴">
+  <img class="dbg" src="bg/main.jpg" alt="">
   <div class="shade"></div>
-  <nav class="icons" aria-label="바탕화면 아이콘">
-    <button class="ico" data-go="square" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="9" width="14" height="6" fill="#a6a8ae"/><rect x="3" y="3" width="3" height="3" fill="#f4f4f2"/><rect x="2" y="6" width="5" height="5" fill="#f4f4f2"/><rect x="10" y="3" width="3" height="3" fill="#f4f4f2"/><rect x="9" y="6" width="5" height="5" fill="#f4f4f2"/><rect x="6" y="2" width="4" height="3" fill="#ff7a3d"/></svg>광장</button>
-    <button class="ico" data-go="explore" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#1c1d20"/><rect x="1" y="4" width="1" height="8" fill="#f4f4f2"/><rect x="14" y="4" width="1" height="8" fill="#f4f4f2"/><rect x="4" y="1" width="8" height="1" fill="#f4f4f2"/><rect x="4" y="14" width="8" height="1" fill="#f4f4f2"/><rect x="2" y="2" width="2" height="2" fill="#f4f4f2"/><rect x="12" y="2" width="2" height="2" fill="#f4f4f2"/><rect x="2" y="12" width="2" height="2" fill="#f4f4f2"/><rect x="12" y="12" width="2" height="2" fill="#f4f4f2"/><rect x="7" y="7" width="2" height="2" fill="#f4f4f2"/><rect x="8" y="4" width="1" height="4" fill="#ff7a3d"/><rect x="9" y="3" width="1" height="2" fill="#ff7a3d"/><rect x="4" y="9" width="2" height="2" fill="#a6a8ae"/><rect x="10" y="10" width="2" height="2" fill="#a6a8ae"/></svg>탐험</button>
-    <button class="ico" data-go="bunker" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="13" width="14" height="2" fill="#5c5e65"/><rect x="3" y="6" width="10" height="7" fill="#a6a8ae"/><rect x="2" y="5" width="12" height="2" fill="#f4f4f2"/><rect x="4" y="3" width="8" height="2" fill="#a6a8ae"/><rect x="6" y="8" width="4" height="5" fill="#1c1d20"/><rect x="7" y="9" width="2" height="1" fill="#ff7a3d"/><rect x="11" y="8" width="1" height="1" fill="#ff7a3d"/></svg>벙커</button>
-    <button class="ico" data-go="chronicle" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#a6a8ae"/><rect x="3" y="2" width="10" height="12" fill="#f4f4f2"/><rect x="2" y="2" width="2" height="12" fill="#ff7a3d"/><rect x="5" y="5" width="6" height="1" fill="#1c1d20"/><rect x="5" y="8" width="6" height="1" fill="#1c1d20"/><rect x="5" y="11" width="4" height="1" fill="#1c1d20"/></svg>일대기</button>
-    <button class="ico admin" data-go="roundtable" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="6" width="10" height="4" fill="#a6a8ae"/><rect x="2" y="7" width="12" height="2" fill="#f4f4f2"/><rect x="4" y="10" width="1" height="4" fill="#a6a8ae"/><rect x="11" y="10" width="1" height="4" fill="#a6a8ae"/><rect x="7" y="2" width="2" height="3" fill="#f4f4f2"/><rect x="1" y="3" width="2" height="3" fill="#f4f4f2"/><rect x="13" y="3" width="2" height="3" fill="#f4f4f2"/></svg>원탁</button>
-    <button class="ico" data-go="guide" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#e6d3a3"/><rect x="2" y="2" width="12" height="2" fill="#cfb47a"/><rect x="2" y="12" width="12" height="2" fill="#cfb47a"/><rect x="5" y="6" width="6" height="1" fill="#3a2914"/><rect x="5" y="9" width="5" height="1" fill="#3a2914"/></svg>설명서</button>
-    <button class="ico" data-go="me" type="button" id="deskMe"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="#f4f4f2"/><rect x="3" y="4" width="4" height="5" fill="#a6a8ae"/><rect x="4" y="5" width="2" height="2" fill="#1c1d20"/><rect x="8" y="5" width="5" height="1" fill="#1c1d20"/><rect x="8" y="7" width="4" height="1" fill="#1c1d20"/><rect x="8" y="9" width="5" height="1" fill="#1c1d20"/><rect x="3" y="10" width="10" height="1" fill="#ff7a3d"/></svg><span>내 프로필</span></button>
-  </nav>
-  <div class="deskwin win pad" id="deskNote"></div>
-  <div class="bar0"><span class="start">▣ <span class="st-l">DOPAMINE APOCALYPSE</span><span class="st-s">DA</span></span><button class="task" id="taskBtn" type="button" hidden></button><span class="note" id="deskWho"></span><span class="clock" id="deskClock">--:--</span></div>
+  <svg id="deskBg" hidden aria-hidden="true"></svg>
+  <div class="dmenu">
+    <p class="en eb">탐사 #001 준비 중</p>
+    <h1 class="en dlogo">Dopamine<br>Apocalypse</h1>
+    <p class="dsub">생존자 네트워크</p>
+    <nav class="icons" aria-label="메인 메뉴">
+      <button class="ico" data-go="chronicle" type="button">신념<span class="en">Creed</span></button>
+      <button class="ico" data-go="explore" type="button">탐사<span class="en">Explore</span></button>
+      <button class="ico" data-go="bunker" type="button">벙커<span class="en">Bunker</span></button>
+      <button class="ico" data-go="square" type="button">광장<span class="en">Plaza</span></button>
+      <button class="ico admin" data-go="roundtable" type="button">원탁<span class="en">Round Table</span></button>
+      <button class="ico minor" data-go="guide" type="button">설명서<span class="en">Manual</span></button>
+      <button class="ico minor" data-go="me" type="button" id="deskMe"><span>내 프로필</span><span class="en">Profile</span></button>
+    </nav>
+  </div>
+  <p class="dfoot" id="deskWho"></p>
+  <div class="deskwin" id="deskNote" hidden></div>
+  <div class="bar0" hidden><button class="task" id="taskBtn" type="button" hidden></button><span id="deskClock" hidden></span></div>
 </div>
 <div id="win" role="dialog" aria-labelledby="winTitle" hidden>
   <div class="titlebar"><span id="winIcon" aria-hidden="true"></span><span id="winTitle">광장</span><span class="sp"></span>
-    <button class="tb" id="winMin" type="button" aria-label="최소화">_</button><button class="tb" id="winMax" type="button" aria-label="창 크기">□</button><button class="tb" id="winClose" type="button" aria-label="닫기">X</button></div>
+    <button class="tb" id="winMin" type="button" aria-label="최소화">_</button><button class="tb" id="winMax" type="button" aria-label="창 크기">□</button><button class="tb" id="winClose" type="button" aria-label="메인 메뉴로">← <span class="wc-t">메인 메뉴</span></button></div>
   <div id="winBody"></div>
 </div>
 <header>
@@ -296,9 +418,9 @@ body.on-desk #win,#win[hidden]{display:none}
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="메뉴" hidden>
     <button class="tab" role="tab" id="t-square" data-view="square">광장</button>
-    <button class="tab" role="tab" id="t-explore" data-view="explore">탐험</button>
+    <button class="tab" role="tab" id="t-explore" data-view="explore">탐사</button>
     <button class="tab" role="tab" id="t-bunker" data-view="bunker">벙커</button>
-    <button class="tab" role="tab" id="t-chronicle" data-view="chronicle">일대기</button>
+    <button class="tab" role="tab" id="t-chronicle" data-view="chronicle">신념</button>
     <button class="tab admin" role="tab" id="t-roundtable" data-view="roundtable">원탁</button>
   </nav>
 </header>
@@ -312,10 +434,10 @@ body.on-desk #win,#win[hidden]{display:none}
   <!-- 벙커 -->
   <section class="view band" id="v-bunker" role="tabpanel" aria-labelledby="t-bunker">
     <div class="wrap">
-      <div id="bkGate"><div class="parch"><div class="txt">구글로 등록한 대원만 자기 벙커를 가질 수 있어요.</div></div></div>
+      <div id="bkGate"><div class="parch"><div class="txt">구글로 등록한 대원만 자기 벙커를 가질 수 있습니다.</div></div></div>
       <div id="bkBody" hidden>
         <h2>내 벙커</h2>
-        <p class="lead">탐험에서 베뉴를 답사하고 제보하면 그 자리에서 물건을 발견해요. 배낭에 챙겨 와서 벙커를 꾸며요.</p>
+        <p class="lead">탐사에서 베뉴를 답사하고 제보하면 그 자리에서 물건을 발견합니다. 배낭에 챙겨 와서 벙커를 꾸밉니다.</p>
         <div class="bk-grid">
           <div class="win pad" id="bkProfile"></div>
           <div class="win pad"><div id="bkRoom"></div><p class="note" id="bkHint" style="text-align:center;margin:6px 0 0"></p></div>
@@ -326,15 +448,15 @@ body.on-desk #win,#win[hidden]{display:none}
           <div class="win pad"><h3>손보기 · 만들기</h3><div id="bkMake"></div></div>
           <div class="win pad"><h3>두고 온 것</h3><ul class="users" id="bkLeft"></ul></div>
         </div>
-        <div class="win pad" style="margin-top:16px"><h3>탐험 일지</h3><table class="bk-log"><tbody id="bkLog"></tbody></table></div>
+        <div class="win pad" style="margin-top:16px"><h3>탐사 일지</h3><table class="bk-log"><tbody id="bkLog"></tbody></table></div>
       </div>
     </div>
   </section>
 
   <section class="view band" id="v-chronicle" role="tabpanel" aria-labelledby="t-chronicle">
     <div class="sect qa">
-      <h2 id="qaQ">왜 도파민 아포칼립스인가요?</h2>
-      <div id="qaA"><p>정해진 도파민에서 벗어나요.</p><p>폰은 맡기고, 아무 데나 가서, 하고 싶은 걸 하면서 레이브해요.</p></div>
+      <h2 id="qaQ">왜 도파민 아포칼립스입니까?</h2>
+      <div id="qaA"><p>정해진 도파민에서 벗어납니다.</p><p>폰은 맡기고, 아무 데나 가서, 하고 싶은 걸 하면서 레이브합니다.</p></div>
     </div>
     <p class="note" id="updated"></p>
   </section>
@@ -348,7 +470,7 @@ body.on-desk #win,#win[hidden]{display:none}
     <div id="sq-map">
     <div class="sect">
       <h2>생존자 지도</h2>
-      <p class="lead">가운데에는 내가 있고, 나와 이어진 생존자들이 바깥으로 퍼져 나갑니다. 생존자를 찾거나 눌러서 친구로 추가하고, 원하면 가족·연인·부부·동료로 관계를 정하세요. 관계는 선으로 이어집니다.</p>
+      <p class="lead">가운데에는 내가 있고, 나와 이어진 생존자들이 바깥으로 퍼져 나갑니다. 생존자를 찾거나 눌러서 친구로 추가하고, 원하면 가족·연인·부부·동료로 관계를 정하십시오. 관계는 선으로 이어집니다.</p>
       <div class="row" style="margin:0 0 14px"><input id="pfSearch" type="search" placeholder="생존자 찾기 (닉네임)" aria-label="생존자 찾기" style="flex:1;min-width:200px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:16px"></div>
       <div class="row" id="pfResults" style="margin:-6px 0 14px"></div>
       <div class="map">
@@ -359,10 +481,10 @@ body.on-desk #win,#win[hidden]{display:none}
     </div>
     <div class="sect">
       <h2>광장</h2>
-      <p class="lead">대원들이 생각을 나누는 곳. 오늘 무엇을 다시 세웠는지, 요즘 붙잡고 있는 생각이 뭔지 쪽지로 붙여 두세요.</p>
+      <p class="lead">대원들이 생각을 나누는 곳. 오늘 무엇을 다시 세웠는지, 요즘 붙잡고 있는 생각이 뭔지 쪽지로 붙여 두십시오.</p>
       <div class="win pad compose">
         <label for="postText" class="note">광장에 생각 붙이기</label>
-        <textarea id="postText" maxlength="2000" placeholder="예) 멸망 4일차. 오늘은 미적분 단원 하나를 끝냈다."></textarea>
+        <textarea id="postText" maxlength="2000" placeholder="예) 멸망 4일차. 오늘은 미적분 단원 하나를 끝냈습니다."></textarea>
         <div class="row"><button class="btn" id="postBtn" type="button">붙이기</button><span class="note" id="postHint"></span></div>
       </div>
       <div class="notes" id="posts" style="margin-top:24px"></div>
@@ -371,7 +493,7 @@ body.on-desk #win,#win[hidden]{display:none}
     <div id="sq-book" hidden>
       <div class="sect">
         <h2>주소록</h2>
-        <p class="lead">나와 이어진 생존자들. 관계를 바꾸거나 끊고, 새 생존자를 찾아 친구로 추가할 수 있어요.</p>
+        <p class="lead">나와 이어진 생존자들. 관계를 바꾸거나 끊고, 새 생존자를 찾아 친구로 추가할 수 있습니다.</p>
         <div class="win pad" id="relReq" hidden style="margin-bottom:16px"></div>
         <div class="win pad" style="margin-bottom:16px">
           <h3>친구 추가</h3>
@@ -383,12 +505,12 @@ body.on-desk #win,#win[hidden]{display:none}
     </div>
   </section>
 
-  <!-- 탐험 -->
+  <!-- 탐사 -->
   <section class="view band" id="v-explore" role="tabpanel" aria-labelledby="t-explore">
     <div class="sect">
-      <h2>탐험</h2>
-      <p class="lead">다음 거점이 될 곳을 찾는다. 조건을 적고 탐색을 누르면, 미리 뽑아 둔 전국 후보에서 조건에 맞는 곳이 레이더에 바로 뜬다.</p>
-      <div class="filters" role="tablist" aria-label="탐험 메뉴" style="margin-top:0">
+      <h2>탐사</h2>
+      <p class="lead">다음 거점이 될 곳을 찾습니다. 조건을 적고 탐색을 누르면, 미리 뽑아 둔 전국 후보에서 조건에 맞는 곳이 레이더에 바로 뜹니다.</p>
+      <div class="filters" role="tablist" aria-label="탐사 메뉴" style="margin-top:0">
         <button class="chip exsub" role="tab" data-ex="search" aria-pressed="true">탐사</button>
         <button class="chip exsub" role="tab" data-ex="tip" aria-pressed="false">제보</button>
       </div>
@@ -396,7 +518,7 @@ body.on-desk #win,#win[hidden]{display:none}
         <h2>내가 아는 베뉴 제보</h2>
         <div style="max-width:720px">
             <div class="win pad" id="tipBox">
-              <p class="note" style="margin-top:0">집 근처나 잘 알려지지 않은 곳, 이미 가 봤거나 알고 있는 베뉴를 운영진에게 바로 알려 주세요. 답사할 곳이 줄어서 가장 큰 도움이 돼요.</p>
+              <p class="note" style="margin-top:0">집 근처나 잘 알려지지 않은 곳, 이미 가 봤거나 알고 있는 베뉴를 운영진에게 바로 알려 주십시오. 답사할 곳이 줄어서 가장 큰 도움이 됩니다.</p>
               <label class="note" for="tipName" style="display:block">장소 이름</label>
               <input id="tipName" maxlength="60" placeholder="예) ○○천 하류 둔치, 폐업한 양계장 뒤 공터">
               <label class="note" for="tipWhere" style="display:block;margin-top:8px">주소</label>
@@ -409,13 +531,13 @@ body.on-desk #win,#win[hidden]{display:none}
               <label class="note" for="tipPhotos" style="display:block;margin-top:8px">사진 (최대 3장)</label>
               <input type="file" id="tipPhotos" accept="image/*" multiple style="width:100%">
               <div id="tipThumbs" class="row" style="margin-top:6px"></div>
-              <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tipBeen"> 직접 가 봤어요</label>
+              <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tipBeen"> 직접 가 봤습니다</label>
               <div class="row"><button class="btn" id="tipSend" type="button">제보하기</button></div>
             </div>
         </div>
       </div>
       <div id="exBody">
-        <div id="exGate" style="margin-bottom:18px"><div class="parch"><div class="txt">둘러보는 건 누구나 할 수 있어요. <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있어요.</div></div></div>
+        <div id="exGate" style="margin-bottom:18px"><div class="parch"><div class="txt">둘러보는 건 누구나 할 수 있습니다. <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있습니다.</div></div></div>
         <div class="sect grid2" style="margin-bottom:28px">
           <div>
             <h2>탐색 조건</h2>
@@ -429,7 +551,7 @@ body.on-desk #win,#win[hidden]{display:none}
                 <div style="grid-column:1/-1"><div class="kinds"><label><input type="checkbox" name="rqKind" value="bridge" checked>▲ 다리 밑 (아래에 땅이 있는 곳만)</label><label><input type="checkbox" name="rqKind" value="abandoned" checked>■ 폐시설</label><label><input type="checkbox" name="rqKind" value="open" checked>● 빈 땅 (나대지·공터·풀밭)</label></div></div>
                 <div style="grid-column:1/-1" class="qh">③ 얼마나 조용한지 <span class="note">가장 중요</span></div>
                 <div><label for="rqLife">500m 안 생활시설 최대 (곳)</label><input type="number" id="rqLife" value="3" min="0" step="1" title="가게·식당·편의점·학교·병원·사무실 등. 비우면 상관없음"></div>
-                <div><label for="rqBld">500m 안 쓰이는 건물 최대 (채)</label><input type="number" id="rqBld" value="" min="0" step="5" placeholder="상관없음" title="폐건물·공사 중 건물은 세지 않아요"></div>
+                <div><label for="rqBld">500m 안 쓰이는 건물 최대 (채)</label><input type="number" id="rqBld" value="" min="0" step="5" placeholder="상관없음" title="폐건물·공사 중 건물은 세지 않습니다"></div>
                 <div><label for="rqRes">가장 가까운 집까지 (m 이상)</label><input type="number" id="rqRes" value="100" min="0" step="50"></div>
                 <div></div>
                 <div style="grid-column:1/-1" class="qh">④ 땅 조건</div>
@@ -440,7 +562,7 @@ body.on-desk #win,#win[hidden]{display:none}
                 <div style="grid-column:1/-1"><label for="rqMemo">메모 <span class="note">선택</span></label><input type="text" id="rqMemo" placeholder="예) 서해 일몰 보이면 좋음, 바람막이 필요"></div>
               </div>
               <div class="row"><button class="btn" id="rqSend" type="button">탐색</button><button class="btn" id="rqMe" type="button">내 위치에서 탐색</button></div>
-              <p class="note" style="margin-bottom:0">누르면 바로 나와요. 결과는 내 화면에만 뜨고, 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하세요. 저장한 곳은 <b>대원들과 공유</b>할 수 있어요. 지도 데이터 기준이라 위성사진과 로드뷰로 실제 모습을 꼭 확인하세요.</p>
+              <p class="note" style="margin-bottom:0">누르면 바로 나옵니다. 결과는 내 화면에만 뜨고, 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하십시오. 저장한 곳은 <b>대원들과 공유</b>할 수 있습니다. 지도 데이터 기준이라 위성사진과 로드뷰로 실제 모습을 꼭 확인하십시오.</p>
               <p class="note" id="exBuilt" style="margin-bottom:0"></p>
             </div>
           </div>
@@ -461,14 +583,14 @@ body.on-desk #win,#win[hidden]{display:none}
             </div>
             <div class="win pad" style="margin-top:18px">
               <h3>지도에 보이는 장소</h3>
-              <p class="note" style="margin:0">탐색 조건은 위에서 정하고, 여기서는 지도와 레이더에 무엇을 띄울지만 골라요.</p>
+              <p class="note" style="margin:0">탐색 조건은 위에서 정하고, 여기서는 지도와 레이더에 무엇을 띄울지만 고릅니다.</p>
               <div class="form2" style="margin-top:10px"><div style="grid-column:1/-1"><label for="fScope">보기</label><select id="fScope" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px 10px;font-size:16px"><option>전체</option><option>내 탐색</option><option>공유된 곳</option></select></div><div><label for="fStatus">상태</label><select id="fStatus"></select></div></div>
             </div>
           </div>
           <div>
             <div id="exMap" role="region" aria-label="장소 지도"></div>
             <p class="note">지도 © OpenStreetMap contributors · 위성사진 © Esri</p>
-            <div class="win pad" id="spotCard"><p class="note" style="margin:0">레이더나 지도에서 장소를 누르면 여기에 카드가 떠요.</p></div>
+            <div class="win pad" id="spotCard"><p class="note" style="margin:0">레이더나 지도에서 장소를 누르면 여기에 카드가 뜹니다.</p></div>
           </div>
         </div>
 
@@ -488,7 +610,7 @@ body.on-desk #win,#win[hidden]{display:none}
     <div id="sub-scribble">
     <div class="sect">
       <h2>낙서장</h2>
-      <p class="lead">일기이자 역사이자 회의. 세계관이든 아이디어든 하소연이든 뭐든 던지세요. Claude가 매일 읽고 세계관은 일대기에, 아이디어는 회의 안건에 올립니다. 정리된 쪽지에는 도장이 찍혀요.</p>
+      <p class="lead">회의 재료입니다. 아이디어든 정할 것이든 뭐든 던지십시오. Claude가 매일 읽고 아이디어와 정할 것을 회의 안건에 올립니다. 정리된 쪽지에는 도장이 찍힙니다.</p>
       <div class="win pad compose">
         <label for="scribbleText" class="note">쪽지 쓰기 · 오늘 있었던 일, 세계관, 프로그램, 음악, 장소, 사람, 아무 말</label>
         <textarea id="scribbleText" maxlength="4000" placeholder="예) 격리함을 탄약 상자처럼 생긴 철제 박스로 바꾸면 어때"></textarea>
@@ -507,7 +629,7 @@ body.on-desk #win,#win[hidden]{display:none}
 
     <div id="sub-report" hidden>
       <h2>제보함</h2>
-      <p class="lead">대원들이 탐험에서 로드뷰로 답사하고 보낸 베뉴와, 직접 알고 있는 베뉴를 사진·주소·설명과 함께 보낸 제보가 쌓여요. 사진을 누르면 크게 보여요.</p>
+      <p class="lead">대원들이 탐사에서 로드뷰로 답사하고 보낸 베뉴와, 직접 알고 있는 베뉴를 사진·주소·설명과 함께 보낸 제보가 쌓입니다. 사진을 누르면 크게 보입니다.</p>
       <ul class="users" id="reports"></ul>
     </div>
 
@@ -520,7 +642,7 @@ body.on-desk #win,#win[hidden]{display:none}
 
       <div id="mt-agenda" class="sect">
         <h2>안건</h2>
-        <p class="lead">낙서장에서 건진 아이디어가 여기 모입니다. 다룰 안건을 체크하고 <b>회의 진행</b>을 누르면 회의록이 열려요.</p>
+        <p class="lead">낙서장에서 건진 아이디어가 여기 모입니다. 다룰 안건을 체크하고 <b>회의 진행</b>을 누르면 회의록이 열립니다.</p>
         <div class="win pad">
           <div class="row" style="margin:0 0 8px">
             <button class="btn" id="startMeeting" type="button" disabled>회의 진행</button><span class="sp"></span>
@@ -540,7 +662,7 @@ body.on-desk #win,#win[hidden]{display:none}
 
       <div id="mt-meeting" class="sect" hidden>
         <h2>회의록</h2>
-        <p class="lead">위에는 이번 회의의 안건, 아래에는 회의에서 한 이야기를 적어요. 다 적으면 <b>저장</b>, 결론이 나면 <b>의결</b>을 누르세요.</p>
+        <p class="lead">위에는 이번 회의의 안건, 아래에는 회의에서 한 이야기를 적습니다. 다 적으면 <b>저장</b>, 결론이 나면 <b>의결</b>을 누르십시오.</p>
         <div class="rt">
           <div class="win pad"><div class="row bar" id="mtBar" style="margin-top:0"></div><ul class="rtlist" id="mtList"></ul></div>
           <div class="win pad" id="mtEditor"></div>
@@ -549,20 +671,20 @@ body.on-desk #win,#win[hidden]{display:none}
 
       <div id="mt-decision" class="sect" hidden>
         <h2>의결 사항</h2>
-        <p class="lead">회의에서 결정된 것들. 공개해도 되는 결정은 Claude가 일대기에도 반영합니다.</p>
+        <p class="lead">회의에서 결정된 것들입니다.</p>
         <p class="note" id="decPending"></p>
         <div class="win pad"><div class="row bar" id="decBar" style="margin-top:0"></div><ul class="agenda" id="decisions"></ul></div>
       </div>
 
       <div class="sect">
         <h2>자동 정리 기록</h2>
-        <p class="lead">Claude가 매일 새벽 낙서와 의결된 회의를 읽고 일대기·안건·의결 사항을 정리합니다. 잘못 고쳤으면 되돌리세요.</p>
+        <p class="lead">Claude가 매일 새벽 낙서와 의결된 회의를 읽고 안건과 의결 사항을 정리합니다. 잘못 고쳤으면 되돌리십시오.</p>
         <div class="win pad"><ul class="users" id="botlog"></ul></div>
       </div>
       <div class="sect">
         <h2>대원 관리</h2>
         <div class="win pad">
-          <p class="note" style="margin-top:0">한 번이라도 로그인한 사람이 여기 나타납니다. 관리자는 원탁에 들어오고, 다른 사람을 관리자로 임명할 수 있습니다. <b>추방</b>하면 그 사람은 사이트에 로그인해도 쫓겨나고, 광장·주소록에서 보이지 않습니다. 추방 해제로 되돌릴 수 있어요.</p>
+          <p class="note" style="margin-top:0">한 번이라도 로그인한 사람이 여기 나타납니다. 관리자는 원탁에 들어오고, 다른 사람을 관리자로 임명할 수 있습니다. <b>추방</b>하면 그 사람은 사이트에 로그인해도 쫓겨나고, 광장·주소록에서 보이지 않습니다. 추방 해제로 되돌릴 수 있습니다.</p>
           <ul class="users" id="users"></ul>
         </div>
       </div>
@@ -570,41 +692,41 @@ body.on-desk #win,#win[hidden]{display:none}
   </section>
 </main>
 
-<footer><div class="wrap">Dopamine Apocalypse · 탐사 #001 준비 중 · 폰트 <a href="https://github.com/quiple/galmuri">Galmuri</a> (OFL)</div></footer>
+<footer><div class="wrap">Dopamine Apocalypse · 탐사 #001 준비 중</div></footer>
 
 <dialog id="guide" aria-label="설명서">
   <div class="parch scroll-doc">
     <button class="close" id="closeGuide" type="button" aria-label="닫기">X</button>
     <h2>생존자 네트워크 설명서</h2>
-    <p>도파민 아포칼립스의 탐사대원들이 각자 폐허에서 살아가는 방식을 남기고 서로 이어지는 곳입니다. 누구나 일대기에서 서사를 읽고 광장에서 서로 이어지며, 관리자는 원탁에서 낙서를 던지고 실무를 꾸립니다.</p>
+    <p>도파민 아포칼립스의 탐사대원들이 각자 폐허에서 살아가는 방식을 남기고 서로 이어지는 곳입니다. 누구나 신념을 읽고 광장에서 서로 이어지며, 관리자는 원탁에서 낙서를 던지고 실무를 꾸립니다.</p>
     <div class="ptabs" role="tablist">
       <button class="ptab" role="tab" aria-selected="true" data-g="user">일반 이용자</button>
       <button class="ptab" role="tab" aria-selected="false" data-g="admin">관리자</button>
     </div>
     <div data-gp="user">
       <h3>들어오기</h3>
-      <ol><li>오른쪽 위 <b>구글로 등록</b>을 누르고 구글 계정을 고릅니다.</li><li>일대기는 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
-      <h3>일대기</h3>
-      <ul><li>왜 도파민 아포칼립스인지 적어 뒀어요.</li></ul>
+      <ol><li>오른쪽 위 <b>구글로 등록</b>을 누르고 구글 계정을 고릅니다.</li><li>신념은 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
+      <h3>신념</h3>
+      <ul><li>왜 도파민 아포칼립스인지 적어 뒀습니다.</li></ul>
       <h3>바탕화면</h3>
-      <ul><li>사이트에 들어오면 생존자 네트워크에 접속하는 화면이 지나가고 바탕화면이 떠요. 화면을 누르거나 아무 키나 누르면 접속 장면을 건너뛸 수 있어요.</li><li>바탕화면 가운데 아이콘을 누르면 화면을 꽉 채우는 창이 열려요. 창 위쪽 <b>_</b>는 최소화(아래 작업표시줄에 남아요), <b>□</b>는 창 크기 바꾸기, <b>X</b>는 닫기예요. 위쪽 DOPAMINE APOCALYPSE 글자를 눌러도 바탕화면으로 돌아와요.</li></ul>
-      <h3>탐험</h3>
-      <ol><li>탐험 화면은 누구나 둘러볼 수 있고, <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있습니다.</li><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. 가장 중요한 건 <b>주변이 조용한지</b>예요. <b>500m 안 생활시설</b>(가게·식당·편의점·학교·병원·사무실 등)과 <b>쓰이는 건물</b> 수로 거를 수 있어요(폐건물·공사 중 건물은 세지 않아요). <b>주변 환경</b>으로 공사장 근처, 논밭·시골, 산·숲, 물가·둔치, 항구, 국립공원·보호구역 근처만 볼 수도 있어요. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울려요.</li><li>탐색 결과는 내 화면에만 떠요. 나만의 검색 엔진이에요. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있어요.</li><li>탐험은 <b>탐사</b>와 <b>제보</b> 두 칸으로 나뉘어요. 이미 알고 있거나 가 본 베뉴가 있으면 <b>제보</b> 칸의 <b>내가 아는 베뉴 제보</b>에 이름, 주소(내 위치나 지도에서 찍기도 돼요), 종류, 설명, 사진(최대 3장)을 넣어 바로 보내세요. 답사할 곳이 줄어서 운영진에게 가장 큰 도움이 돼요. 직접 가 본 곳이면 벙커 물건 수색에 +3이 붙어요.</li><li>장소 카드 아래 <b>답사와 제보</b>에서 <b>답사</b>를 누르면 카카오 로드뷰가 열려요. 로드뷰로 확인하고 쓸 만하면 한 줄 이유를 적어 <b>제보</b>하세요. 제보는 원탁 제보함으로 관리자에게 가고, 제보한 베뉴에서만 벙커 물건이 나와요.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있어요.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하세요.</li></ol>
+      <ul><li>사이트에 들어오면 생존자 네트워크에 접속하는 화면이 지나가고 바탕화면이 뜹니다. 화면을 누르거나 아무 키나 누르면 접속 장면을 건너뛸 수 있습니다.</li><li>바탕화면 가운데 아이콘을 누르면 화면을 꽉 채우는 창이 열립니다. 창 위쪽 <b>_</b>는 최소화(아래 작업표시줄에 남습니다), <b>□</b>는 창 크기 바꾸기, <b>X</b>는 닫기입니다. 위쪽 DOPAMINE APOCALYPSE 글자를 눌러도 바탕화면으로 돌아옵니다.</li></ul>
+      <h3>탐사</h3>
+      <ol><li>탐사 화면은 누구나 둘러볼 수 있고, <b>탐색</b>은 구글로 등록한 대원만 쓸 수 있습니다.</li><li>원하는 거점 조건(지역, 종류, 반경, 면적, 주거지 거리, 차 진입)을 적고 <b>탐색</b>을 누릅니다. 가장 중요한 건 <b>주변이 조용한지</b>입니다. <b>500m 안 생활시설</b>(가게·식당·편의점·학교·병원·사무실 등)과 <b>쓰이는 건물</b> 수로 거를 수 있습니다(폐건물·공사 중 건물은 세지 않습니다). <b>주변 환경</b>으로 공사장 근처, 논밭·시골, 산·숲, 물가·둔치, 항구, 국립공원·보호구역 근처만 볼 수도 있습니다. <b>내 위치에서 탐색</b>도 됩니다.</li><li>매주 전국 지도 데이터에서 미리 뽑아 둔 후보 중 조건에 맞는 곳이 <b>바로</b> 레이더에 블립으로 뜹니다. ▲ 다리 밑, ■ 폐시설, ● 나대지. <b>소리 켜기</b>를 누르면 바늘이 지날 때 띠띠 울립니다.</li><li>탐색 결과는 내 화면에만 뜹니다. 나만의 검색 엔진입니다. 마음에 드는 곳은 카드에서 <b>내 목록에 저장</b>하면 내 계정에 남고, <b>대원들과 공유</b>를 누르면 다른 대원들 레이더에도 뜹니다. <b>보기</b>에서 전체 / 내 탐색 / 공유된 곳을 골라 볼 수 있습니다.</li><li>탐사은 <b>탐사</b>와 <b>제보</b> 두 칸으로 나뉩니다. 이미 알고 있거나 가 본 베뉴가 있으면 <b>제보</b> 칸의 <b>내가 아는 베뉴 제보</b>에 이름, 주소(내 위치나 지도에서 찍기도 됩니다), 종류, 설명, 사진(최대 3장)을 넣어 바로 보내십시오. 답사할 곳이 줄어서 운영진에게 가장 큰 도움이 됩니다. 직접 가 본 곳이면 벙커 물건 수색에 +3이 붙습니다.</li><li>장소 카드 아래 <b>답사와 제보</b>에서 <b>답사</b>를 누르면 카카오 로드뷰가 열립니다. 로드뷰로 확인하고 쓸 만하면 한 줄 이유를 적어 <b>제보</b>하십시오. 제보는 원탁 제보함으로 관리자에게 가고, 제보한 베뉴에서만 벙커 물건이 나옵니다.</li><li>블립이나 지도 핀을 누르면 위성사진, 면적, 진입 도로, 카카오맵·로드뷰 링크가 나옵니다. 상태(후보 → 답사예정 → 답사함 → 거점확정 / 탈락)를 바꾸고 답사 기록을 남길 수 있습니다.</li><li>사유지·공공부지일 수 있으니 들어가기 전에 꼭 허가를 확인하십시오.</li></ol>
       <h3>벙커</h3>
-      <ol><li>바탕화면의 <b>벙커</b>를 누르면 <b>내 벙커</b>가 열려요. 구글로 등록한 대원마다 하나씩 있어요.</li><li>물건은 <b>제보한 베뉴</b>에서만 나와요. 탐험에서 장소 카드를 열고 <b>답사</b>로 로드뷰를 확인한 뒤, 쓸 만하면 한 줄 이유와 함께 <b>제보</b>하세요. 제보는 관리자에게 가고, 그 자리를 수색해 물건을 찾아요(장소마다 한 번, 하루 3곳까지). d20 주사위가 높을수록 좋은 물건이 나와요. 내가 제보한 베뉴에서 탐사를 열기로 정해지면 <b>정찰병</b> 칭호를 받아요.</li><li>무엇이 나오는지는 장소가 정해요. 다리 밑, 방조제, 매립지, 공사장에서 나오는 물건이 서로 달라요.</li><li>배낭에는 3칸만 들어가요. 꽉 차면 무엇을 두고 갈지 골라요. 두고 온 물건은 그 장소에 남아서, 탐험에서 그 장소 카드를 다시 열면 챙길 수 있어요. 더 큰 배낭이나 수레를 찾으면 칸이 늘어요.</li><li>벙커로 돌아오면 <b>벙커에 내려놓기</b>로 보관함에 넣고, 가구는 <b>놓기</b>를 눌러 방에 둬요.</li><li>물건 설명에 힌트가 숨어 있어요. 맞는 물건이 모이면 <b>손보기 · 만들기</b>에 나타나요.</li></ol>
+      <ol><li>바탕화면의 <b>벙커</b>를 누르면 <b>내 벙커</b>가 열립니다. 구글로 등록한 대원마다 하나씩 있습니다.</li><li>물건은 <b>제보한 베뉴</b>에서만 나옵니다. 탐사에서 장소 카드를 열고 <b>답사</b>로 로드뷰를 확인한 뒤, 쓸 만하면 한 줄 이유와 함께 <b>제보</b>하십시오. 제보는 관리자에게 가고, 그 자리를 수색해 물건을 찾습니다(장소마다 한 번, 하루 3곳까지). d20 주사위가 높을수록 좋은 물건이 나옵니다. 내가 제보한 베뉴에서 탐사를 열기로 정해지면 <b>정찰병</b> 칭호를 받습니다.</li><li>무엇이 나오는지는 장소가 정합니다. 다리 밑, 방조제, 매립지, 공사장에서 나오는 물건이 서로 다릅니다.</li><li>배낭에는 3칸만 들어갑니다. 꽉 차면 무엇을 두고 갈지 고릅니다. 두고 온 물건은 그 장소에 남아서, 탐사에서 그 장소 카드를 다시 열면 챙길 수 있습니다. 더 큰 배낭이나 수레를 찾으면 칸이 늘어납니다.</li><li>벙커로 돌아오면 <b>벙커에 내려놓기</b>로 보관함에 넣고, 가구는 <b>놓기</b>를 눌러 방에 둡니다.</li><li>물건 설명에 힌트가 숨어 있습니다. 맞는 물건이 모이면 <b>손보기 · 만들기</b>에 나타납니다.</li></ol>
       <h3>광장</h3>
-      <ol><li><b>생존자 지도</b>: 로그인하면 <b>내가 가운데</b>에 오고, 나와 이어진 생존자들이 바깥으로 퍼져요. 다른 사람을 누르면 그 사람이 가운데로 오면서 역할, 서사, 특징이 나옵니다. <b>나를 가운데로</b>를 누르면 돌아와요.</li><li><b>생존자 찾기</b>에 닉네임을 치거나 지도에서 사람을 눌러 프로필을 봐요. <b>친구 추가</b>를 누르면 요청이 가고, 상대가 수락하면 선이 이어져요. 관계는 친구·가족·연인·부부·동료 중에 고를 수 있고, 나중에 <b>관계 바꾸기</b>도 돼요(이것도 상대가 수락해야 바뀌어요). <b>끊기</b>로 언제든 끊을 수 있어요.</li><li><b>주소록</b> 탭은 내 친구 목록이에요. 받은 요청 수락·거절, 관계 바꾸기, 삭제, 새 친구 찾아서 추가를 여기서 해요. 받은 요청이 있으면 주소록 버튼에 숫자가 떠요.</li><li>내 프로필(멸망 이전의 직업, 현재의 역할, 주로 쓰는 도구, 좋아하는 음식, 취미, 한마디)은 오른쪽 위 내 이름을 눌러 언제든 고칠 수 있어요.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
+      <ol><li><b>생존자 지도</b>: 로그인하면 <b>내가 가운데</b>에 오고, 나와 이어진 생존자들이 바깥으로 퍼집니다. 다른 사람을 누르면 그 사람이 가운데로 오면서 역할, 서사, 특징이 나옵니다. <b>나를 가운데로</b>를 누르면 돌아옵니다.</li><li><b>생존자 찾기</b>에 닉네임을 치거나 지도에서 사람을 눌러 프로필을 봅니다. <b>친구 추가</b>를 누르면 요청이 가고, 상대가 수락하면 선이 이어집니다. 관계는 친구·가족·연인·부부·동료 중에 고를 수 있고, 나중에 <b>관계 바꾸기</b>도 됩니다(이것도 상대가 수락해야 바뀝니다). <b>끊기</b>로 언제든 끊을 수 있습니다.</li><li><b>주소록</b> 탭은 내 친구 목록입니다. 받은 요청 수락·거절, 관계 바꾸기, 삭제, 새 친구 찾아서 추가를 여기서 합니다. 받은 요청이 있으면 주소록 버튼에 숫자가 뜹니다.</li><li>내 프로필(멸망 이전의 직업, 현재의 역할, 주로 쓰는 도구, 좋아하는 음식, 취미, 한마디)은 오른쪽 위 내 이름을 눌러 언제든 고칠 수 있습니다.</li><li>아래 칸에 생각을 적고 <b>붙이기</b>를 누르면 광장에 쪽지가 붙습니다. 대원들의 쪽지를 읽으며 생각을 나눕니다. 내 쪽지는 X로 지울 수 있습니다.</li></ol>
     </div>
     <div data-gp="admin" hidden>
       <h3>관리자가 되는 법</h3>
-      <ol><li>최고 관리자는 소유자 계정 하나입니다.</li><li>다른 사람은 먼저 한 번 로그인해야 합니다. 그 뒤 관리자가 원탁 &gt; 회의실 맨 아래 <b>대원 관리</b>에서 임명합니다. 해제도 같은 곳에서 합니다.</li><li><b>원탁 > 제보함</b>에는 대원들이 탐험에서 답사(로드뷰)하고 보낸 베뉴가 쌓여요. 카카오맵과 로드뷰로 확인하고 상태(새 제보 · 검토함 · 채택 · 보류 · 거점 확정)를 바꾸거나 지워요. 그 베뉴에서 진행하기로 결정되면 <b>거점 확정</b>으로 바꾸세요. 제보한 대원에게 <b>정찰병</b> 칭호가 자동으로 가요.</li><li>문제를 일으킨 사람은 같은 곳에서 <b>추방</b>합니다. 두 번 눌러야 실행되고, 추방된 사람은 로그인해도 바로 쫓겨나며 광장·주소록에서 사라집니다. 관리자였다면 권한도 함께 거둡니다. <b>추방 해제</b>로 되돌릴 수 있습니다. 최고 관리자와 나 자신은 추방할 수 없습니다.</li><li>관리자가 되면 메뉴에 <b>원탁</b>이 나타납니다.</li></ol>
+      <ol><li>최고 관리자는 소유자 계정 하나입니다.</li><li>다른 사람은 먼저 한 번 로그인해야 합니다. 그 뒤 관리자가 원탁 &gt; 회의실 맨 아래 <b>대원 관리</b>에서 임명합니다. 해제도 같은 곳에서 합니다.</li><li><b>원탁 > 제보함</b>에는 대원들이 탐사에서 답사(로드뷰)하고 보낸 베뉴가 쌓입니다. 카카오맵과 로드뷰로 확인하고 상태(새 제보 · 검토함 · 채택 · 보류 · 거점 확정)를 바꾸거나 지웁니다. 그 베뉴에서 진행하기로 결정되면 <b>거점 확정</b>으로 바꾸십시오. 제보한 대원에게 <b>정찰병</b> 칭호가 자동으로 갑니다.</li><li>문제를 일으킨 사람은 같은 곳에서 <b>추방</b>합니다. 두 번 눌러야 실행되고, 추방된 사람은 로그인해도 바로 쫓겨나며 광장·주소록에서 사라집니다. 관리자였다면 권한도 함께 거둡니다. <b>추방 해제</b>로 되돌릴 수 있습니다. 최고 관리자와 나 자신은 추방할 수 없습니다.</li><li>관리자가 되면 메뉴에 <b>원탁</b>이 나타납니다.</li></ol>
       <h3>원탁의 흐름</h3>
-      <ol><li><b>낙서장</b>: 일기, 역사, 아이디어, 세계관 뭐든 던집니다.</li><li>Claude가 매일 새벽 읽고, 세계관과 이야기는 <b>일대기</b>에, 아이디어는 회의실의 <b>안건</b>에 올립니다. 정리된 쪽지에는 도장이 찍혀요.</li><li>회의실의 안건·회의록·의결 사항 탭은 모두 체크박스로 골라 <b>선택 삭제</b>할 수 있고, 안건은 <b>선택 보류 / 되살리기</b>도 됩니다.</li><li><b>안건</b>: 다룰 안건을 체크하고 <b>회의 진행</b>을 누르면 회의록이 생깁니다.</li><li><b>회의록</b>: 위에는 안건, 아래 칸에 회의에서 한 이야기를 적고 <b>저장</b>합니다. 결정된 건 <b>결정: …</b>으로 적어 두면 좋아요.</li><li>회의가 끝나면 <b>의결</b>을 누릅니다. "결정:"으로 적은 줄은 바로 <b>의결 사항</b>에 올라가고, 나머지는 Claude가 새벽에 읽어서 의결 사항·안건 상태·일대기를 정리합니다.</li></ol>
-      <h3>탐험: 외부 에이전트 연결 (선택)</h3>
-      <p>탐색은 사이트가 알아서 합니다. 다른 사람의 에이전트도 같이 찾게 하고 싶을 때만 아래를 쓰세요.</p>
-      <ol><li>탐험 탭 맨 아래 <b>에이전트 연결</b>에서 <b>연결 키 발급</b>을 누릅니다.</li><li><b>지시문 복사</b>를 눌러 장소 탐색 에이전트(다른 사람 컴퓨터의 Claude Code, Codex 등)에게 붙여 넣습니다.</li><li>에이전트가 보낸 결과는 관리자가 탐험 탭을 열 때 자동으로 합쳐집니다. <b>들어온 결과 지금 합치기</b>로 바로 합칠 수도 있어요.</li><li>키가 새어 나갔으면 <b>키 새로 발급</b>을 누르세요. 이전 키는 바로 못 쓰게 됩니다.</li></ol>
+      <ol><li><b>낙서장</b>: 아이디어, 정할 것, 하고 싶은 말 뭐든 던집니다.</li><li>Claude가 매일 새벽 읽고 아이디어는 회의실의 <b>안건</b>에 올립니다. 정리된 쪽지에는 도장이 찍힙니다.</li><li>회의실의 안건·회의록·의결 사항 탭은 모두 체크박스로 골라 <b>선택 삭제</b>할 수 있고, 안건은 <b>선택 보류 / 되살리기</b>도 됩니다.</li><li><b>안건</b>: 다룰 안건을 체크하고 <b>회의 진행</b>을 누르면 회의록이 생깁니다.</li><li><b>회의록</b>: 위에는 안건, 아래 칸에 회의에서 한 이야기를 적고 <b>저장</b>합니다. 결정된 건 <b>결정: …</b>으로 적어 두면 좋습니다.</li><li>회의가 끝나면 <b>의결</b>을 누릅니다. "결정:"으로 적은 줄은 바로 <b>의결 사항</b>에 올라가고, 나머지는 Claude가 새벽에 읽어서 의결 사항과 안건 상태를 정리합니다.</li></ol>
+      <h3>탐사: 외부 에이전트 연결 (선택)</h3>
+      <p>탐색은 사이트가 알아서 합니다. 다른 사람의 에이전트도 같이 찾게 하고 싶을 때만 아래를 쓰십시오.</p>
+      <ol><li>탐사 탭 맨 아래 <b>에이전트 연결</b>에서 <b>연결 키 발급</b>을 누릅니다.</li><li><b>지시문 복사</b>를 눌러 장소 탐색 에이전트(다른 사람 컴퓨터의 Claude Code, Codex 등)에게 붙여 넣습니다.</li><li>에이전트가 보낸 결과는 관리자가 탐사 탭을 열 때 자동으로 합쳐집니다. <b>들어온 결과 지금 합치기</b>로 바로 합칠 수도 있습니다.</li><li>키가 새어 나갔으면 <b>키 새로 발급</b>을 누르십시오. 이전 키는 바로 못 쓰게 됩니다.</li></ol>
       <h3>바로 정리가 필요할 때</h3>
-      <ul><li>Claude 채팅에서 "도파민 아포칼립스 지금 정리해줘"라고 하면 새벽을 기다리지 않고 바로 정리합니다.</li><li>자동 정리가 일대기를 잘못 고쳤으면 회의실 아래 <b>자동 정리 기록</b>에서 <b>일대기 되돌리기</b>를 누릅니다.</li></ul>
+      <ul><li>Claude 채팅에서 "도파민 아포칼립스 지금 정리해줘"라고 하면 새벽을 기다리지 않고 바로 정리합니다.</li><li>자동 정리는 신념을 건드리지 않습니다.</li></ul>
       <h3>생존자 지도 고치기</h3>
       <ul><li>광장의 지도에서 사람을 누르면 관리자에게 <b>고치기</b> 칸이 열립니다. 역할, 서사, 특징을 적고 저장합니다.</li><li><b>이어진 생존자 추가</b>로 새 사람과 관계를 적으면 그 사람 바깥으로 가지가 뻗습니다.</li></ul>
     </div>
@@ -613,15 +735,15 @@ body.on-desk #win,#win[hidden]{display:none}
 
 <dialog id="banned" aria-label="추방 안내">
   <div class="parch scroll-doc" style="text-align:center">
-    <h2>출입이 막힌 계정이에요</h2>
-    <p>이 계정은 생존자 네트워크에서 추방되었습니다. 잘못된 것 같으면 관리자에게 직접 연락하세요.</p>
-    <p><button class="btn" id="bannedOk" type="button">알겠어요</button></p>
+    <h2>출입이 막힌 계정입니다</h2>
+    <p>이 계정은 생존자 네트워크에서 추방되었습니다. 잘못된 것 같으면 관리자에게 직접 연락하십시오.</p>
+    <p><button class="btn" id="bannedOk" type="button">알겠습니다</button></p>
   </div>
 </dialog>
 <dialog id="bkFind" aria-label="물건 발견">
   <div class="parch scroll-doc">
     <button class="close" type="button" aria-label="닫기" onclick="this.closest('dialog').close()">X</button>
-    <h2>무언가 찾았다</h2>
+    <h2>무언가 찾았습니다</h2>
     <div id="bkFindBody"></div>
   </div>
 </dialog>
@@ -629,14 +751,14 @@ body.on-desk #win,#win[hidden]{display:none}
   <div class="parch scroll-doc">
     <button class="close" id="regClose" type="button" aria-label="닫기">X</button>
     <h2 id="regTitle">생존자 등록</h2>
-    <p>폐허에서 쓸 이름을 정하세요. 생존자 네트워크에서는 이 닉네임으로 불립니다.</p>
+    <p>폐허에서 쓸 이름을 정하십시오. 생존자 네트워크에서는 이 닉네임으로 불립니다.</p>
     <label for="regNick"><b>닉네임</b> (필수, 16자까지)</label>
     <input id="regNick" maxlength="16" autocomplete="nickname" style="width:100%;padding:10px;font-size:16px;background:#f6ecd0;border:2px solid #3a2914;color:#3a2914;margin:6px 0 14px">
     <label for="regReal"><b>본명</b> (선택)</label>
     <input id="regReal" maxlength="30" autocomplete="name" style="width:100%;padding:10px;font-size:16px;background:#f6ecd0;border:2px solid #3a2914;color:#3a2914;margin:6px 0 8px">
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="regShow" style="width:20px;height:20px;accent-color:#3a2914"> 내 프로필에 본명을 보여 주기</label>
     <div style="margin:14px 0 4px"><h3 style="margin:0">프로필 (선택)</h3>
-      <p class="note" style="color:#3a2914;opacity:.8;margin:6px 0">적은 건 광장에서 다른 생존자들이 볼 수 있어요. 쓰고 싶은 것만 쓰세요.</p>
+      <p class="note" style="color:#3a2914;opacity:.8;margin:6px 0">적은 건 광장에서 다른 생존자들이 볼 수 있습니다. 쓰고 싶은 것만 쓰십시오.</p>
       <div class="regf">
         <label for="reg-prevJob">멸망 이전의 직업</label><input id="reg-prevJob" maxlength="200" placeholder="예) 의대생">
         <label for="reg-role">현재의 역할</label><input id="reg-role" maxlength="200" placeholder="예) 거점 DJ, 기록병">
@@ -646,12 +768,12 @@ body.on-desk #win,#win[hidden]{display:none}
         <label for="reg-bio">한마디</label><input id="reg-bio" maxlength="200" placeholder="예) 오늘도 하나 다시 세운다">
       </div>
     </div>
-    <p class="note" style="color:#3a2914;opacity:.8">본명은 원할 때만 써요. 보여 주기를 끄면 다른 대원에게는 닉네임만 보여요. 오른쪽 위 내 이름을 누르면 언제든 바꿀 수 있어요.</p>
+    <p class="note" style="color:#3a2914;opacity:.8">본명은 원할 때만 씁니다. 보여 주기를 끄면 다른 대원에게는 닉네임만 보입니다. 오른쪽 위 내 이름을 누르면 언제든 바꿀 수 있습니다.</p>
     <div class="row"><button class="ptab" id="regSave" type="button" aria-selected="true">등록</button><span id="regMsg" class="note" style="color:#a3261c"></span><span class="sp"></span><button class="ptab" id="regLogout" type="button">로그아웃</button></div>
   </div>
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211110953"></script>
+<script type="module" src="app.js?v=1211120155"></script>
 </body>
 </html>

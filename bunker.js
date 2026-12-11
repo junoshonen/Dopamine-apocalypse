@@ -1,5 +1,5 @@
-// 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐험 일지) + 탐험에서 물건 발견
-import { ITEMS } from "./items-data.js?v=1211110953";
+// 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐사 일지) + 탐사에서 물건 발견
+import { ITEMS } from "./items-data.js?v=1211120155";
 
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
@@ -14,13 +14,13 @@ const KIND_PLACE = {
 };
 const KIND_WORD = { bridge: "다리 밑", abandoned: "폐시설", parking: "주차장", landfill: "매립지", sand: "모래밭", shingle: "자갈밭", quarry: "채석장" };
 const RECIPES = [
-  { need: ["손전등", "건전지"], make: "켜지는 손전등", icon: "손전등", line: "건전지를 끼우자 불이 들어왔다. 밤길이 조금 덜 무섭다." },
-  { need: ["방수포", "밧줄"], make: "비가림막", icon: "방수포", furn: true, line: "방수포를 밧줄로 당겨 맸다. 이제 비가 와도 불을 지킬 수 있다." },
-  { need: ["드럼통", "철망"], make: "화로", icon: "드럼통", furn: true, line: "드럼통 위에 철망을 얹었다. 오뎅탕을 끓일 자리가 생겼다." },
-  { need: ["팔레트", "담요"], make: "잠자리", icon: "매트리스", furn: true, line: "팔레트 위에 담요를 깔았다. 바닥 냉기가 올라오지 않는다." },
-  { need: ["카세트 플레이어", "카세트테이프", "건전지"], make: "음악이 나오는 카세트", icon: "카세트 플레이어", furn: true, line: "테이프를 감아 넣고 건전지를 끼웠다. 늘어진 소리가 벙커를 채운다." },
-  { need: ["자전거 바퀴", "팔레트"], make: "수레", icon: "외바퀴 수레", line: "팔레트에 바퀴를 달았다. 한 번에 더 많이 챙길 수 있다." },
-  { need: ["깨진 랜턴", "라이터"], make: "불 켜진 등불", icon: "깨진 랜턴", furn: true, line: "남은 심지에 불을 붙였다. 깨진 유리 사이로 빛이 샌다." },
+  { need: ["손전등", "건전지"], make: "켜지는 손전등", icon: "손전등", line: "건전지를 끼우자 불이 들어왔습니다. 밤길이 조금 덜 무섭습니다." },
+  { need: ["방수포", "밧줄"], make: "비가림막", icon: "방수포", furn: true, line: "방수포를 밧줄로 당겨 맸습니다. 이제 비가 와도 불을 지킬 수 있습니다." },
+  { need: ["드럼통", "철망"], make: "화로", icon: "드럼통", furn: true, line: "드럼통 위에 철망을 얹었습니다. 오뎅탕을 끓일 자리가 생겼습니다." },
+  { need: ["팔레트", "담요"], make: "잠자리", icon: "매트리스", furn: true, line: "팔레트 위에 담요를 깔았습니다. 바닥 냉기가 올라오지 않습니다." },
+  { need: ["카세트 플레이어", "카세트테이프", "건전지"], make: "음악이 나오는 카세트", icon: "카세트 플레이어", furn: true, line: "테이프를 감아 넣고 건전지를 끼웠습니다. 늘어진 소리가 벙커를 채웁니다." },
+  { need: ["자전거 바퀴", "팔레트"], make: "수레", icon: "외바퀴 수레", line: "팔레트에 바퀴를 달았습니다. 한 번에 더 많이 챙길 수 있습니다." },
+  { need: ["깨진 랜턴", "라이터"], make: "불 켜진 등불", icon: "깨진 랜턴", furn: true, line: "남은 심지에 불을 붙였습니다. 깨진 유리 사이로 빛이 샙니다." },
 ];
 const SLOTS = [[1.6, 1.4], [3.6, 1.2], [5.6, 1.2], [1.2, 3.6], [1.2, 5.6], [3.4, 3.4], [5.6, 3.4], [3.4, 5.6], [5.8, 5.6], [7, 2.4], [2.4, 7], [7, 7]];
 
@@ -75,7 +75,7 @@ export function onFind(spot, how, bonus = 0) {
   const d = cur(), id = String(spot.id);
   d.done.reported = d.done.reported || [];
   if (d.done.reported.includes(id)) return;
-  if (d.n.report >= 3) return D().toast("오늘 제보로 수색할 수 있는 곳(3곳)을 다 썼어요. 제보는 관리자에게 잘 갔어요.");
+  if (d.n.report >= 3) return D().toast("오늘 제보로 수색할 수 있는 곳(3곳)을 다 썼습니다. 제보는 관리자에게 잘 갔습니다.");
   d.n.report = (d.n.report || 0) + 1; d.done.reported.push(id); B.data = d;
   find(spot, bonus, bonus >= 3 ? "직접 가 본 베뉴 제보" : "제보한 베뉴 수색");
 }
@@ -88,17 +88,17 @@ function showFind() {
   $("#bkFindBody").innerHTML = `
     <p class="note" style="margin:0">${esc(p.why)} · 수색 d20: <b>${p.d20}</b>${p.bonus ? ` +${p.bonus}` : ""}</p>
     <div style="display:flex;gap:14px;align-items:center;margin:14px 0">${img(p.item, 64)}
-      <div><b style="font-size:17px">${esc(it.name)}</b> <span class="note">[${esc(p.item.state)}]</span><br><span>${esc(where)}에서 찾았다.</span><br><span class="note">${esc(it.line)}</span></div></div>
-    ${full ? `<p class="note">배낭이 꽉 찼어요(${cap()}칸). 대신 두고 갈 걸 고르거나, 이걸 두고 오세요.</p>
+      <div><b style="font-size:17px">${esc(it.name)}</b> <span class="note">[${esc(p.item.state)}]</span><br><span>${esc(where)}에서 찾았습니다.</span><br><span class="note">${esc(it.line)}</span></div></div>
+    ${full ? `<p class="note">배낭이 꽉 찼습니다(${cap()}칸). 대신 두고 갈 걸 고르거나, 이걸 두고 오십시오.</p>
       <div class="bk-bag">${B.data.bag.map((b) => `<button class="bk-slot" data-swap="${b.k}" type="button" title="${esc(info(b).name)} 두고 가기">${img(b)}<span>${esc(info(b).name)}</span></button>`).join("")}</div>` : ""}
     <div class="row" style="margin-top:14px">${full ? "" : `<button class="ptab" id="bkTake" type="button" aria-selected="true">배낭에 넣기</button>`}<button class="ptab" id="bkLeave" type="button">두고 오기</button></div>`;
   dlg.showModal();
   const done = (d, text) => { d.log.unshift({ at: stamp(), text }); B.pending = null; dlg.close(); save(d); };
-  const take = $("#bkTake"); if (take) take.onclick = () => { const d = cur(); d.bag.push(p.item); done(d, `${where}. ${josa(it.name, "을", "를")} 찾아 배낭에 넣었다.`); };
-  $("#bkLeave").onclick = () => { const d = cur(); leaveAt(d, p.spot, p.item); done(d, `${where}. ${josa(it.name, "을", "를")} 찾았지만 두고 왔다.`); };
+  const take = $("#bkTake"); if (take) take.onclick = () => { const d = cur(); d.bag.push(p.item); done(d, `${where}. ${josa(it.name, "을", "를")} 찾아 배낭에 넣었습니다.`); };
+  $("#bkLeave").onclick = () => { const d = cur(); leaveAt(d, p.spot, p.item); done(d, `${where}. ${josa(it.name, "을", "를")} 찾았지만 두고 왔습니다.`); };
   dlg.querySelectorAll("[data-swap]").forEach((b) => b.onclick = () => {
     const d = cur(), out = d.bag.find((x) => x.k === b.dataset.swap); d.bag = d.bag.filter((x) => x.k !== out.k); d.bag.push(p.item); leaveAt(d, p.spot, out);
-    done(d, `${where}. ${josa(it.name, "을", "를")} 챙기고 ${josa(info(out).name, "은", "는")} 두고 왔다.`);
+    done(d, `${where}. ${josa(it.name, "을", "를")} 챙기고 ${josa(info(out).name, "은", "는")} 두고 왔습니다.`);
   });
 }
 function leaveAt(d, spot, item) {
@@ -106,7 +106,7 @@ function leaveAt(d, spot, item) {
   if (!L) { L = { spot: spot.id, label: spot.label, lat: spot.lat, lon: spot.lon, items: [] }; d.left.push(L); }
   L.items.push(item);
 }
-// 탐험 카드에 "두고 온 것 챙기기"
+// 탐사 카드에 "두고 온 것 챙기기"
 export function cardExtra(s, box) {
   const L = (B.data?.left || []).find((x) => x.spot === String(s.id)); if (!L || !L.items.length) return;
   const { esc } = D(), el = document.createElement("div");
@@ -114,11 +114,11 @@ export function cardExtra(s, box) {
   el.innerHTML = `<span class="note">두고 온 것: ${L.items.map((i) => esc(info(i).name)).join(", ")}</span><button class="btn sm" type="button">챙기기</button>`;
   el.querySelector("button").onclick = () => {
     const d = cur(), Lx = d.left.find((x) => x.spot === L.spot), room = cap() - d.bag.length;
-    if (room <= 0) return D().toast("배낭이 꽉 찼어요. 벙커에 내려놓고 다시 와요.");
+    if (room <= 0) return D().toast("배낭이 꽉 찼습니다. 벙커에 내려놓고 다시 옵니다.");
     const got = Lx.items.splice(0, room); d.bag.push(...got); if (!Lx.items.length) d.left = d.left.filter((x) => x !== Lx);
     const nm = got.map((g) => info(g).name).join(", ");
-    d.log.unshift({ at: stamp(), text: `${Lx.label}에 다시 갔다. 두고 온 ${josa(nm, "을", "를")} 챙겼다.` });
-    save(d); D().toast(`${got.length}개를 배낭에 넣었어요.`); el.remove();
+    d.log.unshift({ at: stamp(), text: `${Lx.label}에 다시 갔습니다. 두고 온 ${josa(nm, "을", "를")} 챙겼습니다.` });
+    save(d); D().toast(`${got.length}개를 배낭에 넣었습니다.`); el.remove();
   };
   box.appendChild(el);
 }
@@ -136,7 +136,7 @@ function roomSVG(d) {
   for (const [[x, y], i] of order) {
     const k = d.placed[i], it = k && all.find((z) => z.k === k), [px, py] = P(x, y, 0);
     if (it) r += `<g class="bk-placed" data-slot="${i}" style="cursor:pointer"><ellipse cx="${px}" cy="${py}" rx="26" ry="9" fill="#0005"/><image href="items/${(it.made ? BY_NAME[it.icon] : BY_ID[it.id]).id}.png" x="${px - 32}" y="${py - 60}" width="64" height="64" style="image-rendering:pixelated"/></g>`;
-    else if (B.sel) r += `<g class="bk-empty" data-slot="${i}" style="cursor:pointer"><ellipse cx="${px}" cy="${py}" rx="26" ry="12" fill="#ff7a3d22" stroke="#ff7a3d" stroke-dasharray="3 3"/></g>`;
+    else if (B.sel) r += `<g class="bk-empty" data-slot="${i}" style="cursor:pointer"><ellipse cx="${px}" cy="${py}" rx="26" ry="12" fill="#7CFF6A22" stroke="#7CFF6A" stroke-dasharray="3 3"/></g>`;
   }
   return `<svg viewBox="0 0 580 470" style="width:100%;max-width:640px;display:block;margin:auto">${r}</svg>`;
 }
@@ -151,18 +151,18 @@ export function render() {
     ${pr.bio ? `<p style="margin-top:10px">&gt; ${esc(pr.bio)}</p>` : ""}`;
   $("#bkRoom").innerHTML = roomSVG(d);
   const selIt = B.sel && d.stash.find((x) => x.k === B.sel);
-  $("#bkHint").textContent = selIt ? `${josa(info(selIt).name, "을", "를")} 놓을 자리를 방에서 고르세요(주황 점선).` : "보관함에서 '놓기'를 누르면 방에 둘 수 있어요. 방에 놓인 물건을 누르면 다시 치워요.";
+  $("#bkHint").textContent = selIt ? `${josa(info(selIt).name, "을", "를")} 놓을 자리를 방에서 고르십시오(주황 점선).` : "보관함에서 '놓기'를 누르면 방에 둘 수 있습니다. 방에 놓인 물건을 누르면 다시 치웁니다.";
   const slot = (it, btns) => `<div class="bk-item">${img(it, 40)}<div><b>${esc(info(it).name)}</b> <span class="note">[${esc(it.state || "")}]</span><br><span class="note">${esc(info(it).line)}</span></div><div class="bk-act">${btns}</div></div>`;
-  $("#bkBag").innerHTML = d.bag.length ? d.bag.map((it) => slot(it, "")).join("") : `<p class="note">배낭이 비었어요. 탐험에서 장소를 답사(로드뷰)하고 제보하면 그 베뉴에서 물건을 발견해요.</p>`;
+  $("#bkBag").innerHTML = d.bag.length ? d.bag.map((it) => slot(it, "")).join("") : `<p class="note">배낭이 비었습니다. 탐사에서 장소를 답사(로드뷰)하고 제보하면 그 베뉴에서 물건을 발견합니다.</p>`;
   $("#bkDrop").hidden = !d.bag.length;
   const placedKs = new Set(Object.values(d.placed));
-  $("#bkStash").innerHTML = d.stash.length ? d.stash.map((it) => slot(it, info(it).furn ? (placedKs.has(it.k) ? `<span class="note">방에 있음</span>` : `<button class="btn sm" data-place="${it.k}" type="button">놓기</button>`) : "")).join("") : `<p class="note">아직 벙커에 들여놓은 물건이 없어요.</p>`;
+  $("#bkStash").innerHTML = d.stash.length ? d.stash.map((it) => slot(it, info(it).furn ? (placedKs.has(it.k) ? `<span class="note">방에 있음</span>` : `<button class="btn sm" data-place="${it.k}" type="button">놓기</button>`) : "")).join("") : `<p class="note">아직 벙커에 들여놓은 물건이 없습니다.</p>`;
   // 만들기
   const have = [...d.stash, ...d.bag], names = have.map((x) => info(x).name);
   const ok = RECIPES.filter((r) => r.need.every((n) => names.includes(n)));
-  $("#bkMake").innerHTML = ok.length ? ok.map((r, i) => `<div class="bk-item">${img({ made: 1, icon: r.icon }, 40)}<div><b>${esc(r.make)}</b><br><span class="note">${esc(r.need.join(" + "))}</span></div><div class="bk-act"><button class="btn sm" data-make="${RECIPES.indexOf(r)}" type="button">만들기</button></div></div>`).join("") : `<p class="note">지금 가진 것으로 만들 수 있는 게 없어요. 물건 설명을 잘 읽어 보세요. 힌트가 숨어 있어요.</p>`;
-  $("#bkLeft").innerHTML = d.left.length ? d.left.map((L) => `<li>${esc(L.label)} — ${L.items.map((i) => esc(info(i).name)).join(", ")}</li>`).join("") + `<li class="note">탐험에서 그 장소를 다시 찾아 카드를 열면 챙길 수 있어요.</li>` : `<li class="note">두고 온 것이 없어요.</li>`;
-  $("#bkLog").innerHTML = d.log.length ? d.log.slice(0, 30).map((l) => `<tr><td class="note" style="white-space:nowrap">${esc(l.at)}</td><td>${esc(l.text)}</td></tr>`).join("") : `<tr><td class="note">아직 기록이 없어요.</td></tr>`;
+  $("#bkMake").innerHTML = ok.length ? ok.map((r, i) => `<div class="bk-item">${img({ made: 1, icon: r.icon }, 40)}<div><b>${esc(r.make)}</b><br><span class="note">${esc(r.need.join(" + "))}</span></div><div class="bk-act"><button class="btn sm" data-make="${RECIPES.indexOf(r)}" type="button">만들기</button></div></div>`).join("") : `<p class="note">지금 가진 것으로 만들 수 있는 게 없습니다. 물건 설명을 잘 읽어 보십시오. 힌트가 숨어 있습니다.</p>`;
+  $("#bkLeft").innerHTML = d.left.length ? d.left.map((L) => `<li>${esc(L.label)} — ${L.items.map((i) => esc(info(i).name)).join(", ")}</li>`).join("") + `<li class="note">탐사에서 그 장소를 다시 찾아 카드를 열면 챙길 수 있습니다.</li>` : `<li class="note">두고 온 것이 없습니다.</li>`;
+  $("#bkLog").innerHTML = d.log.length ? d.log.slice(0, 30).map((l) => `<tr><td class="note" style="white-space:nowrap">${esc(l.at)}</td><td>${esc(l.text)}</td></tr>`).join("") : `<tr><td class="note">아직 기록이 없습니다.</td></tr>`;
   wire();
 }
 function wire() {
@@ -176,9 +176,9 @@ function wire() {
       for (const list of ["stash", "bag"]) { const i = d[list].findIndex((x) => info(x).name === n); if (i >= 0) { const k = d[list][i].k; d[list].splice(i, 1); for (const s in d.placed) if (d.placed[s] === k) delete d.placed[s]; break; } }
     }
     d.stash.push({ k: uid(), made: true, name: r.make, icon: r.icon, furn: !!r.furn, line: r.line, state: "멀쩡함" });
-    d.log.unshift({ at: stamp(), text: r.line }); save(d); D().toast(`${josa(r.make, "을", "를")} 만들었어요.`);
+    d.log.unshift({ at: stamp(), text: r.line }); save(d); D().toast(`${josa(r.make, "을", "를")} 만들었습니다.`);
   });
-  $("#bkDrop").onclick = () => { const d = cur(); const n = d.bag.length; d.stash.push(...d.bag); d.bag = []; d.log.unshift({ at: stamp(), text: `벙커로 돌아와 배낭에서 ${n}개를 내려놓았다.` }); save(d); };
+  $("#bkDrop").onclick = () => { const d = cur(); const n = d.bag.length; d.stash.push(...d.bag); d.bag = []; d.log.unshift({ at: stamp(), text: `벙커로 돌아와 배낭에서 ${n}개를 내려놓았습니다.` }); save(d); };
 }
 
 /* ───── 시작·정지 ───── */

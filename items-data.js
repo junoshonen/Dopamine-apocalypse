@@ -7,7 +7,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "교각 틈에 끼어 있던 손전등. 전구는 멀쩡하다. 건전지만 있으면 켜질 것 같다."
+"line": "교각 틈에 끼어 있던 손전등. 전구는 멀쩡합니다. 건전지만 있으면 켜질 것 같습니다."
 },
 {
 "id": "002",
@@ -16,7 +16,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "포장도 안 뜯은 건전지 두 개. 아직 힘이 남아 있다."
+"line": "포장도 안 뜯은 건전지 두 개. 아직 힘이 남아 있습니다."
 },
 {
 "id": "003",
@@ -25,7 +25,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "접힌 파란 방수포. 귀퉁이 고리가 두 개 살아 있다. 밧줄만 있으면 비를 막을 수 있겠다."
+"line": "접힌 파란 방수포. 귀퉁이 고리가 두 개 살아 있습니다. 밧줄만 있으면 비를 막을 수 있겠습니다."
 },
 {
 "id": "004",
@@ -34,7 +34,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "누군가 덮고 자던 담요. 해진 곳이 있지만 따뜻하다."
+"line": "누군가 덮고 자던 담요. 해진 곳이 있지만 따뜻합니다."
 },
 {
 "id": "005",
@@ -43,7 +43,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "둘둘 말린 전선 뭉치. 어딘가에 쓸 데가 있을 것이다."
+"line": "둘둘 말린 전선 뭉치. 어딘가에 쓸 데가 있을 것입니다."
 },
 {
 "id": "006",
@@ -52,7 +52,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "녹슨 쇳조각 몇 개. 무게만 나간다."
+"line": "녹슨 쇳조각 몇 개. 무게만 나갑니다."
 },
 {
 "id": "007",
@@ -61,7 +61,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "흔들면 아직 달그락 소리가 난다. 벽에 남길 말이 있다면."
+"line": "흔들면 아직 달그락 소리가 납니다. 벽에 남길 말이 있다면."
 },
 {
 "id": "008",
@@ -70,7 +70,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "금이 간 손거울. 깨진 틈으로 내 얼굴이 두 개 보인다."
+"line": "금이 간 손거울. 깨진 틈으로 내 얼굴이 두 개 보입니다."
 },
 {
 "id": "009",
@@ -79,7 +79,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "살이 하나 부러진 우산. 그래도 펴진다."
+"line": "살이 하나 부러진 우산. 그래도 펴집니다."
 },
 {
 "id": "010",
@@ -88,7 +88,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "납작하게 접힌 상자. 바닥에 깔면 냉기가 덜 올라온다."
+"line": "납작하게 접힌 상자. 바닥에 깔면 냉기가 덜 올라옵니다."
 },
 {
 "id": "011",
@@ -97,7 +97,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "반쯤 남은 물. 뚜껑은 꽉 닫혀 있다."
+"line": "반쯤 남은 물. 뚜껑은 꽉 닫혀 있습니다."
 },
 {
 "id": "012",
@@ -106,7 +106,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "일회용 라이터. 몇 번은 더 켜질 것 같다."
+"line": "일회용 라이터. 몇 번은 더 켜질 것 같습니다."
 },
 {
 "id": "013",
@@ -115,7 +115,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "젖었다 마른 냄새가 나는 밧줄. 무엇이든 묶을 수 있다."
+"line": "젖었다 마른 냄새가 나는 밧줄. 무엇이든 묶을 수 있습니다."
 },
 {
 "id": "014",
@@ -124,7 +124,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "엉킨 그물 더미. 풀어 보면 쓸 만하다."
+"line": "엉킨 그물 더미. 풀어 보면 쓸 만합니다."
 },
 {
 "id": "015",
@@ -133,7 +133,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "색 바랜 주황 부표. 파도에 밀려 둑까지 올라왔다."
+"line": "색 바랜 주황 부표. 파도에 밀려 둑까지 올라왔습니다."
 },
 {
 "id": "016",
@@ -142,7 +142,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "뚜껑이 잘 닫히는 아이스박스. 안은 비어 있다."
+"line": "뚜껑이 잘 닫히는 아이스박스. 안은 비어 있습니다."
 },
 {
 "id": "017",
@@ -151,7 +151,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "릴이 달린 낚싯대. 줄은 아직 감겨 있다."
+"line": "릴이 달린 낚싯대. 줄은 아직 감겨 있습니다."
 },
 {
 "id": "018",
@@ -160,7 +160,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "한 켤레가 다 남은 고무장화. 진흙길에 딱이다."
+"line": "한 켤레가 다 남은 고무장화. 진흙길에 딱입니다."
 },
 {
 "id": "019",
@@ -169,7 +169,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "바랜 구명조끼. 끈은 아직 튼튼하다."
+"line": "바랜 구명조끼. 끈은 아직 튼튼합니다."
 },
 {
 "id": "020",
@@ -178,7 +178,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "묶인 소금 포대. 굳었지만 깨면 쓸 수 있다."
+"line": "묶인 소금 포대. 굳었지만 깨면 쓸 수 있습니다."
 },
 {
 "id": "021",
@@ -196,7 +196,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "유리가 깨진 등불. 심지는 남아 있다."
+"line": "유리가 깨진 등불. 심지는 남아 있습니다."
 },
 {
 "id": "023",
@@ -205,7 +205,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "빨간 칠이 벗겨진 쇠지렛대. 잠긴 문 앞에서 믿음직하다."
+"line": "빨간 칠이 벗겨진 쇠지렛대. 잠긴 문 앞에서 믿음직합니다."
 },
 {
 "id": "024",
@@ -214,7 +214,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "긁힌 안전모. 머리 하나는 지켜 준다."
+"line": "긁힌 안전모. 머리 하나는 지켜 줍니다."
 },
 {
 "id": "025",
@@ -232,7 +232,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "묶어 둔 장작. 하룻밤 불은 충분하다."
+"line": "묶어 둔 장작. 하룻밤 불은 충분합니다."
 },
 {
 "id": "027",
@@ -241,7 +241,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": false,
 "wear": false,
-"line": "누가 두고 간 등산 배낭. 이거면 더 많이 챙길 수 있다."
+"line": "누가 두고 간 등산 배낭. 이거면 더 많이 챙길 수 있습니다."
 },
 {
 "id": "028",
@@ -250,7 +250,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "돌돌 말린 침낭. 지퍼가 끝까지 올라간다."
+"line": "돌돌 말린 침낭. 지퍼가 끝까지 올라갑니다."
 },
 {
 "id": "029",
@@ -259,7 +259,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "찌그러진 코펠 한 벌. 오뎅탕 정도는 끓일 수 있다."
+"line": "찌그러진 코펠 한 벌. 오뎅탕 정도는 끓일 수 있습니다."
 },
 {
 "id": "030",
@@ -277,7 +277,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "흔들어 보니 반쯤 차 있다."
+"line": "흔들어 보니 반쯤 차 있습니다."
 },
 {
 "id": "032",
@@ -286,7 +286,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "놋쇠 나침반. 바늘은 아직 북쪽을 안다."
+"line": "놋쇠 나침반. 바늘은 아직 북쪽을 압니다."
 },
 {
 "id": "033",
@@ -295,7 +295,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": false,
 "wear": false,
-"line": "배터리 칸이 빈 무전기. 채널 다이얼은 돌아간다."
+"line": "배터리 칸이 빈 무전기. 채널 다이얼은 돌아갑니다."
 },
 {
 "id": "034",
@@ -304,7 +304,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "접힌 자국이 닳은 지도. 누군가 빨간 선을 그어 두었다."
+"line": "접힌 자국이 닳은 지도. 누군가 빨간 선을 그어 두었습니다."
 },
 {
 "id": "035",
@@ -322,7 +322,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "라벨이 지워진 테이프. 무엇이 녹음돼 있는지는 들어 봐야 안다."
+"line": "라벨이 지워진 테이프. 무엇이 녹음돼 있는지는 들어 봐야 압니다."
 },
 {
 "id": "037",
@@ -331,7 +331,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "건전지 칸이 녹슨 라디오. 다이얼은 부드럽게 돈다."
+"line": "건전지 칸이 녹슨 라디오. 다이얼은 부드럽게 돕니다."
 },
 {
 "id": "038",
@@ -349,7 +349,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "다이얼이 걸리는 옛 전화기. 아무 데도 연결되지 않는다."
+"line": "다이얼이 걸리는 옛 전화기. 아무 데도 연결되지 않습니다."
 },
 {
 "id": "040",
@@ -358,7 +358,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "화면이 검은 작은 TV. 켜 본 사람은 없다."
+"line": "화면이 검은 작은 TV. 켜 본 사람은 없습니다."
 },
 {
 "id": "041",
@@ -376,7 +376,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "떼어 낸 스피커 알맹이. 콘은 찢어지지 않았다."
+"line": "떼어 낸 스피커 알맹이. 콘은 찢어지지 않았습니다."
 },
 {
 "id": "043",
@@ -394,7 +394,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "무엇의 리모컨인지 모르겠다."
+"line": "무엇의 리모컨인지 모르겠습니다."
 },
 {
 "id": "045",
@@ -412,7 +412,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "등받이가 휜 철제 의자. 앉을 수는 있다."
+"line": "등받이가 휜 철제 의자. 앉을 수는 있습니다."
 },
 {
 "id": "047",
@@ -421,7 +421,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "나무 팔레트. 바닥에서 한 뼘 띄워 준다."
+"line": "나무 팔레트. 바닥에서 한 뼘 띄워 줍니다."
 },
 {
 "id": "048",
@@ -430,7 +430,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "속이 빈 드럼통. 철망만 있으면 화로가 된다."
+"line": "속이 빈 드럼통. 철망만 있으면 화로가 됩니다."
 },
 {
 "id": "049",
@@ -484,7 +484,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "감긴 연장선 릴. 꽤 멀리까지 닿는다."
+"line": "감긴 연장선 릴. 꽤 멀리까지 닿습니다."
 },
 {
 "id": "055",
@@ -493,7 +493,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "반쯤 남은 덕트테이프. 무엇이든 붙인다."
+"line": "반쯤 남은 덕트테이프. 무엇이든 붙입니다."
 },
 {
 "id": "056",
@@ -511,7 +511,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "접이식 사다리. 다리 하나가 조금 짧다."
+"line": "접이식 사다리. 다리 하나가 조금 짧습니다."
 },
 {
 "id": "058",
@@ -520,7 +520,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "외바퀴 수레. 이거면 한 번에 많이 옮긴다."
+"line": "외바퀴 수레. 이거면 한 번에 많이 옮깁니다."
 },
 {
 "id": "059",
@@ -529,7 +529,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "무거운 자동차 배터리. 전기가 조금 남아 있다."
+"line": "무거운 자동차 배터리. 전기가 조금 남아 있습니다."
 },
 {
 "id": "060",
@@ -565,7 +565,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "기름통. 바닥에 조금 남아 있다. 발전기를 돌릴 만큼은 될까."
+"line": "기름통. 바닥에 조금 남아 있습니다. 발전기를 돌릴 만큼은 될까."
 },
 {
 "id": "064",
@@ -592,7 +592,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "압력 바늘이 초록색에 있다."
+"line": "압력 바늘이 초록색에 있습니다."
 },
 {
 "id": "067",
@@ -610,7 +610,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "누렇게 바랜 서류철. 숫자만 빼곡하다."
+"line": "누렇게 바랜 서류철. 숫자만 빼곡합니다."
 },
 {
 "id": "069",
@@ -646,7 +646,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "멈춘 벽시계. 멈춘 시각이 마음에 걸린다."
+"line": "멈춘 벽시계. 멈춘 시각이 마음에 걸립니다."
 },
 {
 "id": "073",
@@ -655,7 +655,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "말라 버린 화분. 흙은 아직 쓸 만하다."
+"line": "말라 버린 화분. 흙은 아직 쓸 만합니다."
 },
 {
 "id": "074",
@@ -673,7 +673,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "버튼을 누르면 지직거린다."
+"line": "버튼을 누르면 지직거립니다."
 },
 {
 "id": "076",
@@ -691,7 +691,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": true,
 "wear": false,
-"line": "사무실 구석에 덮여 있던 발전기. 기름만 구하면 불을 켤 수 있다."
+"line": "사무실 구석에 덮여 있던 발전기. 기름만 구하면 불을 켤 수 있습니다."
 },
 {
 "id": "078",
@@ -700,7 +700,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "녹슨 철제 사물함. 문 하나는 잠겨 있다."
+"line": "녹슨 철제 사물함. 문 하나는 잠겨 있습니다."
 },
 {
 "id": "079",
@@ -772,7 +772,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "굳지 않은 페인트가 남아 있다."
+"line": "굳지 않은 페인트가 남아 있습니다."
 },
 {
 "id": "087",
@@ -808,7 +808,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "이름이 지워진 알약 포장. 먹지는 않는 게 좋겠다."
+"line": "이름이 지워진 알약 포장. 먹지는 않는 게 좋겠습니다."
 },
 {
 "id": "091",
@@ -853,7 +853,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "유통기한은 모르지만 뚜껑은 멀쩡하다."
+"line": "유통기한은 모르지만 뚜껑은 멀쩡합니다."
 },
 {
 "id": "096",
@@ -880,7 +880,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": true,
 "wear": false,
-"line": "묶인 쌀 포대. 쥐가 먼저 다녀가지는 않았다."
+"line": "묶인 쌀 포대. 쥐가 먼저 다녀가지는 않았습니다."
 },
 {
 "id": "099",
@@ -889,7 +889,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": false,
-"line": "커피믹스 몇 봉. 이것만으로도 아침이 된다."
+"line": "커피믹스 몇 봉. 이것만으로도 아침이 됩니다."
 },
 {
 "id": "100",
@@ -907,7 +907,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "찢어진 장바구니. 그래도 조금은 더 들 수 있다."
+"line": "찢어진 장바구니. 그래도 조금은 더 들 수 있습니다."
 },
 {
 "id": "102",
@@ -916,7 +916,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "바퀴가 잘 구르는 카트. 끌고 다니기엔 시끄럽다."
+"line": "바퀴가 잘 구르는 카트. 끌고 다니기엔 시끄럽습니다."
 },
 {
 "id": "103",
@@ -925,7 +925,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": false,
-"line": "재킷이 바랜 LP. 판에는 흠집이 없다."
+"line": "재킷이 바랜 LP. 판에는 흠집이 없습니다."
 },
 {
 "id": "104",
@@ -934,7 +934,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": true,
 "wear": false,
-"line": "먼지 덮인 턴테이블. 바늘이 살아 있다."
+"line": "먼지 덮인 턴테이블. 바늘이 살아 있습니다."
 },
 {
 "id": "105",
@@ -961,7 +961,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": true,
 "wear": false,
-"line": "무거운 파워 앰프. 소리를 멀리 보낼 수 있다."
+"line": "무거운 파워 앰프. 소리를 멀리 보낼 수 있습니다."
 },
 {
 "id": "108",
@@ -979,7 +979,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "빨간 경광등. 돌아가면 눈이 아프다."
+"line": "빨간 경광등. 돌아가면 눈이 아픕니다."
 },
 {
 "id": "110",
@@ -988,7 +988,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": true,
 "wear": false,
-"line": "작은 미러볼. 빛 한 줄기만 있어도 방이 춤춘다."
+"line": "작은 미러볼. 빛 한 줄기만 있어도 방이 춤춥니다."
 },
 {
 "id": "111",
@@ -1006,7 +1006,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": true,
 "wear": false,
-"line": "사람 키만 한 스피커. 혼자 들기엔 버겁다."
+"line": "사람 키만 한 스피커. 혼자 들기엔 버겁습니다."
 },
 {
 "id": "113",
@@ -1015,7 +1015,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": true,
-"line": "모자가 달린 후드. 밤바람을 막아 준다."
+"line": "모자가 달린 후드. 밤바람을 막아 줍니다."
 },
 {
 "id": "114",
@@ -1060,7 +1060,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": false,
 "wear": true,
-"line": "초록 판초. 배낭까지 덮는다."
+"line": "초록 판초. 배낭까지 덮습니다."
 },
 {
 "id": "119",
@@ -1087,7 +1087,7 @@ export const ITEMS = [
 "tier": 1,
 "furn": false,
 "wear": true,
-"line": "접힌 반다나. 얼굴을 가리기 좋다."
+"line": "접힌 반다나. 얼굴을 가리기 좋습니다."
 },
 {
 "id": "122",
@@ -1096,7 +1096,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": false,
 "wear": true,
-"line": "밤 답사가 잦은 대원에게 어울린다."
+"line": "밤 답사가 잦은 대원에게 어울립니다."
 },
 {
 "id": "123",
@@ -1132,7 +1132,7 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "철제 선반 하나. 물건을 올려 둘 곳이 생긴다."
+"line": "철제 선반 하나. 물건을 올려 둘 곳이 생깁니다."
 },
 {
 "id": "127",
@@ -1150,7 +1150,7 @@ export const ITEMS = [
 "tier": 3,
 "furn": true,
 "wear": false,
-"line": "솜이 빠진 2인 소파. 그래도 앉으면 내 집 같다."
+"line": "솜이 빠진 2인 소파. 그래도 앉으면 내 집 같습니다."
 },
 {
 "id": "129",
@@ -1159,6 +1159,6 @@ export const ITEMS = [
 "tier": 2,
 "furn": true,
 "wear": false,
-"line": "건전지로 켜지는 랜턴. 벙커의 밤을 밝힌다."
+"line": "건전지로 켜지는 랜턴. 벙커의 밤을 밝힙니다."
 }
 ];

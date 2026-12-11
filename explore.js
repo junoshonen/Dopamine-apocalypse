@@ -1,5 +1,5 @@
-// 탐험 탭: 탐색 요청(조건 입력) → 외부 에이전트가 찾아서 보냄 → 레이더·지도에 표시
-// app.js가 window.DA = { S, toast, esc, fmt, login } 를 넘겨 준다.
+// 탐사 탭: 탐색 요청(조건 입력) → 외부 에이전트가 찾아서 보냄 → 레이더·지도에 표시
+// app.js가 window.DA = { S, toast, esc, fmt, login } 를 넘겨 줍니다.
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
 const KINDS = { bridge: "다리 밑", abandoned: "폐시설", open: "나대지·공터" };
@@ -78,7 +78,7 @@ function drawRadar() {
   g += `<g id="sweepArm"><path d="M${C},${cy} L${C},${cy - Rr} A${Rr},${Rr} 0 0,1 ${C + Rr * Math.sin(rad(28))},${cy - Rr * Math.cos(rad(28))} Z" fill="url(#sweep)" transform="rotate(-28 ${C} ${cy})"/><line x1="${C}" y1="${cy}" x2="${C}" y2="${cy - Rr}" stroke="#f4f4f2" stroke-width="3"/></g>`;
   for (const o of list) {
     const r = Rr * o.d / (X.radiusKm * 1000), x = C + r * Math.sin(rad(o.b)), y = cy - r * Math.cos(rad(o.b)), grp = kindGroup(o.s.kind);
-    const col = o.s.status === "거점확정" ? "#ff7a3d" : "#f4f4f2";
+    const col = o.s.status === "거점확정" ? "#7CFF6A" : "#f4f4f2";
     g += `<g class="blip" data-id="${D().esc(o.s._doc)}" tabindex="0" role="button" aria-label="${D().esc(o.s.name || KINDS[grp])} ${km(o.d)}" style="cursor:pointer">
       <circle cx="${x}" cy="${y}" r="16" fill="transparent"/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
   }
@@ -90,7 +90,7 @@ function drawRadar() {
     b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
   });
   const near = list.slice().sort((a, b) => a.d - b.d)[0];
-  $("#radarRead").textContent = !X.center ? "중심을 고르면 레이더가 돌아요." :
+  $("#radarRead").textContent = !X.center ? "중심을 고르면 레이더가 돕니다." :
     `${X.centerLabel} · 반경 ${X.radiusKm}km · 블립 ${list.length}개${near ? ` · 가장 가까운 곳 ${km(near.d)}` : ""}`;
 }
 function spin(now) {
@@ -166,53 +166,53 @@ function openCard(docId) {
       <tr><th>찾은 사람</th><td>${esc((s.finders || [s.finder]).join(", "))}${s.found_by ? ` · ${esc(s.found_by)}` : ""}</td></tr>
     </tbody></table>
     <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">카카오 로드뷰</a></div>
-    <p class="note">사유지·공공부지일 수 있어요. 들어가기 전에 출입 허가를 꼭 확인하세요.</p>
-    ${s.temp ? `<div class="row"><button class="btn" id="spSave" type="button">내 목록에 저장</button><span class="note">저장하면 상태를 바꾸고 답사 기록을 남기고 대원들과 공유할 수 있어요.</span></div>` : ""}
+    <p class="note">사유지·공공부지일 수 있습니다. 들어가기 전에 출입 허가를 꼭 확인하십시오.</p>
+    ${s.temp ? `<div class="row"><button class="btn" id="spSave" type="button">내 목록에 저장</button><span class="note">저장하면 상태를 바꾸고 답사 기록을 남기고 대원들과 공유할 수 있습니다.</span></div>` : ""}
     <div class="row"${s.temp ? " hidden" : ""}>${s.owner === D().S.user?.uid ? `<button class="btn sm" id="spShare" type="button">${s.shared ? "공유 끄기 (나만 보기)" : "대원들과 공유"}</button>` : ""}<span class="note">${s.shared ? `대원들과 공유됨 · ${esc(s.ownerName || "")}` : "나만 보는 탐색 결과"}</span></div>
     <div${s.temp ? " hidden" : ""}><label class="note" for="spStatus">상태</label>
     <select id="spStatus" style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px">${STATUSES.map((x) => `<option${x === s.status ? " selected" : ""}>${x}</option>`).join("")}</select>
     <h3 style="margin-top:14px">답사 기록</h3>
-    <ul class="users">${(s.notes || []).map((n) => `<li style="display:block">${esc(typeof n === "string" ? n : n.text)}<br><span class="note">${esc(n.by || "")} ${esc(n.at || "")}</span></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`}</ul>
+    <ul class="users">${(s.notes || []).map((n) => `<li style="display:block">${esc(typeof n === "string" ? n : n.text)}<br><span class="note">${esc(n.by || "")} ${esc(n.at || "")}</span></li>`).join("") || `<li class="note">아직 기록이 없습니다.</li>`}</ul>
     <div class="row"><input id="spNote" placeholder="예) 11/30 답사, 진입로 비포장, 울타리 없음" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spNoteBtn" type="button">남기기</button></div></div>`;
   if (s.temp) {
     $("#spSave").onclick = async () => {
       const u = D().S.user, { _doc, temp, finders, ...sp } = s;
-      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐험 탭 탐색" }]); D().toast("내 목록에 저장했어요."); }
+      try { await mergeSpots([{ ...sp, finder: (D().S.profile?.nick || u.displayName || u.email), found_by: "탐사 탭 탐색" }]); D().toast("내 목록에 저장했습니다."); }
       catch (e) { D().toast("저장 실패: " + (e.code || e.message)); }
     };
   }
   const ref = () => D().S.fb.doc(D().S.fb.db, "spots", s._doc);
   const sh = s.temp ? null : $("#spShare");
-  if (sh) sh.onclick = () => { const on = !s.shared; D().S.fb.updateDoc(ref(), { shared: on }).then(() => { D().toast(on ? "대원들과 공유했어요." : "나만 보도록 바꿨어요."); }, (er) => D().toast("실패: " + er.code)); };
-  if (!s.temp) $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨어요."), (er) => D().toast("실패: " + er.code));
+  if (sh) sh.onclick = () => { const on = !s.shared; D().S.fb.updateDoc(ref(), { shared: on }).then(() => { D().toast(on ? "대원들과 공유했습니다." : "나만 보도록 바꿨습니다."); }, (er) => D().toast("실패: " + er.code)); };
+  if (!s.temp) $("#spStatus").onchange = (e) => D().S.fb.updateDoc(ref(), { status: e.target.value }).then(() => D().toast("상태를 바꿨습니다."), (er) => D().toast("실패: " + er.code));
   if (!s.temp) $("#spNoteBtn").onclick = () => {
     const t = $("#spNote").value.trim(); if (!t) return;
     const u = D().S.user;
     D().S.fb.updateDoc(ref(), { notes: D().S.fb.arrayUnion({ text: t, by: (D().S.profile?.nick || u.displayName || u.email), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") }) })
-      .then(() => D().toast("기록을 남겼어요."), (er) => D().toast("실패: " + er.code));
+      .then(() => D().toast("기록을 남겼습니다."), (er) => D().toast("실패: " + er.code));
   };
   // 답사(로드뷰 확인) → 제보(관리자에게 발송)
   const rep = document.createElement("div"), sid = String(s.id), seen = X.visited.has(sid), sent = X.reported.has(sid);
   rep.className = "win pad"; rep.style.marginTop = "12px";
   rep.innerHTML = `<h3 style="margin-top:0">답사와 제보</h3>
-    <p class="note">① <b>답사</b>로 로드뷰를 직접 확인하고 ② 쓸 만하면 <b>제보</b>로 관리자에게 보내요. 제보한 곳에서만 물건을 발견해요.</p>
+    <p class="note">① <b>답사</b>로 로드뷰를 직접 확인하고 ② 쓸 만하면 <b>제보</b>로 관리자에게 보냅니다. 제보한 곳에서만 물건을 발견합니다.</p>
     <div class="row"><a class="btn sm" id="spVisit" href="${esc(rv)}" target="_blank" rel="noopener">${seen ? "답사함 ✓" : "답사 (로드뷰 보기)"}</a></div>
     <div class="row" style="margin-top:8px"${seen && !sent ? "" : " hidden"} id="spRepRow"><input id="spRepMemo" maxlength="300" placeholder="왜 좋은지 한 줄 (예: 진입로 넓고 주변에 집 없음)" style="flex:1;background:#111214;border:2px solid var(--mid);padding:8px;font-size:16px"><button class="btn sm" id="spRep" type="button">제보</button></div>
-    <p class="note" id="spRepDone"${sent ? "" : " hidden"}>제보했어요. 관리자가 원탁 제보함에서 확인해요.</p>`;
+    <p class="note" id="spRepDone"${sent ? "" : " hidden"}>제보했습니다. 관리자가 원탁 제보함에서 확인합니다.</p>`;
   box.appendChild(rep);
   $("#spVisit").addEventListener("click", () => {
     X.visited.add(sid); try { localStorage.setItem("da-visited", JSON.stringify([...X.visited].slice(-300))); } catch {}
     $("#spVisit").textContent = "답사함 ✓"; if (!X.reported.has(sid)) $("#spRepRow").hidden = false;
   });
   $("#spRep").onclick = async () => {
-    const { S } = D(), u = S.user; if (!u) return D().toast("제보는 구글로 등록한 대원만 할 수 있어요.");
+    const { S } = D(), u = S.user; if (!u) return D().toast("제보는 구글로 등록한 대원만 할 수 있습니다.");
     const memo = $("#spRepMemo").value.trim();
     const spot = Object.fromEntries(Object.entries({ id: sid, kind: s.kind, name: s.name || "", region: s.region || "", lat: s.lat, lon: s.lon, area_m2: s.area_m2 ?? null, road: s.road || "", road_dist_m: s.road_dist_m ?? null, near_res_m: s.near_res_bld_m ?? null, score: s.score ?? null }).filter(([, v]) => v !== undefined));
     $("#spRep").disabled = true;
     try {
       await S.fb.addDoc(S.fb.collection(S.fb.db, "reports"), { uid: u.uid, name: S.profile?.nick || u.displayName || "", spot, memo, status: "새 제보", at: S.fb.serverTimestamp() });
       X.reported.add(sid); try { localStorage.setItem("da-reported", JSON.stringify([...X.reported].slice(-300))); } catch {}
-      $("#spRepRow").hidden = true; $("#spRepDone").hidden = false; D().toast("관리자에게 제보했어요.");
+      $("#spRepRow").hidden = true; $("#spRepDone").hidden = false; D().toast("관리자에게 제보했습니다.");
       D().bunker?.onFind(s, "report");
     } catch (er) { $("#spRep").disabled = false; D().toast("제보 실패: " + (er.code || er.message)); }
   };
@@ -246,7 +246,7 @@ async function mergeSpots(items, shared = false, onStep) {
   for (let i = 0; i < items.length; i += 10) await Promise.all(items.slice(i, i + 10).map(one));
   return { added, updated };
 }
-// 에이전트 결과를 너그럽게 읽는다: {spots:[...]}도 받고, 빠진 칸은 채운다
+// 에이전트 결과를 너그럽게 읽는다: {spots:[...]}도 받고, 빠진 칸은 채웁니다
 function normalize(raw) {
   let arr = raw;
   if (!Array.isArray(arr) && arr && typeof arr === "object") arr = arr.spots || arr.items || arr.results || Object.values(arr).find(Array.isArray);
@@ -268,13 +268,13 @@ async function pullInbox(loud) {
   if (!X.adminOn || !X.token) return;
   const { db, collection, getDocs, deleteDoc } = D().S.fb;
   const q = await getDocs(collection(db, "spot_inbox", X.token, "items"));
-  if (q.empty) { if (loud) { D().toast("아직 들어온 결과가 없어요."); agSay("들어온 결과 없음. 에이전트가 지금 키로 보냈는지 확인하세요. 결과를 파일로 받았다면 아래 '결과 파일 직접 올리기'를 쓰세요."); } return; }
+  if (q.empty) { if (loud) { D().toast("아직 들어온 결과가 없습니다."); agSay("들어온 결과 없음. 에이전트가 지금 키로 보냈는지 확인하십시오. 결과를 파일로 받았다면 아래 '결과 파일 직접 올리기'를 쓰십시오."); } return; }
   const ok = [], bad = [];
   for (const d of q.docs) { const sp = d.data(), e = check(sp); (e ? bad : ok).push({ d, sp, e }); }
   agSay(`합치는 중… 0/${ok.length}`);
   const r = await mergeSpots(ok.map((x) => x.sp), true, (n, t) => agSay(`합치는 중… ${n}/${t}`));
   for (const x of [...ok, ...bad]) await deleteDoc(x.d.ref);
-  agSay(`합침 끝: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류 ${bad.length}건` : ""}. 대원 모두에게 공유됐어요.`);
+  agSay(`합침 끝: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류 ${bad.length}건` : ""}. 대원 모두에게 공유됐습니다.`);
   D().toast(`에이전트 결과 합침: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 버림 ${bad.length}건` : ""}`);
 }
 
@@ -297,7 +297,7 @@ const TILE_BASE = "https://raw.githubusercontent.com/junoshonen/Dopamine-apocaly
 async function tileIndex() {
   if (X.index) return X.index;
   const r = await fetch(TILE_BASE + "index.json", { cache: "no-cache" });
-  if (!r.ok) throw new Error("아직 전국 후보 파일이 준비되지 않았어요. 잠시 후 다시 해 보세요.");
+  if (!r.ok) throw new Error("아직 전국 후보 파일이 준비되지 않았습니다. 잠시 후 다시 해 보십시오.");
   X.index = await r.json(); X.index.set = new Set(X.index.tiles);
   $("#exBuilt").textContent = `전국 후보 ${X.index.count.toLocaleString()}곳 · ${X.index.built.slice(0, 10)} 기준 (매주 월요일 갱신)`;
   return X.index;
@@ -337,15 +337,15 @@ async function runSearch(f, c, label) {
 }
 async function search(useMe) {
   const { toast } = D(), f = readReqForm();
-  if (!D().S.user) { toast("탐색은 구글로 등록한 대원만 할 수 있어요. 오른쪽 위 '구글로 등록'을 눌러 주세요."); $("#exGate").classList.remove("blink"); void $("#exGate").offsetWidth; $("#exGate").classList.add("blink"); return; }
-  if (!f.kinds.length) return toast("종류를 하나 이상 골라 주세요.");
-  if (!useMe && !f.place) return toast("지역을 적거나 '내 위치에서 탐색'을 눌러 주세요.");
+  if (!D().S.user) { toast("탐색은 구글로 등록한 대원만 할 수 있습니다. 오른쪽 위 '구글로 등록'을 눌러 주십시오."); $("#exGate").classList.remove("blink"); void $("#exGate").offsetWidth; $("#exGate").classList.add("blink"); return; }
+  if (!f.kinds.length) return toast("종류를 하나 이상 골라 주십시오.");
+  if (!useMe && !f.place) return toast("지역을 적거나 '내 위치에서 탐색'을 눌러 주십시오.");
   const btns = [$("#rqSend"), $("#rqMe")]; btns.forEach((b) => b.disabled = true);
   $("#radarRead").textContent = "탐색 중… 띠… 띠…"; X.scanning = true;
   try {
     let c;
-    if (useMe) { try { c = await myPos(); } catch { throw new Error("위치를 못 읽었어요. 지역 이름으로 탐색해 주세요."); } }
-    else { c = await geocode(f.place); if (!c) throw new Error(`'${f.place}' 위치를 못 찾았어요. 다른 이름으로 적어 보세요.`); }
+    if (useMe) { try { c = await myPos(); } catch { throw new Error("위치를 못 읽었습니다. 지역 이름으로 탐색해 주십시오."); } }
+    else { c = await geocode(f.place); if (!c) throw new Error(`'${f.place}' 위치를 못 찾았습니다. 다른 이름으로 적어 보십시오.`); }
     const label = useMe ? "내 위치" : f.place;
     const res = await runSearch(f, c, label);
     X.filter.kinds = new Set(f.kinds); X.filter.minArea = 0; X.filter.status = "열린 곳"; X.filter.scope = "전체"; syncFilterUI();
@@ -354,7 +354,7 @@ async function search(useMe) {
     // 띠띠 하며 하나씩 나타나기
     const byNear = res.slice().sort((a, b) => dist(c, b) - dist(c, a));
     for (const r of byNear) { X.results.push(r); joinAll(); beep(dist(c, r) < f.radius_km * 333 ? 1760 : 1320, 0.05, 0.07); await new Promise((ok) => setTimeout(ok, 90)); }
-    toast(res.length ? `후보 ${res.length}곳을 찾았어요. 마음에 드는 곳은 카드에서 저장하세요.` : "조건에 맞는 곳이 없어요. 반경을 넓히거나 조건을 풀어 보세요.");
+    toast(res.length ? `후보 ${res.length}곳을 찾았습니다. 마음에 드는 곳은 카드에서 저장하십시오.` : "조건에 맞는 곳이 없습니다. 반경을 넓히거나 조건을 풀어 보십시오.");
   } catch (e) { toast(e.message || "탐색 실패"); }
   X.scanning = false; btns.forEach((b) => b.disabled = false); drawRadar();
 }
@@ -381,7 +381,7 @@ function renderReqs() {
   box.innerHTML = list.length ? list.map((r, i) => `<li style="display:block"><b>${esc(r.place)}</b> <span class="badge">${esc(r.found)}곳</span>
       <div class="note">반경 ${esc(r.radius_km)}km · ${esc((r.kinds || []).map((k) => KINDS[k] || k).join(", "))}${r.min_area_m2 ? ` · ${esc(r.min_area_m2)}㎡ 이상` : ""} · 주거 ${esc(r.min_res_m)}m 밖${r.need_road ? " · 차 진입" : ""}</div>
       <div class="row" style="margin-top:6px"><button class="btn sm" data-again="${i}" type="button">이 조건으로 다시</button></div></li>`).join("")
-    : `<li class="note">아직 탐색 기록이 없어요. 이 기록은 이 기기에만 남아요.</li>`;
+    : `<li class="note">아직 탐색 기록이 없습니다. 이 기록은 이 기기에만 남습니다.</li>`;
   box.querySelectorAll("[data-again]").forEach((b) => b.addEventListener("click", () => {
     const r = list[+b.dataset.again];
     $("#rqPlace").value = r.place === "내 위치" ? "" : r.place; $("#rqRadius").value = r.radius_km; $("#rqArea").value = r.min_area_m2; $("#rqRes").value = r.min_res_m; $("#rqRoad").checked = !!r.need_road;
@@ -402,40 +402,40 @@ function renderAgent() {
   if (!X.adminOn) { box.hidden = true; return; }
   box.hidden = false;
   const site = "https://github.com/junoshonen/Dopamine-apocalypse/blob/main/scout/AGENT.md";
-  const order = X.token ? `너는 Dopamine Apocalypse 장소 탐색 에이전트다.\n1) ${site} 를 읽고 그대로 따른다.\n2) 연결 키: ${X.token}\n3) 내가 정해 주는 지역을 설명서의 방법대로 꼼꼼히 조사하고, 찾은 장소를 사이트로 보낸다.` : "";
+  const order = X.token ? `너는 Dopamine Apocalypse 장소 탐색 에이전트입니다.\n1) ${site} 를 읽고 그대로 따릅니다.\n2) 연결 키: ${X.token}\n3) 내가 정해 주는 지역을 설명서의 방법대로 꼼꼼히 조사하고, 찾은 장소를 사이트로 보냅니다.` : "";
   box.innerHTML = `<h3>외부 에이전트 연결 <span class="badge">관리자 · 선택</span></h3>
-    <p class="note" style="margin-top:0">탐색은 사이트의 탐색 엔진이 합니다. 다른 사람 컴퓨터의 에이전트(Claude Code, Codex 등)도 같이 찾게 하려면 아래 지시문을 주세요. 키가 새면 새로 발급하세요.</p>
+    <p class="note" style="margin-top:0">탐색은 사이트의 탐색 엔진이 합니다. 다른 사람 컴퓨터의 에이전트(Claude Code, Codex 등)도 같이 찾게 하려면 아래 지시문을 주십시오. 키가 새면 새로 발급하십시오.</p>
     ${X.token ? `<textarea id="agOrder" readonly style="width:100%;min-height:120px;background:#111214;border:2px solid var(--mid);padding:10px;font-size:14px">${D().esc(order)}</textarea>
       <div class="row"><button class="btn sm" id="agCopy" type="button">지시문 복사</button><button class="btn sm" id="agPull" type="button">들어온 결과 지금 합치기</button><button class="btn sm" id="agNew" type="button">키 새로 발급</button></div>`
       : `<div class="row"><button class="btn sm" id="agNew" type="button">연결 키 발급</button></div>`}
     <details style="margin-top:12px"><summary class="btn sm" style="display:inline-block">결과 파일 직접 올리기</summary>
-      <p class="note">spots_*.json 파일을 고르면 형식을 검사하고 합칩니다. 올린 장소는 대원 모두에게 공유돼요. 수백 곳이면 1~2분 걸려요.</p><input type="file" id="spFile" accept=".json,application/json,text/plain"></details>
+      <p class="note">spots_*.json 파일을 고르면 형식을 검사하고 합칩니다. 올린 장소는 대원 모두에게 공유됩니다. 수백 곳이면 1~2분 걸립니다.</p><input type="file" id="spFile" accept=".json,application/json,text/plain"></details>
     <p class="note" id="agMsg" style="margin-top:10px;color:var(--fire)"></p>`;
   const nb = $("#agNew");
   nb.onclick = async () => {
-    if (X.token && nb.dataset.armed !== "1") { nb.dataset.armed = "1"; nb.textContent = "이전 키는 못 쓰게 돼요. 발급할까?"; return; }
+    if (X.token && nb.dataset.armed !== "1") { nb.dataset.armed = "1"; nb.textContent = "이전 키는 못 쓰게 됩니다. 발급할까?"; return; }
     try { await pullInbox(); } catch {}
     const tok = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
-    try { await D().S.fb.setDoc(D().S.fb.doc(D().S.fb.db, "secret", "agent"), { token: tok, at: new Date().toISOString() }); X.token = tok; renderAgent(); D().toast("연결 키를 발급했어요."); }
+    try { await D().S.fb.setDoc(D().S.fb.doc(D().S.fb.db, "secret", "agent"), { token: tok, at: new Date().toISOString() }); X.token = tok; renderAgent(); D().toast("연결 키를 발급했습니다."); }
     catch (e) { D().toast("발급 실패: " + e.code); }
   };
   const cp = $("#agCopy");
-  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($("#agOrder").value); D().toast("지시문을 복사했어요."); } catch { $("#agOrder").select(); D().toast("자동 복사가 막혀서 선택해 뒀어요. Ctrl+C로 복사하세요."); } };
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($("#agOrder").value); D().toast("지시문을 복사했습니다."); } catch { $("#agOrder").select(); D().toast("자동 복사가 막혀서 선택해 뒀습니다. Ctrl+C로 복사하십시오."); } };
   const pl = $("#agPull");
   if (pl) pl.onclick = () => { agSay("들어온 결과 확인 중…"); pullInbox(true).catch((e) => { D().toast("합치기 실패: " + (e.code || e.message)); agSay("합치기 실패: " + (e.code || e.message)); }); };
   $("#spFile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     agSay(`${f.name} 읽는 중…`);
-    let raw; try { raw = JSON.parse(await f.text()); } catch { agSay("JSON을 읽지 못했어요. 파일이 깨졌거나 JSON이 아니에요."); return D().toast("JSON을 읽지 못했어요."); }
+    let raw; try { raw = JSON.parse(await f.text()); } catch { agSay("JSON을 읽지 못했습니다. 파일이 깨졌거나 JSON이 아닙니다."); return D().toast("JSON을 읽지 못했습니다."); }
     const arr = normalize(raw);
-    if (!arr) { agSay("파일 안에서 장소 목록(배열)을 찾지 못했어요."); return; }
+    if (!arr) { agSay("파일 안에서 장소 목록(배열)을 찾지 못했습니다."); return; }
     const good = [], bad = [];
     arr.forEach((x, i) => { const er = check(x); (er ? bad : good).push(er ? `${i + 1}번째: ${er}` : x); });
-    if (!good.length) { agSay(`올릴 수 있는 장소가 없어요. 형식 오류 ${bad.length}건 (예: ${bad[0] || "-"})`); return; }
+    if (!good.length) { agSay(`올릴 수 있는 장소가 없습니다. 형식 오류 ${bad.length}건 (예: ${bad[0] || "-"})`); return; }
     agSay(`올리는 중… 0/${good.length}`);
     try {
       const r = await mergeSpots(good, true, (n, t) => agSay(`올리는 중… ${n}/${t}`));
-      agSay(`올리기 끝: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 뺀 것 ${bad.length}건 (예: ${bad[0]})` : ""}. 대원 모두에게 공유됐어요.`);
+      agSay(`올리기 끝: 새 장소 ${r.added}곳, 갱신 ${r.updated}곳${bad.length ? `, 형식 오류로 뺀 것 ${bad.length}건 (예: ${bad[0]})` : ""}. 대원 모두에게 공유됐습니다.`);
       D().toast(`새 장소 ${r.added}곳, 갱신 ${r.updated}곳`);
     } catch (er) { agSay("올리기 실패: " + (er.code || er.message)); D().toast("올리기 실패: " + (er.code || er.message)); }
     e.target.value = "";
@@ -458,9 +458,9 @@ export function start() {
   const { db, collection, onSnapshot, query, orderBy } = S.fb;
   const { where } = S.fb, uid = S.user.uid;
   const join = joinAll;
-  X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("owner", "==", uid)), (q) => { X.mine = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, (e) => D().toast("내 탐색 결과를 불러오지 못했어요: " + e.code)));
+  X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("owner", "==", uid)), (q) => { X.mine = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, (e) => D().toast("내 탐색 결과를 불러오지 못했습니다: " + e.code)));
   X.unsubs.push(onSnapshot(query(collection(db, "spots"), where("shared", "==", true)), (q) => { X.shared = q.docs.map((d) => ({ _doc: d.id, ...d.data() })); join(); }, () => {}));
-  renderReqs(); tileIndex().catch(() => { $("#exBuilt").textContent = "전국 후보 파일 준비 중이에요."; });
+  renderReqs(); tileIndex().catch(() => { $("#exBuilt").textContent = "전국 후보 파일 준비 중입니다."; });
   renderAgent();
 }
 export async function admin(on) {
@@ -494,7 +494,7 @@ function shrink(file) {
       }
       URL.revokeObjectURL(url); ok(out);
     };
-    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("사진을 읽지 못했어요")); };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("사진을 읽지 못했습니다")); };
     im.src = url;
   });
 }
@@ -505,23 +505,23 @@ function tipThumbs() {
 function tipSetPos(lat, lon, label) {
   TIP.pos = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
   $("#tipPos").textContent = `위치: ${label ? label + " · " : ""}${TIP.pos.lat}, ${TIP.pos.lon}`;
-  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#ff7a3d", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
+  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#7CFF6A", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
 }
 async function tipSend() {
   const { S, toast } = D(), u = S.user;
-  if (!u) return toast("제보는 구글로 등록한 대원만 할 수 있어요.");
+  if (!u) return toast("제보는 구글로 등록한 대원만 할 수 있습니다.");
   const name = $("#tipName").value.trim(), memo = $("#tipMemo").value.trim(), where = $("#tipWhere").value.trim();
-  if (!name) return toast("장소 이름을 적어 주세요.");
-  if (!where && !TIP.pos) return toast("주소를 적어 주세요. 내 위치나 지도에서 찍기도 돼요.");
-  if (!memo) return toast("설명을 한두 줄 적어 주세요.");
+  if (!name) return toast("장소 이름을 적어 주십시오.");
+  if (!where && !TIP.pos) return toast("주소를 적어 주십시오. 내 위치나 지도에서 찍기도 됩니다.");
+  if (!memo) return toast("설명을 한두 줄 적어 주십시오.");
   if (!TIP.pos && where) { const g = await geocode(where).catch(() => null); if (g) tipSetPos(g.lat, g.lon, g.label); }
-  if (!TIP.pos) return toast("위치를 정해 주세요. 주소를 적거나 내 위치, 지도에서 찍기를 써요.");
+  if (!TIP.pos) return toast("위치를 정해 주십시오. 주소를 적거나 내 위치, 지도에서 찍기를 씁니다.");
   const been = $("#tipBeen").checked, kind = $("#tipKind").value;
   const spot = { id: `tip-${u.uid.slice(0, 6)}-${Date.now()}`, kind, name, region: where, address: where, lat: TIP.pos.lat, lon: TIP.pos.lon };
   $("#tipSend").disabled = true;
   try {
     await S.fb.addDoc(S.fb.collection(S.fb.db, "reports"), { uid: u.uid, name: S.profile?.nick || u.displayName || "", type: "직접 제보", been, spot, memo, photos: TIP.photos.slice(0, 3), status: "새 제보", at: S.fb.serverTimestamp() });
-    toast("운영진에게 제보했어요. 고마워요!");
+    toast("운영진에게 제보했습니다. 고맙습니다!");
     ["#tipName", "#tipMemo", "#tipWhere"].forEach((s) => $(s).value = ""); $("#tipBeen").checked = false; $("#tipPos").textContent = ""; TIP.pos = null; TIP.photos = []; tipThumbs(); $("#tipPhotos").value = ""; if (TIP.mark) { TIP.mark.remove(); TIP.mark = null; }
     D().bunker?.onFind(spot, "report", been ? 3 : 1);
   } catch (er) { toast("제보 실패: " + (er.code || er.message)); }
@@ -538,17 +538,17 @@ function wireTip() {
   $("#tipSend").addEventListener("click", tipSend);
   $("#tipPhotos").addEventListener("change", async (ev) => {
     for (const f of [...ev.target.files]) {
-      if (TIP.photos.length >= 3) { D().toast("사진은 3장까지예요."); break; }
+      if (TIP.photos.length >= 3) { D().toast("사진은 3장까지입니다."); break; }
       try { TIP.photos.push(await shrink(f)); } catch (er) { D().toast(er.message); }
     }
     ev.target.value = ""; tipThumbs();
   });
-  $("#tipMe").addEventListener("click", async () => { try { const c = await myPos(); tipSetPos(c.lat, c.lon, "내 위치"); } catch { D().toast("위치를 못 읽었어요. 주소를 적어 주세요."); } });
+  $("#tipMe").addEventListener("click", async () => { try { const c = await myPos(); tipSetPos(c.lat, c.lon, "내 위치"); } catch { D().toast("위치를 못 읽었습니다. 주소를 적어 주십시오."); } });
   $("#tipPick").addEventListener("click", (e) => {
     ensureMap(); if (!X.map) return;
-    TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르세요" : "지도에서 찍기";
+    TIP.picking = !TIP.picking; e.target.setAttribute("aria-pressed", String(TIP.picking)); e.target.textContent = TIP.picking ? "지도를 누르십시오" : "지도에서 찍기";
     if (TIP.picking) {
-      setSub("search"); D().toast("지도에서 베뉴 위치를 누르세요."); $("#exMap").scrollIntoView({ behavior: "smooth", block: "center" });
+      setSub("search"); D().toast("지도에서 베뉴 위치를 누르십시오."); $("#exMap").scrollIntoView({ behavior: "smooth", block: "center" });
       X.map.once("click", (ev) => { TIP.picking = false; e.target.setAttribute("aria-pressed", "false"); e.target.textContent = "지도에서 찍기"; tipSetPos(ev.latlng.lat, ev.latlng.lng, "지도에서 찍음"); setSub("tip"); setTimeout(() => $("#tipBox").scrollIntoView({ behavior: "smooth", block: "center" }), 60); });
     }
   });
@@ -561,7 +561,7 @@ export function wire() {
   $("#rqPlace").addEventListener("keydown", (e) => { if (e.key === "Enter") search(false); });
   $("#rdMe").addEventListener("click", async () => {
     try { const c = await myPos(); setCenter(c.lat, c.lon, "내 위치"); }
-    catch { D().toast("위치를 못 읽었어요. 요청 목록에서 중심을 고르세요."); }
+    catch { D().toast("위치를 못 읽었습니다. 요청 목록에서 중심을 고르십시오."); }
   });
   $("#rdRadius").addEventListener("change", (e) => { X.radiusKm = +e.target.value; drawRadar(); drawMap(); });
   $("#rdSound").addEventListener("click", (e) => { X.sound = !X.sound; e.target.textContent = X.sound ? "소리 끄기" : "소리 켜기"; e.target.setAttribute("aria-pressed", String(X.sound)); if (X.sound) beep(1320); });

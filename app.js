@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211110953";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211110953";
-import * as SO from "./social.js?v=1211110953";
-import * as EX from "./explore.js?v=1211110953";
-import * as BK from "./bunker.js?v=1211110953";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211120155";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211120155";
+import * as SO from "./social.js?v=1211120155";
+import * as EX from "./explore.js?v=1211120155";
+import * as BK from "./bunker.js?v=1211120155";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -63,11 +63,11 @@ function drawScene() {
   s += person(47, 51, "#e9e9e9");
   // 불씨
   s += r(80, 64, 10, 2, "#1c1d20") + r(81, 61, 8, 3, "#55575d") + r(82, 66, 1, 2, "#1c1d20") + r(87, 66, 1, 2, "#1c1d20");
-  s += `<g class="f1">${r(83, 55, 4, 6, "#ff7a3d") + r(82, 58, 6, 3, "#ff7a3d") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
-  s += `<g class="f2">${r(84, 54, 3, 7, "#ff7a3d") + r(82, 57, 6, 4, "#ff7a3d") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
-  s += r(74, 52, 22, 16, "#ff7a3d", .08) + r(70, 56, 30, 10, "#ff7a3d", .07);
+  s += `<g class="f1">${r(83, 55, 4, 6, "#7CFF6A") + r(82, 58, 6, 3, "#7CFF6A") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
+  s += `<g class="f2">${r(84, 54, 3, 7, "#7CFF6A") + r(82, 57, 6, 4, "#7CFF6A") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
+  s += r(74, 52, 22, 16, "#7CFF6A", .08) + r(70, 56, 30, 10, "#7CFF6A", .07);
   // 솥
-  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#ff7a3d", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
+  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#7CFF6A", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
   // 대원들
   for (const [x, c] of [[70, "#d9d9d9"], [75, "#bfc0c4"], [104, "#e9e9e9"], [109, "#bfc0c4"], [126, "#d9d9d9"], [160, "#a6a8ae"]]) s += person(x, 58, c);
   $("#sceneSvg").innerHTML = s;
@@ -102,8 +102,9 @@ function route() {
   if (v === "explore") EX.setSub(exSub);
   if (v === "explore") EX.render();
   if (v === "bunker") BK.render();
-  const names = { square: "광장", explore: "탐험", bunker: "벙커", chronicle: "일대기", roundtable: "원탁" };
-  S.lastView = v; $("#winTitle").innerHTML = `${names[v]}<span class="wt-sub"> — DOPAMINE APOCALYPSE</span>`;
+  const names = { square: ["광장", "Plaza"], explore: ["탐사", "Explore"], bunker: ["벙커", "Bunker"], chronicle: ["신념", "Creed"], roundtable: ["원탁", "Round Table"] };
+  document.body.dataset.view = v;
+  S.lastView = v; $("#winTitle").innerHTML = `${names[v][0]}<span class="wt-en"> · ${names[v][1]}</span>`;
   $("#winIcon").innerHTML = document.querySelector(`.ico[data-go="${v}"] svg`)?.outerHTML || "";
   setTask(false);
 }
@@ -139,16 +140,16 @@ ta.addEventListener("input", () => {
 try { ta.value = localStorage.getItem("da-draft") || ""; $("#count").textContent = `${ta.value.length} / 4000`; } catch {}
 $("#throwBtn").addEventListener("click", async () => {
   const text = ta.value.trim();
-  if (!S.fb) return toast("아직 Firebase 설정 전이라 저장할 곳이 없어요.");
+  if (!S.fb) return toast("아직 Firebase 설정 전이라 저장할 곳이 없습니다.");
   if (!S.user) return login();
-  if (!text) return toast("빈 쪽지는 던질 수 없어요.");
+  if (!text) return toast("빈 쪽지는 던질 수 없습니다.");
   const { db, addDoc, collection, serverTimestamp } = S.fb;
   $("#throwBtn").disabled = true;
   try {
     await addDoc(collection(db, "scribbles"), {
       uid: S.user.uid, name: myName(), text, processed: false, createdAt: serverTimestamp()
     });
-    ta.value = ""; ta.dispatchEvent(new Event("input")); toast("쪽지를 던졌어요.");
+    ta.value = ""; ta.dispatchEvent(new Event("input")); toast("쪽지를 던졌습니다.");
   } catch (e) { toast("던지기 실패: " + (e.code || e.message)); }
   $("#throwBtn").disabled = false;
 });
@@ -162,11 +163,11 @@ function renderNotes() {
   $("#throwHint").textContent = !S.fb ? "Firebase 설정 전" : "";
   if (!S.fb || !S.admin) {
     $("#nBar").innerHTML = "";
-    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "기록소가 아직 문을 열지 않았어요. 관리자가 Firebase를 연결하면 쪽지가 여기에 쌓입니다." : "관리자만 볼 수 있어요."}</div></div>`;
+    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "기록소가 아직 문을 열지 않았습니다. 관리자가 Firebase를 연결하면 쪽지가 여기에 쌓입니다." : "관리자만 볼 수 있습니다."}</div></div>`;
     return;
   }
   const list = S.scribbles.filter((n) => S.filter === "all" || (S.filter === "wait" && !n.processed) || (S.filter === "done" && n.processed) || (S.filter === "mine" && n.uid === S.user.uid));
-  if (!list.length) { $("#nBar").innerHTML = ""; box.innerHTML = `<div class="parch"><div class="txt">아직 여기엔 쪽지가 없어요. 첫 낙서를 던져 주세요.</div></div>`; return; }
+  if (!list.length) { $("#nBar").innerHTML = ""; box.innerHTML = `<div class="parch"><div class="txt">아직 여기엔 쪽지가 없습니다. 첫 낙서를 던져 주십시오.</div></div>`; return; }
   bulk("scribbles", "scribbles", list.map((n) => n.id), $("#nBar"), renderNotes);
   box.innerHTML = list.map((n, i) => `<article class="parch" style="transform:rotate(${((i * 37) % 7 - 3) * 0.5}deg)">
       <input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="position:absolute;top:12px;right:14px;width:20px;height:20px;accent-color:#3a2914">
@@ -180,32 +181,32 @@ function renderNotes() {
 /* ───── 광장 ───── */
 $("#postBtn").addEventListener("click", async () => {
   const el = $("#postText"), text = el.value.trim();
-  if (!S.fb) return toast("아직 Firebase 설정 전이에요.");
+  if (!S.fb) return toast("아직 Firebase 설정 전입니다.");
   if (!S.user) return login();
-  if (!text) return toast("빈 쪽지는 붙일 수 없어요.");
+  if (!text) return toast("빈 쪽지는 붙일 수 없습니다.");
   const { db, addDoc, collection, serverTimestamp } = S.fb;
   $("#postBtn").disabled = true;
   try {
     await addDoc(collection(db, "square"), { uid: S.user.uid, name: myName(), text, createdAt: serverTimestamp() });
-    el.value = ""; toast("광장에 붙였어요.");
+    el.value = ""; toast("광장에 붙였습니다.");
   } catch (e) { toast("붙이기 실패: " + (e.code || e.message)); }
   $("#postBtn").disabled = false;
 });
 function renderPosts() {
   const box = $("#posts");
-  $("#postHint").textContent = !S.fb ? "Firebase 설정 전" : !S.user ? "붙이려면 구글로 등록하세요" : "";
+  $("#postHint").textContent = !S.fb ? "Firebase 설정 전" : !S.user ? "붙이려면 구글로 등록하십시오" : "";
   if (!S.fb || !S.user) {
-    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "광장이 아직 열리지 않았어요. 관리자가 Firebase를 연결하면 대원들의 쪽지가 여기에 붙습니다." : "구글로 등록하면 대원들이 붙인 생각을 읽을 수 있어요."}</div></div>`;
+    box.innerHTML = `<div class="parch"><div class="txt">${!S.fb ? "광장이 아직 열리지 않았습니다. 관리자가 Firebase를 연결하면 대원들의 쪽지가 여기에 붙습니다." : "구글로 등록하면 대원들이 붙인 생각을 읽을 수 있습니다."}</div></div>`;
     return;
   }
-  if (!S.posts.length) { box.innerHTML = `<div class="parch"><div class="txt">광장이 아직 조용해요. 첫 생각을 붙여 주세요.</div></div>`; return; }
+  if (!S.posts.length) { box.innerHTML = `<div class="parch"><div class="txt">광장이 아직 조용합니다. 첫 생각을 붙여 주십시오.</div></div>`; return; }
   box.innerHTML = S.posts.map((n, i) => `<article class="parch" style="transform:rotate(${((i * 37) % 7 - 3) * 0.5}deg)">
       ${n.uid === S.user.uid || S.admin ? `<button class="xbtn" data-pdel="${esc(n.id)}" aria-label="쪽지 지우기">X</button>` : ""}
       <div class="meta"><b>${esc(n.name)}</b><span>${esc(fmt(n.createdAt))}</span></div>
       <div class="txt">${esc(n.text)}</div></article>`).join("");
   box.querySelectorAll("[data-pdel]").forEach((b) => b.addEventListener("click", async () => {
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "지울까?"; b.style.width = "auto"; return; }
-    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "square", b.dataset.pdel)); toast("쪽지를 지웠어요."); }
+    try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "square", b.dataset.pdel)); toast("쪽지를 지웠습니다."); }
     catch (e) { toast("지우기 실패: " + (e.code || e.message)); }
   }));
 }
@@ -224,7 +225,7 @@ function renderProfile() { SO.panel(); }
 async function saveChronicle(msg) {
   S.chronicle.updated = today();
   renderChronicle();
-  if (!S.fb || !S.admin) return toast("관리자만 저장할 수 있어요.");
+  if (!S.fb || !S.admin) return toast("관리자만 저장할 수 있습니다.");
   try { await S.fb.setDoc(S.fb.doc(S.fb.db, "chronicle", "main"), S.chronicle); toast(msg); }
   catch (e) { toast("저장 실패: " + (e.code || e.message)); }
 }
@@ -255,7 +256,7 @@ function bulk(kind, col, ids, bar, rerender, label) {
     if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = `${set.size}개 지울까?`; return; }
     const { db, doc, writeBatch } = S.fb, b = writeBatch(db);
     for (const id of set) b.delete(doc(db, col, id));
-    try { await b.commit(); toast(`${set.size}개를 지웠어요.`); set.clear(); if (kind === "meetings") S.mtSel = PICK.meetings.has(S.mtSel) ? null : S.mtSel; rerender(); }
+    try { await b.commit(); toast(`${set.size}개를 지웠습니다.`); set.clear(); if (kind === "meetings") S.mtSel = PICK.meetings.has(S.mtSel) ? null : S.mtSel; rerender(); }
     catch (e) { toast("삭제 실패: " + e.code); }
   };
 }
@@ -272,7 +273,7 @@ function renderAgenda() {
   $("#agenda").innerHTML = list.length ? list.map((a) => `<li>
       <input type="checkbox" class="pick" id="ag-${esc(a.id)}" data-id="${esc(a.id)}"${set.has(a.id) ? " checked" : ""}>
       <label for="ag-${esc(a.id)}"><b>${esc(a.title)}</b> <span class="badge">${esc(a.status || "대기")}</span>${a.desc ? `<br><span class="note">${esc(a.desc)}</span>` : ""}<br><span class="note">${esc(a.from || "직접")} · ${esc(fmt(a.createdAt))}</span></label></li>`).join("")
-    : `<li class="note">${S.agF === "open" ? "열린 안건이 없어요. 낙서장에 던지면 Claude가 안건으로 올려요." : "없어요."}</li>`;
+    : `<li class="note">${S.agF === "open" ? "열린 안건이 없습니다. 낙서장에 던지면 Claude가 안건으로 올립니다." : "없습니다."}</li>`;
   const open = [...set].filter((id) => S.agenda.find((a) => a.id === id && a.status !== "의결"));
   $("#startMeeting").disabled = !open.length;
   $("#startMeeting").textContent = open.length ? `체크한 안건 ${open.length}개로 회의 진행` : "회의 진행";
@@ -280,15 +281,15 @@ function renderAgenda() {
   const setStatus = async (st) => {
     const { db, doc, writeBatch } = S.fb, b = writeBatch(db);
     for (const id of set) b.update(doc(db, "agenda", id), { status: st });
-    try { await b.commit(); set.clear(); toast(st === "보류" ? "보류했어요." : "되살렸어요."); } catch (e) { toast("실패: " + e.code); }
+    try { await b.commit(); set.clear(); toast(st === "보류" ? "보류했습니다." : "되살렸습니다."); } catch (e) { toast("실패: " + e.code); }
   };
   $("#agHold").onclick = () => setStatus("보류");
   $("#agBack").onclick = () => setStatus("대기");
 }
 $("#agAdd").addEventListener("click", async () => {
-  const t = $("#agTitle").value.trim(); if (!t) return toast("안건을 적어 주세요.");
+  const t = $("#agTitle").value.trim(); if (!t) return toast("안건을 적어 주십시오.");
   const { db, addDoc, collection, serverTimestamp } = S.fb;
-  try { await addDoc(collection(db, "agenda"), { title: t, desc: $("#agDesc").value.trim(), status: "대기", from: "직접 · " + myName(), createdAt: serverTimestamp() }); $("#agTitle").value = ""; $("#agDesc").value = ""; toast("안건을 올렸어요."); }
+  try { await addDoc(collection(db, "agenda"), { title: t, desc: $("#agDesc").value.trim(), status: "대기", from: "직접 · " + myName(), createdAt: serverTimestamp() }); $("#agTitle").value = ""; $("#agDesc").value = ""; toast("안건을 올렸습니다."); }
   catch (e) { toast("실패: " + e.code); }
 });
 $("#startMeeting").addEventListener("click", async () => {
@@ -297,7 +298,7 @@ $("#startMeeting").addEventListener("click", async () => {
   b.set(ref, { title: `${today()} 회의`, date: today(), agenda: picked.map((a) => ({ id: a.id, title: a.title, desc: a.desc || "" })), notes: "", status: "진행 중", by: myName(), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
   for (const a of picked) b.update(doc(db, "agenda", a.id), { status: "논의 중" });
   S.mtSel = ref.id;
-  try { await b.commit(); PICK.agenda.clear(); setMt("meeting"); renderMeetings(); renderAgenda(); toast("회의를 열었어요."); } catch (e) { toast("실패: " + e.code); }
+  try { await b.commit(); PICK.agenda.clear(); setMt("meeting"); renderMeetings(); renderAgenda(); toast("회의를 열었습니다."); } catch (e) { toast("실패: " + e.code); }
 });
 
 function renderMeetings() {
@@ -305,26 +306,26 @@ function renderMeetings() {
   const set = PICK.meetings;
   bulk("meetings", "meetings", S.meetings.map((m) => m.id), $("#mtBar"), renderMeetings);
   $("#mtList").innerHTML = S.meetings.length ? S.meetings.map((m) => `<li style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pick" data-id="${esc(m.id)}" aria-label="${esc(m.title)} 선택"${set.has(m.id) ? " checked" : ""} style="width:20px;height:20px;accent-color:#f4f4f2;flex:none"><button aria-current="${S.mtSel === m.id}" data-open="${esc(m.id)}">${esc(m.title)}<small>${esc(m.status)} · 안건 ${(m.agenda || []).length}개</small></button></li>`).join("")
-    : `<li class="note" style="padding:10px 0">아직 회의가 없어요. 안건 탭에서 안건을 체크하고 회의 진행을 누르세요.</li>`;
+    : `<li class="note" style="padding:10px 0">아직 회의가 없습니다. 안건 탭에서 안건을 체크하고 회의 진행을 누르십시오.</li>`;
   wirePicks($("#mtList"), "meetings", renderMeetings);
   $("#mtList").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { S.mtSel = b.dataset.open; renderMeetings(); }));
   const m = S.meetings.find((x) => x.id === S.mtSel), ed = $("#mtEditor");
-  if (!m) { ed.innerHTML = `<p class="note" style="margin:0">왼쪽에서 회의를 고르세요.</p>`; ed.dataset.id = ""; return; }
-  if (ed.dataset.id === m.id && ed.dataset.dirty === "1") return; // 쓰는 중에는 덮어쓰지 않는다
+  if (!m) { ed.innerHTML = `<p class="note" style="margin:0">왼쪽에서 회의를 고르십시오.</p>`; ed.dataset.id = ""; return; }
+  if (ed.dataset.id === m.id && ed.dataset.dirty === "1") return; // 쓰는 중에는 덮어쓰지 않습니다
   ed.dataset.id = m.id; ed.dataset.dirty = "";
   const locked = m.status !== "진행 중";
   ed.innerHTML = `<label class="note" for="mtTitle">회의 이름</label><input id="mtTitle" value="${esc(m.title)}"${locked ? " disabled" : ""} style="width:100%;background:#111214;border:2px solid var(--mid);padding:8px 10px;font-size:16px">
     <h3 style="margin-top:16px">안건 <span class="badge" style="font-size:13px">${esc(m.status)}</span></h3>
     <ol class="mtag">${(m.agenda || []).map((a) => `<li><b>${esc(a.title)}</b>${a.desc ? ` <span class="note">${esc(a.desc)}</span>` : ""}</li>`).join("")}</ol>
-    <label class="note" for="mtNotes">회의 기록 · 결정된 건 "결정: …"으로 적으면 의결 때 바로 올라가요</label>
+    <label class="note" for="mtNotes">회의 기록 · 결정된 건 "결정: …"으로 적으면 의결 때 바로 올라갑니다</label>
     <textarea id="mtNotes"${locked ? " disabled" : ""} placeholder="1. #001 날짜&#10;- 석진: 12/20이 물때 좋음&#10;결정: #001은 12월 20일(토)">${esc(m.notes)}</textarea>
-    <div class="row">${locked ? `<span class="note">${m.status === "의결 요청" ? "의결 요청됨. Claude가 새벽에 정리해요." : "의결이 끝난 회의예요."}</span>` : `<button class="btn" id="mtSave" type="button">저장</button><button class="btn" id="mtDecide" type="button">의결</button>`}</div>`;
+    <div class="row">${locked ? `<span class="note">${m.status === "의결 요청" ? "의결 요청됨. Claude가 새벽에 정리합니다." : "의결이 끝난 회의입니다."}</span>` : `<button class="btn" id="mtSave" type="button">저장</button><button class="btn" id="mtDecide" type="button">의결</button>`}</div>`;
   ed.querySelectorAll("input,textarea").forEach((x) => x.addEventListener("input", () => { ed.dataset.dirty = "1"; }));
   if (locked) return;
   const title = () => $("#mtTitle").value.trim() || m.title;
   $("#mtSave").onclick = async () => {
     const { db, doc, updateDoc, serverTimestamp } = S.fb;
-    try { await updateDoc(doc(db, "meetings", m.id), { title: title(), notes: $("#mtNotes").value, updatedAt: serverTimestamp() }); ed.dataset.dirty = ""; toast("회의록을 저장했어요."); }
+    try { await updateDoc(doc(db, "meetings", m.id), { title: title(), notes: $("#mtNotes").value, updatedAt: serverTimestamp() }); ed.dataset.dirty = ""; toast("회의록을 저장했습니다."); }
     catch (e) { toast("저장 실패: " + e.code); }
   };
   $("#mtDecide").onclick = async () => {
@@ -335,7 +336,7 @@ function renderMeetings() {
     const { db, doc, collection, writeBatch, serverTimestamp } = S.fb, b = writeBatch(db);
     for (const t of lines) b.set(doc(collection(db, "decisions")), { text: t, meeting: m.id, meetingTitle: title(), date: m.date || today(), by: "회의록 표시", createdAt: serverTimestamp() });
     b.update(doc(db, "meetings", m.id), { title: title(), notes, status: "의결 요청", quick: lines, updatedAt: serverTimestamp() });
-    try { await b.commit(); ed.dataset.dirty = ""; toast(lines.length ? `의결 사항에 ${lines.length}건 올렸어요. 나머지는 Claude가 정리해요.` : "의결 요청했어요. Claude가 새벽에 의결 사항을 정리해요."); }
+    try { await b.commit(); ed.dataset.dirty = ""; toast(lines.length ? `의결 사항에 ${lines.length}건 올렸습니다. 나머지는 Claude가 정리합니다.` : "의결 요청했습니다. Claude가 새벽에 의결 사항을 정리합니다."); }
     catch (e) { toast("의결 실패: " + e.code); }
   };
 }
@@ -343,12 +344,12 @@ function renderMeetings() {
 function renderDecisions() {
   if (!S.admin) return;
   const set = PICK.decisions, pend = S.meetings.filter((m) => m.status === "의결 요청").length;
-  $("#decPending").textContent = pend ? `Claude 정리를 기다리는 회의 ${pend}건 · 매일 새벽 5시쯤 정리돼요` : "";
+  $("#decPending").textContent = pend ? `Claude 정리를 기다리는 회의 ${pend}건 · 매일 새벽 5시쯤 정리됩니다` : "";
   bulk("decisions", "decisions", S.decisions.map((d) => d.id), $("#decBar"), renderDecisions);
   $("#decisions").innerHTML = S.decisions.length ? S.decisions.map((d) => `<li>
       <input type="checkbox" class="pick" id="dc-${esc(d.id)}" data-id="${esc(d.id)}"${set.has(d.id) ? " checked" : ""}>
       <label for="dc-${esc(d.id)}"><b>${esc(d.text)}</b><br><span class="note">${esc(d.date || "")} · ${esc(d.meetingTitle || "")}${d.agendaTitle ? " · 안건: " + esc(d.agendaTitle) : ""} · ${esc(d.by || "")}</span></label></li>`).join("")
-    : `<li class="note">아직 의결된 게 없어요.</li>`;
+    : `<li class="note">아직 의결된 게 없습니다.</li>`;
   wirePicks($("#decisions"), "decisions", renderDecisions);
 }
 
@@ -365,13 +366,13 @@ function renderUsers() {
     else if (banned) btns = `<span class="badge">추방됨</span><button class="btn sm" data-unban="${esc(u.id)}">추방 해제</button>`;
     else btns = `<button class="btn sm" data-uid="${esc(u.id)}" data-on="${on ? 1 : 0}">${on ? "관리자 해제" : "관리자로 임명"}</button>${self ? "" : `<button class="btn sm" data-ban="${esc(u.id)}">추방</button>`}`;
     return `<li${banned ? ' style="opacity:.6"' : ""}><b>${esc(nm(u))}</b>${real}<span class="note">${esc(u.email)}</span><span class="sp"></span>${btns}</li>`;
-  }).join("") : `<li class="note">아직 로그인한 사람이 없어요.</li>`;
+  }).join("") : `<li class="note">아직 로그인한 사람이 없습니다.</li>`;
   const { db, doc, setDoc, deleteDoc, serverTimestamp } = S.fb, find = (id) => S.users.find((x) => x.id === id);
   $("#users").querySelectorAll("[data-uid]").forEach((b) => b.addEventListener("click", async () => {
     const u = find(b.dataset.uid);
     try {
-      if (b.dataset.on === "1") { await deleteDoc(doc(db, "admins", u.id)); toast(`${nm(u)} 님의 관리자 권한을 거뒀어요.`); }
-      else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${nm(u)} 님을 관리자로 임명했어요.`); }
+      if (b.dataset.on === "1") { await deleteDoc(doc(db, "admins", u.id)); toast(`${nm(u)} 님의 관리자 권한을 거뒀습니다.`); }
+      else { await setDoc(doc(db, "admins", u.id), { name: u.name || "", email: u.email || "", by: S.user.email, at: serverTimestamp() }); toast(`${nm(u)} 님을 관리자로 임명했습니다.`); }
     } catch (e) { toast("실패: " + (e.code || e.message)); }
   }));
   $("#users").querySelectorAll("[data-ban]").forEach((b) => b.addEventListener("click", async () => {
@@ -380,12 +381,12 @@ function renderUsers() {
     try {
       await setDoc(doc(db, "bans", u.id), { name: nm(u), email: u.email || "", by: S.user.email, at: serverTimestamp() });
       if (S.admins.has(u.id)) await deleteDoc(doc(db, "admins", u.id));
-      toast(`${nm(u)} 님을 추방했어요.`);
+      toast(`${nm(u)} 님을 추방했습니다.`);
     } catch (e) { toast("실패: " + (e.code || e.message)); }
   }));
   $("#users").querySelectorAll("[data-unban]").forEach((b) => b.addEventListener("click", async () => {
     const u = find(b.dataset.unban);
-    try { await deleteDoc(doc(db, "bans", u.id)); toast(`${nm(u)} 님의 추방을 풀었어요.`); }
+    try { await deleteDoc(doc(db, "bans", u.id)); toast(`${nm(u)} 님의 추방을 풀었습니다.`); }
     catch (e) { toast("실패: " + (e.code || e.message)); }
   }));
 }
@@ -395,15 +396,15 @@ function renderBotlog() {
   const box = $("#botlog");
   box.innerHTML = S.botlog.length ? S.botlog.map((l) => `<li style="display:block"><b>${esc(fmt(l.at))}</b> <span class="note">${esc((l.changed || []).join(", ") || "바뀐 것 없음")}</span>${l.undone ? ` <span class="badge">되돌림</span>` : ""}
       <div>${esc(l.summary || "")}</div>${l.sources?.length ? `<div class="note">읽은 것: ${esc(l.sources.join(", "))}</div>` : ""}
-      ${l.before && !l.undone ? `<div class="row" style="margin-top:6px"><button class="btn sm" data-undo="${esc(l.id)}" type="button">일대기 되돌리기</button></div>` : ""}</li>`).join("")
-    : `<li class="note">아직 자동 정리 기록이 없어요.</li>`;
+      ${l.before && !l.undone ? `<div class="row" style="margin-top:6px"><button class="btn sm" data-undo="${esc(l.id)}" type="button">신념 되돌리기</button></div>` : ""}</li>`).join("")
+    : `<li class="note">아직 자동 정리 기록이 없습니다.</li>`;
   box.querySelectorAll("[data-undo]").forEach((b) => b.addEventListener("click", async () => {
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "이 정리 전으로 되돌릴까?"; return; }
     const l = S.botlog.find((x) => x.id === b.dataset.undo), { db, doc, writeBatch } = S.fb, w = writeBatch(db);
     try {
       w.set(doc(db, "chronicle", "main"), JSON.parse(l.before));
       w.update(doc(db, "botlog", l.id), { undone: true });
-      await w.commit(); toast("일대기를 되돌렸어요.");
+      await w.commit(); toast("신념을 되돌렸습니다.");
     } catch (e) { toast("되돌리기 실패: " + (e.code || e.message)); }
   }));
 }
@@ -427,8 +428,8 @@ $("#regLogout").addEventListener("click", (e) => {
 });
 $("#regSave").addEventListener("click", async () => {
   const nick = $("#regNick").value.trim(), real = $("#regReal").value.trim(), showReal = $("#regShow").checked;
-  if (!nick) return ($("#regMsg").textContent = "닉네임을 정해 주세요.");
-  if (nick.length > 16) return ($("#regMsg").textContent = "닉네임은 16자까지예요.");
+  if (!nick) return ($("#regMsg").textContent = "닉네임을 정해 주십시오.");
+  if (nick.length > 16) return ($("#regMsg").textContent = "닉네임은 16자까지입니다.");
   const { db, doc, setDoc, serverTimestamp } = S.fb;
   try {
     // 본명은 보여 주기를 켰을 때만 공개 프로필에 쓰고, 아니면 본인·관리자만 보는 곳에 둔다
@@ -437,7 +438,7 @@ $("#regSave").addEventListener("click", async () => {
     await setDoc(doc(db, "users", S.user.uid), { nick, realName: real }, { merge: true }).catch(() => {});
     S.myReal = real;
     S.profile = { nick, real, showReal: showReal && !!real, ...extra }; $("#reg").close(); renderAuth(); drawMap(); renderProfile();
-    toast(`${nick} 님, 생존자 네트워크에 등록됐어요.`);
+    toast(`${nick} 님, 생존자 네트워크에 등록됐습니다.`);
   } catch (e) { $("#regMsg").textContent = "저장 실패: " + (e.code || e.message); }
 });
 
@@ -459,7 +460,7 @@ function renderReports() {
       <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a><a class="btn sm" href="${esc(rv)}" target="_blank" rel="noopener">로드뷰</a>
       <select data-rep="${esc(r.id)}" style="background:#111214;border:2px solid var(--mid);padding:6px">${REP_ST.map((x) => `<option${x === r.status ? " selected" : ""}>${x}</option>`).join("")}</select>
       <button class="btn sm" data-repdel="${esc(r.id)}" type="button">지우기</button></div></li>`;
-  }).join("") : `<li class="note">아직 제보가 없어요.</li>`;
+  }).join("") : `<li class="note">아직 제보가 없습니다.</li>`;
   $("#reports").querySelectorAll(".rep-ph").forEach((im) => im.onclick = () => { const big = im.style.width === "100%"; im.style.width = big ? "120px" : "100%"; im.style.height = big ? "120px" : "auto"; im.style.cursor = big ? "zoom-in" : "zoom-out"; });
   const { db, doc, updateDoc, deleteDoc } = S.fb;
   $("#reports").querySelectorAll("[data-rep]").forEach((s) => s.onchange = async () => {
@@ -471,19 +472,19 @@ function renderReports() {
       const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " ").replace("-", ".");
       if (now === "거점 확정" && was !== "거점 확정") {
         const snap = await S.fb.getDoc(bref), cur = snap.exists() ? snap.data() : {};
-        const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 탐사를 열기로 했다. 정찰병 칭호를 받았다.` }, ...(cur.log || [])].slice(0, 80);
+        const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 탐사를 열기로 했습니다. 정찰병 칭호를 받았습니다.` }, ...(cur.log || [])].slice(0, 80);
         await S.fb.setDoc(bref, { titles, log }, { merge: true });
-        toast(`${r.name || "제보한 대원"} 님에게 정찰병 칭호를 줬어요.`);
+        toast(`${r.name || "제보한 대원"} 님에게 정찰병 칭호를 줬습니다.`);
       } else if (was === "거점 확정" && now !== "거점 확정") {
         const other = (S.reports || []).some((x) => x.id !== r.id && x.uid === r.uid && x.status === "거점 확정");
-        if (!other) { const snap = await S.fb.getDoc(bref); if (snap.exists()) await S.fb.setDoc(bref, { titles: (snap.data().titles || []).filter((t) => t !== "정찰병") }, { merge: true }); toast("확정을 풀어서 정찰병 칭호도 거뒀어요."); }
-        else toast("상태를 바꿨어요.");
-      } else toast("상태를 바꿨어요.");
+        if (!other) { const snap = await S.fb.getDoc(bref); if (snap.exists()) await S.fb.setDoc(bref, { titles: (snap.data().titles || []).filter((t) => t !== "정찰병") }, { merge: true }); toast("확정을 풀어서 정찰병 칭호도 거뒀습니다."); }
+        else toast("상태를 바꿨습니다.");
+      } else toast("상태를 바꿨습니다.");
     } catch (e) { toast("실패: " + (e.code || e.message)); }
   });
   $("#reports").querySelectorAll("[data-repdel]").forEach((b) => b.onclick = () => {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 지우기?"; return; }
-    deleteDoc(doc(db, "reports", b.dataset.repdel)).then(() => toast("지웠어요."), (e) => toast("실패: " + e.code));
+    deleteDoc(doc(db, "reports", b.dataset.repdel)).then(() => toast("지웠습니다."), (e) => toast("실패: " + e.code));
   });
 }
 
@@ -491,12 +492,10 @@ function renderReports() {
 function renderDesk() {
   const u = S.user, me = $("#deskMe span");
   if (me) me.textContent = u ? (S.profile?.nick || "내 프로필") : "구글로 등록";
-  $("#deskWho").textContent = u ? `접속자: ${myName()}${S.admin ? " · 관리자" : ""}` : "익명 접속";
-  const c = S.chronicle, last = (c.records || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험 검색을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
+  $("#deskWho").textContent = u ? `접속자 ${myName()}${S.admin ? " · 관리자" : ""}` : "익명으로 접속했습니다. 구글로 등록하면 광장과 탐사 검색을 쓸 수 있습니다.";
 }
 function setTask(minimized) {
-  const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", bunker: "벙커", chronicle: "일대기", roundtable: "원탁" };
+  const t = $("#taskBtn"), names = { square: "광장", explore: "탐사", bunker: "벙커", chronicle: "신념", roundtable: "원탁" };
   t.hidden = !S.lastView; t.textContent = S.lastView ? `▢ ${names[S.lastView]}` : "";
   t.style.opacity = minimized || document.body.classList.contains("on-desk") ? ".7" : "1";
 }
@@ -504,8 +503,9 @@ $("#taskBtn").addEventListener("click", () => { location.hash = document.body.cl
 $("#winMin").addEventListener("click", () => { location.hash = "min"; });
 $("#winClose").addEventListener("click", () => { S.lastView = null; location.hash = "desktop"; });
 $("#winMax").addEventListener("click", () => { $("#win").classList.toggle("restored"); setTimeout(() => EX.render(), 50); });
-// 페이지 내용을 창 안으로 옮긴다
-for (const sel of ["header", ".scene", "main", "footer"]) { const el = document.querySelector(`body > ${sel}`); if (el) $("#winBody").appendChild(el); }
+// 페이지 내용을 창 안으로 옮깁니다
+for (const sel of [".scene", "main", "footer"]) { const el = document.querySelector(`body > ${sel}`); if (el) $("#winBody").appendChild(el); }
+{ const h = document.querySelector("body > header"); if (h) document.querySelector("#win .titlebar").appendChild(h); }
 function drawDeskBg() { const src = $("#sceneSvg"); if (src) $("#deskBg").innerHTML = src.innerHTML; }
 setInterval(() => { const d = new Date(); $("#deskClock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }, 1000);
 document.querySelectorAll(".ico").forEach((b) => b.addEventListener("click", () => {
@@ -521,16 +521,28 @@ async function bootScreen() {
   const box = $("#boot"), log = $("#bootLog"); box.hidden = false;
   let skip = false; const stop = () => { skip = true; }; box.addEventListener("click", stop); addEventListener("keydown", stop, { once: true });
   const wait = (ms) => new Promise((ok) => setTimeout(ok, skip ? 0 : ms));
-  const line = async (html, ms = 260) => { const p = document.createElement("p"); p.className = "ln"; p.innerHTML = html; log.appendChild(p); await wait(ms); return p; };
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  await line(`<span class="dim">$</span> connect survivor-net --via relay`, 380);
-  await line(`<span class="dim">[ 0.000]</span> 신호 찾는 중...`, 420);
-  for (const [i, n] of [["1", "마포대교 교각 밑"], ["2", "시화방조제"], ["3", "관악산 송신탑"]]) await line(`<span class="dim">[ 0.${i}21]</span> 중계 노드 ${i}/3 · ${n} ... <span class="ok">ok</span>`, 300);
-  await line(`<span class="dim">[ 1.402]</span> 도파민 필터 적용 ... <span class="ok">ok</span>`, 300);
-  const bar = await line(`<span class="dim">[ 2.115]</span> 암호화 터널 <span class="bar">[··········]</span>`, 0);
-  for (let k = 1; k <= 10; k++) { bar.querySelector(".bar").textContent = `[${"■".repeat(k)}${"·".repeat(10 - k)}]`; await wait(reduce ? 0 : 70); }
-  await line(`<span class="dim">[ 2.903]</span> 신원 확인 ... <span class="hot">${esc(S.user ? myName() : "익명 생존자")}</span>`, 360);
-  await line(`<div class="grant">ACCESS GRANTED</div>`, 700);
+  const add = async (html, ms = 260, cls = "ln") => { const p = document.createElement("div"); p.className = cls; p.innerHTML = html; log.appendChild(p); await wait(ms); return p; };
+  const hex = () => Array.from({ length: 6 }, (_, i) => `<div><span class="dim">${(i * 16).toString(16).padStart(8, "0")}</span>  ${Array.from({ length: 16 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0")).join(" ")}</div>`).join("");
+  const onion = "dpmnapclps7xq4k2vz6hwr3ty5ub8nme2jd4fo9ls6ica1gxwqtr7yd.onion";
+  // 1) 터미널
+  await add(`<span class="dim">Tor 0.4.9 · 이 연결은 기록되지 않습니다</span>`, 300);
+  await add(`<span class="hot">$</span> torsocks connect ${onion.slice(0, 30)}…`, 320);
+  await add(`<span class="hot">&gt;</span> 디렉터리 서버에 합의 문서를 요청합니다 … 수신`, 260);
+  for (const [i, n] of [["1", "가드 노드"], ["2", "중계 노드"], ["3", "히든 서비스 랑데부"]]) await add(`<span class="hot">&gt;</span> 회로를 만듭니다 [${i}/3] ${n} … 연결`, 240);
+  await add(`<span class="hot">&gt;</span> 핸드셰이크 ntor v3`, 120);
+  await add(hex(), 420, "hex");
+  await add(`<span class="hot">&gt;</span> 히든 서비스 서술자를 확인합니다 … <span class="cur"></span>`, 700);
+  // 2) 회로와 경고
+  log.innerHTML = "";
+  await add(`<span class="dim">회로 · 4홉</span>`, 200);
+  const hops = [["이 브라우저", ""], ["가드 노드", "비공개"], ["중계 노드", "비공개"], ["중계 노드", "비공개"], [onion.slice(0, 22) + "….onion", "생존자 네트워크"]];
+  for (const [i, [a, b]] of hops.entries()) await add(`${i ? '<span class="dim">│</span><br>' : ""}<span class="${i === hops.length - 1 ? "hot" : ""}">■ ${a}</span> <span class="dim">${b}</span>`, 180);
+  await add(`<div class="t">! 경고</div>이 주소는 검색되지 않습니다.<br>초대받은 사람만 이 문을 압니다.<br>들어간 뒤의 기록은 밖으로 나가지 않습니다.`, 1100, "warn");
+  // 3) 입구
+  log.innerHTML = "";
+  if (skip) { box.hidden = true; return; }
+  await add(`<div class="dim" style="letter-spacing:.3em;font-size:12px;margin-bottom:24px">CONNECTION SECURED · 4 HOPS</div><div class="big">Dopamine<br>Apocalypse</div><div style="margin-top:24px;color:#a9a69d">${S.user ? esc(myName()) + " 님, " : ""}생존자 네트워크에 접속했습니다.</div><button class="btn p" type="button" id="bootIn">입장합니다</button><div class="dim" style="font-size:11px;margin-top:36px">${onion}</div>`, 0, "gate");
+  await new Promise((ok) => { $("#bootIn").addEventListener("click", ok, { once: true }); setTimeout(ok, 8000); });
   box.hidden = true; log.innerHTML = "";
 }
 
@@ -547,7 +559,7 @@ async function bootScreen() {
         if ($("#newVer")) return;
         const b = document.createElement("div");
         b.id = "newVer"; b.className = "toast win on"; b.style.bottom = "70px";
-        b.innerHTML = `사이트가 업데이트됐어요. <button class="btn sm" type="button">새로고침</button>`;
+        b.innerHTML = `사이트가 업데이트됐습니다. <button class="btn sm" type="button">새로고침</button>`;
         b.querySelector("button").onclick = () => location.replace(location.pathname + "?v=" + v + location.hash);
         document.body.appendChild(b);
       }
@@ -577,7 +589,7 @@ async function boot() {
     const [app, auth, fs] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
     const a = app.initializeApp(firebaseConfig);
     S.fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
-  } catch (e) { console.error(e); toast("Firebase를 불러오지 못했어요."); return; }
+  } catch (e) { console.error(e); toast("Firebase를 불러오지 못했습니다."); return; }
   const { db, auth, onAuthStateChanged, onSnapshot, doc, collection, query, orderBy, limit, setDoc, serverTimestamp } = S.fb;
   S.bans = new Set(); S.profilesAll = {};
   const applyProfiles = () => { S.profiles = Object.fromEntries(Object.entries(S.profilesAll).filter(([id]) => !S.bans.has(id))); drawMap(); renderProfile(); };
@@ -618,7 +630,7 @@ async function boot() {
     S.fb.getDoc(doc(db, "users", u.uid)).then((d) => { S.meCrew = d.data()?.crewId || null; S.myReal = d.data()?.realName || ""; S.hub = null; S.sel = null; drawMap(); renderProfile(); }).catch(() => {});
     S.unsubs.push(onSnapshot(query(collection(db, "square"), orderBy("createdAt", "desc"), limit(300)), (q) => {
       S.posts = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderPosts();
-    }, (e) => toast("광장을 불러오지 못했어요: " + e.code)));
+    }, (e) => toast("광장을 불러오지 못했습니다: " + e.code)));
     const isOwner = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified;
     const setAdmin = (on) => {
       if (on === S.admin) return;
@@ -634,9 +646,9 @@ async function boot() {
   function startAdmin() {
     S.unsubs.push(onSnapshot(query(collection(db, "scribbles"), orderBy("createdAt", "desc"), limit(400)), (q) => {
       S.scribbles = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderNotes();
-    }, (e) => toast("낙서를 불러오지 못했어요: " + e.code)));
-    S.unsubs.push(onSnapshot(query(collection(db, "agenda"), orderBy("createdAt", "desc")), (q) => { S.agenda = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderAgenda(); }, (e) => toast("안건을 불러오지 못했어요: " + e.code)));
-    S.unsubs.push(onSnapshot(query(collection(db, "meetings"), orderBy("createdAt", "desc")), (q) => { S.meetings = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderMeetings(); renderDecisions(); }, (e) => toast("회의록을 불러오지 못했어요: " + e.code)));
+    }, (e) => toast("낙서를 불러오지 못했습니다: " + e.code)));
+    S.unsubs.push(onSnapshot(query(collection(db, "agenda"), orderBy("createdAt", "desc")), (q) => { S.agenda = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderAgenda(); }, (e) => toast("안건을 불러오지 못했습니다: " + e.code)));
+    S.unsubs.push(onSnapshot(query(collection(db, "meetings"), orderBy("createdAt", "desc")), (q) => { S.meetings = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderMeetings(); renderDecisions(); }, (e) => toast("회의록을 불러오지 못했습니다: " + e.code)));
     S.unsubs.push(onSnapshot(query(collection(db, "decisions"), orderBy("createdAt", "desc")), (q) => { S.decisions = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderDecisions(); }, () => {}));
     S.unsubs.push(onSnapshot(collection(db, "users"), (q) => { S.users = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderUsers(); }));
     S.unsubs.push(onSnapshot(collection(db, "admins"), (q) => { S.admins = new Set(q.docs.map((d) => d.id)); renderUsers(); }));
