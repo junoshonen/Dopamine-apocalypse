@@ -646,7 +646,7 @@ async function tipSend() {
 export function setSub(t) {
   const SUBS = ["search", "radar", "map", "tip"];
   if (SUBS.includes(t)) X.sub = t; else if (!X.sub || X.sub === "tip") X.sub = "search";
-  document.querySelectorAll(".exsub").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === X.sub)));
+  document.querySelectorAll(".exsub").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === (X.sub === "map" ? "radar" : X.sub))));
   $("#ex-tip").hidden = X.sub !== "tip"; $("#exBody").hidden = X.sub === "tip";
   for (const k of ["search", "radar", "map"]) $("#ex-" + k).hidden = X.sub !== k;
   const card = $("#spotCard"), slot = X.sub === "map" ? $("#spotSlotM") : $("#spotSlotR");

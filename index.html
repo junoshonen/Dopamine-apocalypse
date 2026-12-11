@@ -744,7 +744,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
 
 </style>
-<script>(function(){var mine="1211145302";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
+<script>(function(){var mine="1211150245";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
 </head>
@@ -932,7 +932,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="chip exsub" role="tab" data-ex="search" aria-pressed="true">탐사</button>
       <button class="chip exsub" role="tab" data-ex="tip" aria-pressed="false">제보</button>
       <button class="chip exsub" role="tab" data-ex="radar" aria-pressed="false">레이더</button>
-      <button class="chip exsub" role="tab" data-ex="map" aria-pressed="false">지도</button>
     </div>
     <div id="exGate" class="gate">둘러보는 건 누구나 할 수 있습니다. <b>탐사</b>는 구글로 등록한 대원만 쓸 수 있습니다.</div>
     <div id="ex-tip" hidden>
@@ -1003,7 +1002,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
           </div>
           <div id="spotSlotR"><div class="side-p win pad" id="spotCard"><p class="note" style="margin:0">레이더나 지도에서 장소를 누르면 여기에 카드가 뜹니다.</p></div></div>
         </div>
-        <div class="actbar"><button class="btn g goback" type="button">← 돌아가기</button><button class="btn" type="button" data-go-ex="map">목록으로 보기</button></div>
+        <div class="actbar"><button class="btn g goback" type="button">← 돌아가기</button><button class="btn" type="button" data-go-ex="map">지도로 보기</button></div>
       </div>
       <div id="ex-map" hidden>
         <div class="mapwrap">
@@ -1202,6 +1201,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211145302"></script>
+<script type="module" src="app.js?v=1211150245"></script>
 </body>
 </html>
