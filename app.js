@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143413";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143413";
-import * as SO from "./social.js?v=1211143413";
-import * as EX from "./explore.js?v=1211143413";
-import * as BK from "./bunker.js?v=1211143413";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211143423";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211143423";
+import * as SO from "./social.js?v=1211143423";
+import * as EX from "./explore.js?v=1211143423";
+import * as BK from "./bunker.js?v=1211143423";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -673,7 +673,6 @@ $("#rpGo").addEventListener("click", async () => {
 });
 $("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#ravePop").hidden = true; });
 $("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day2", todayKey() + ":" + $("#ravePop").dataset.id); } catch {} S.rpClosed = true; $("#ravePop").hidden = true; });
-$("#ravePop").addEventListener("click", (e) => { if (e.target === $("#ravePop")) { S.rpClosed = true; $("#ravePop").hidden = true; } });
 
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
