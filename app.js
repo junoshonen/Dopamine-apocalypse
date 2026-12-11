@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211145005";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211145005";
-import * as SO from "./social.js?v=1211145005";
-import * as EX from "./explore.js?v=1211145005";
-import * as BK from "./bunker.js?v=1211145005";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211145302";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211145302";
+import * as SO from "./social.js?v=1211145302";
+import * as EX from "./explore.js?v=1211145302";
+import * as BK from "./bunker.js?v=1211145302";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -651,7 +651,7 @@ async function applyRave(r, name, phone, intro) {
 const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function renderRavePop() {
   const r = (S.raves || []).find((x) => x.popup), box = $("#dmNote");
-  let skip = ""; try { skip = localStorage.getItem("da-ravepop-day2") || ""; } catch {}
+  let skip = ""; try { skip = localStorage.getItem("da-ravepop-day3") || ""; } catch {}
   if (!r || S.rpClosed || skip === todayKey() + ":" + r.id) { box.hidden = true; return; }
   if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
   if (!box.hidden && box.dataset.id === r.id) return;
@@ -663,9 +663,11 @@ function renderRavePop() {
   const done = applied().includes(r.id);
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
   $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
-  box.hidden = false;
+  box.hidden = false; box.dataset.at = Date.now();
 }
+const rpFresh = () => Date.now() - (+$("#dmNote").dataset.at || 0) < 800;
 $("#rpGo").addEventListener("click", async () => {
+  if (rpFresh()) return;
   const r = S.raves.find((x) => x.id === $("#dmNote").dataset.id); if (!r) return;
   if ($("#rpForm").hidden) { $("#rpForm").hidden = false; $("#rpGo").classList.remove("blink"); $("#rpGo").textContent = "신청 보내기"; $("#rpInfo").hidden = true; return; }
   $("#rpGo").disabled = true;
@@ -676,12 +678,12 @@ $("#rpGo").addEventListener("click", async () => {
     $("#ppMsg").textContent = "신청했습니다. 레이브에서 만납시다."; renderRaves();
   } catch (e) { $("#ppMsg").textContent = e.message || "신청 실패: " + e.code; $("#rpGo").disabled = false; }
 });
-$("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#dmNote").hidden = true; });
-$("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day2", todayKey() + ":" + $("#dmNote").dataset.id); } catch {} S.rpClosed = true; $("#dmNote").hidden = true; });
+$("#rpX").addEventListener("click", () => { if (rpFresh()) return; S.rpClosed = true; $("#dmNote").hidden = true; });
+$("#rpToday").addEventListener("click", () => { if (rpFresh()) return; try { localStorage.setItem("da-ravepop-day3", todayKey() + ":" + $("#dmNote").dataset.id); } catch {} S.rpClosed = true; $("#dmNote").hidden = true; });
 // 점검 줄(임시): 관리자 레이브 화면의 공지 아래에 팝업 상태를 보여 준다
 setInterval(() => {
   const el = document.getElementById("popDiag"); if (!el || !el.offsetParent) return;
-  let day = "없음", ls = "ok"; try { day = localStorage.getItem("da-ravepop-day2") || "없음"; } catch (e) { ls = "막힘"; }
+  let day = "없음", ls = "ok"; try { day = localStorage.getItem("da-ravepop-day3") || "없음"; } catch (e) { ls = "막힘"; }
   const r = (S.raves || []).find((x) => x.popup), box = $("#dmNote"), cs = getComputedStyle(box);
   el.textContent = `팝업 점검 · 대상 ${r ? "있음" : "없음"} · 오늘숨김 ${day === "없음" ? "없음" : (r && day === todayKey() + ":" + r.id ? "걸림" : "다른 날")} · 닫음 ${S.rpClosed ? "예" : "아니오"} · 저장소 ${ls} · 접속화면 ${$("#boot").hidden ? "끝" : "중"} · 창 ${box.hidden ? "숨김" : "열림"} · 표시 ${cs.display}/${cs.visibility}/${cs.opacity}`;
 }, 500);
