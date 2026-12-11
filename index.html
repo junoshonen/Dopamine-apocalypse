@@ -541,14 +541,14 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
 #boot .gate{border:0!important;background:none!important;max-width:none!important}#boot .warn{margin-top:16px;padding:14px 18px}
 
 /* 레이브 공지 팝업 (가운데 작은 창) */
-.rpwrap{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.rpbox{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b0d0b;border:1px solid rgba(95,155,69,.4);border-top:3px solid var(--g);padding:26px 26px 12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:rpIn .3s ease-out}
-.rpbox .eb3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.28em;color:var(--g);font-size:13px;margin:0 0 8px}
-.rpbox h2{font-size:24px;margin:0 0 12px;line-height:1.3}
-.rpbox .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(238,236,230,.15);font-size:14.5px}.rpbox .kv span:first-child{color:var(--mut)}
-.rpbox .body{white-space:pre-wrap;color:#DAD7CF;font-size:14.5px;line-height:1.7;margin:12px 0 0}
-.rpbox .fl{margin:12px 0 6px;font-size:13px}.rpbox .fi{padding:10px 12px!important;font-size:15px}
-.rpbox #ppMsg{margin:10px 0 0;min-height:0}
+.dmnw{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.dmnb{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b0d0b;border:1px solid rgba(95,155,69,.4);border-top:3px solid var(--g);padding:26px 26px 12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:rpIn .3s ease-out}
+.dmnb .eb3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.28em;color:var(--g);font-size:13px;margin:0 0 8px}
+.dmnb h2{font-size:24px;margin:0 0 12px;line-height:1.3}
+.dmnb .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(238,236,230,.15);font-size:14.5px}.dmnb .kv span:first-child{color:var(--mut)}
+.dmnb .body{white-space:pre-wrap;color:#DAD7CF;font-size:14.5px;line-height:1.7;margin:12px 0 0}
+.dmnb .fl{margin:12px 0 6px;font-size:13px}.dmnb .fi{padding:10px 12px!important;font-size:15px}
+.dmnb #ppMsg{margin:10px 0 0;min-height:0}
 .rpgo{width:100%;margin-top:16px;padding:14px!important;font-size:16px!important}
 .rpgo[disabled]{background:none!important;color:var(--g)!important;border-color:rgba(95,155,69,.5)!important;opacity:1}
 .rpfoot{display:flex;justify-content:space-between;margin-top:10px}.rpfoot .lnk{font-size:13px}
@@ -662,19 +662,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 }
 
 /* 공지 팝업: 다크웹 비밀 쪽지 */
-.rpwrap{background:rgba(0,0,0,.72)}
-.rpbox{position:relative;background:#040504;border:1px solid rgba(95,155,69,.55);border-top:1px solid rgba(95,155,69,.55);padding:0 22px 14px;font-family:"JetBrains Mono","Noto Sans KR",monospace;box-shadow:0 0 0 1px #000,0 0 40px rgba(95,155,69,.12),0 24px 70px rgba(0,0,0,.8)}
-.rpbox::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.dmnw{background:rgba(0,0,0,.72)}
+.dmnb{position:relative;background:#040504;border:1px solid rgba(95,155,69,.55);border-top:1px solid rgba(95,155,69,.55);padding:0 22px 14px;font-family:"JetBrains Mono","Noto Sans KR",monospace;box-shadow:0 0 0 1px #000,0 0 40px rgba(95,155,69,.12),0 24px 70px rgba(0,0,0,.8)}
+.dmnb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
 .rphead{display:flex;justify-content:space-between;margin:0 -22px 18px;padding:8px 14px;background:rgba(95,155,69,.12);border-bottom:1px dashed rgba(95,155,69,.45);color:var(--g);font-size:11px;letter-spacing:.18em}
 .rphead #rpId{color:#7d8a73;letter-spacing:.08em}
-.rpbox .eb3{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.06em;color:#7d8a73;margin:0 0 10px}
-.rpbox h2{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:23px;color:#E6F2DC;text-shadow:0 0 12px rgba(95,155,69,.25);margin:0 0 14px}
-.rpbox .kv{font-size:13.5px;border-bottom:1px dashed rgba(238,236,230,.14)}
-.rpbox .kv>span:first-child{color:#7d8a73}.rpbox .kv>span:first-child::before{content:"$ ";color:var(--g)}
-.rpbox .kv>span:last-child{color:#E6F2DC}
-.rpbox .body{font-size:14px;color:#cfd6c8;border-left:2px solid rgba(95,155,69,.4);padding-left:12px;margin-top:14px}
-.rpbox .fl{font-family:"JetBrains Mono",monospace;color:#9aa58f}
-.rpbox .fi{background:#000!important;border:1px solid rgba(95,155,69,.35)!important;color:#E6F2DC!important;font-family:"JetBrains Mono","Noto Sans KR",monospace}
+.dmnb .eb3{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.06em;color:#7d8a73;margin:0 0 10px}
+.dmnb h2{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:23px;color:#E6F2DC;text-shadow:0 0 12px rgba(95,155,69,.25);margin:0 0 14px}
+.dmnb .kv{font-size:13.5px;border-bottom:1px dashed rgba(238,236,230,.14)}
+.dmnb .kv>span:first-child{color:#7d8a73}.dmnb .kv>span:first-child::before{content:"$ ";color:var(--g)}
+.dmnb .kv>span:last-child{color:#E6F2DC}
+.dmnb .body{font-size:14px;color:#cfd6c8;border-left:2px solid rgba(95,155,69,.4);padding-left:12px;margin-top:14px}
+.dmnb .fl{font-family:"JetBrains Mono",monospace;color:#9aa58f}
+.dmnb .fi{background:#000!important;border:1px solid rgba(95,155,69,.35)!important;color:#E6F2DC!important;font-family:"JetBrains Mono","Noto Sans KR",monospace}
 .rpgo{font-family:"JetBrains Mono","Noto Sans KR",monospace!important;letter-spacing:.12em;background:transparent!important;color:var(--g)!important;border:1px solid var(--g)!important;box-shadow:inset 0 0 18px rgba(95,155,69,.12)}
 .rpgo::before{content:"[ "}.rpgo::after{content:" ]"}
 .rpgo:hover{background:var(--g)!important;color:#050606!important}
@@ -682,8 +682,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @keyframes rpBlink{0%{opacity:1;box-shadow:inset 0 0 18px rgba(95,155,69,.25),0 0 14px rgba(95,155,69,.35)}100%{opacity:.25;box-shadow:none}}
 .rpburn{font-size:11px;color:#5e6857;text-align:center;margin:10px 0 0;letter-spacing:.04em}
 .rpfoot{border-top:1px dashed rgba(238,236,230,.12);padding-top:10px}.rpfoot .lnk{font-family:"JetBrains Mono","Noto Sans KR",monospace;font-size:12px;color:#7d8a73}
-.rpbox #ppMsg{color:var(--g)}
-.rpbox{animation:rpGlitch .45s steps(2,end)}
+.dmnb #ppMsg{color:var(--g)}
+.dmnb{animation:rpGlitch .45s steps(2,end)}
 @keyframes rpGlitch{0%{opacity:0;transform:translateX(-4px);filter:blur(2px)}40%{opacity:.7;transform:translateX(3px)}70%{opacity:.4;transform:none}100%{opacity:1;filter:none}}
 
 @media(max-width:600px){
@@ -744,13 +744,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
 
 </style>
-<script>(function(){var mine="1211144333";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
+<script>(function(){var mine="1211144658";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
 </head>
 <body>
-<div class="rpwrap" id="ravePop" hidden>
-  <div class="rpbox" role="dialog" aria-modal="true" aria-labelledby="rpT">
+<div class="dmnw" id="dmNote" hidden>
+  <div class="dmnb" role="dialog" aria-modal="true" aria-labelledby="rpT">
     <div class="rphead"><span>■ ENCRYPTED NOTE</span><span id="rpId">암호 해제됨</span></div>
     <p class="eb3">&gt; 수신 · 생존자 레이빙 네트워크</p>
     <h2 id="rpT"></h2>
@@ -1202,6 +1202,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211144333"></script>
+<script type="module" src="app.js?v=1211144658"></script>
 </body>
 </html>

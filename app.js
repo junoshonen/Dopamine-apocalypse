@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211144333";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211144333";
-import * as SO from "./social.js?v=1211144333";
-import * as EX from "./explore.js?v=1211144333";
-import * as BK from "./bunker.js?v=1211144333";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211144658";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211144658";
+import * as SO from "./social.js?v=1211144658";
+import * as EX from "./explore.js?v=1211144658";
+import * as BK from "./bunker.js?v=1211144658";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -650,7 +650,7 @@ async function applyRave(r, name, phone, intro) {
 // 공지 팝업: 접속할 때마다 가운데에 뜬다. '오늘 하루 보지 않기'를 누른 날만 안 뜬다
 const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function renderRavePop() {
-  const r = (S.raves || []).find((x) => x.popup), box = $("#ravePop");
+  const r = (S.raves || []).find((x) => x.popup), box = $("#dmNote");
   let skip = ""; try { skip = localStorage.getItem("da-ravepop-day2") || ""; } catch {}
   if (!r || S.rpClosed || skip === todayKey() + ":" + r.id) { box.hidden = true; return; }
   if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
@@ -666,7 +666,7 @@ function renderRavePop() {
   box.hidden = false;
 }
 $("#rpGo").addEventListener("click", async () => {
-  const r = S.raves.find((x) => x.id === $("#ravePop").dataset.id); if (!r) return;
+  const r = S.raves.find((x) => x.id === $("#dmNote").dataset.id); if (!r) return;
   if ($("#rpForm").hidden) { $("#rpForm").hidden = false; $("#rpGo").classList.remove("blink"); $("#rpGo").textContent = "신청 보내기"; $("#rpInfo").hidden = true; return; }
   $("#rpGo").disabled = true;
   try {
@@ -676,8 +676,8 @@ $("#rpGo").addEventListener("click", async () => {
     $("#ppMsg").textContent = "신청했습니다. 레이브에서 만납시다."; renderRaves();
   } catch (e) { $("#ppMsg").textContent = e.message || "신청 실패: " + e.code; $("#rpGo").disabled = false; }
 });
-$("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#ravePop").hidden = true; });
-$("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day2", todayKey() + ":" + $("#ravePop").dataset.id); } catch {} S.rpClosed = true; $("#ravePop").hidden = true; });
+$("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#dmNote").hidden = true; });
+$("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day2", todayKey() + ":" + $("#dmNote").dataset.id); } catch {} S.rpClosed = true; $("#dmNote").hidden = true; });
 
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
