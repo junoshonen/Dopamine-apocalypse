@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211141837";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211141837";
-import * as SO from "./social.js?v=1211141837";
-import * as EX from "./explore.js?v=1211141837";
-import * as BK from "./bunker.js?v=1211141837";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211141925";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211141925";
+import * as SO from "./social.js?v=1211141925";
+import * as EX from "./explore.js?v=1211141925";
+import * as BK from "./bunker.js?v=1211141925";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -563,7 +563,6 @@ function setRvMode(m) {
   S.rvMode = m;
   $("#rvDetail").hidden = m !== "view"; $("#rvForm").hidden = m !== "write"; $("#rvApply").hidden = m !== "apply"; $("#rvApps").hidden = m !== "apps";
   renderRaves();
-  if (m === "write") setTimeout(() => $("#rvTitle").focus(), 30);
   if (m === "apply") $("#apMsg").textContent = "";
 }
 function renderRaves() {
