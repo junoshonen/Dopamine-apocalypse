@@ -161,7 +161,7 @@ function openCard(docId) {
     <div class="row" id="spRepRow" hidden><input id="spRepMemo" maxlength="300" placeholder="왜 좋은지 한 줄 (예: 진입로 넓고 주변에 집 없음)" style="flex:1"><button class="btn p sm" id="spRep" type="button">보내기</button></div>
     <p class="note" id="spRepDone"${sent ? "" : " hidden"}>제보했습니다. 관리자가 원탁 제보함에서 확인합니다.</p>
     <p class="note" style="margin:6px 0 0">제보한 장소에서만 벙커 물건이 발견됩니다.</p>
-    <details><summary>자세히 · 위성사진 · 저장 · 답사 기록</summary>
+    <details class="satlink"><summary><span class="sig"><i></i><i></i><i></i><i></i></span><span class="st"><b class="off">위성 연결 · 자세히 보기</b><b class="on">위성 연결됨</b><small>위성사진 · 저장 · 답사 기록</small></span><span class="sv">▼</span></summary>
     ${satHTML(s.lat, s.lon)}${rvImgs}
     ${kv("면적", s.area_m2 ? Math.round(s.area_m2).toLocaleString() + "㎡" : "")}${kv("500m 안 쓰이는 건물", s.bld_500m >= 0 ? s.bld_500m + "채" : "")}${kv("점수", s.score ?? "")}${kv("찾은 사람", (s.finders || [s.finder]).filter(Boolean).join(", "))}
     <div class="row"><a class="btn sm" href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵</a></div>
