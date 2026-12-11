@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1130203948";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1130203948";
-import * as SO from "./social.js?v=1130203948";
-import * as EX from "./explore.js?v=1130203948";
-import * as BK from "./bunker.js?v=1130203948";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211110953";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211110953";
+import * as SO from "./social.js?v=1211110953";
+import * as EX from "./explore.js?v=1211110953";
+import * as BK from "./bunker.js?v=1211110953";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -213,9 +213,8 @@ function renderPosts() {
 /* ───── 일대기 ───── */
 function renderChronicle() {
   const c = S.chronicle, w = c.world || {};
-  $("#setting").innerHTML = (w.setting || []).map((x) => `<li><b>${esc(x.t)}</b>${esc(x.d)}</li>`).join("");
-  $("#rules").innerHTML = (w.principles || []).map((p) => `<li><b>${esc(p.t)}</b>${esc(p.d)}</li>`).join("");
-  $("#records").innerHTML = (c.records || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map((t) => `<li><span class="t">${esc(String(t.date).slice(5).replace("-", "."))}</span><div><span class="s">${esc(t.title)}</span><br><span class="note">${esc(t.text || "")}</span></div></li>`).join("") || `<li class="note">아직 기록이 없어요.</li>`;
+  if (w.q) $("#qaQ").textContent = w.q;
+  if (Array.isArray(w.a) && w.a.length) $("#qaA").innerHTML = w.a.map((x) => `<p>${esc(x)}</p>`).join("");
   $("#updated").textContent = `마지막 정리 ${c.updated || "-"}`;
   drawMap(); renderProfile();
 }
@@ -472,7 +471,7 @@ function renderReports() {
       const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " ").replace("-", ".");
       if (now === "거점 확정" && was !== "거점 확정") {
         const snap = await S.fb.getDoc(bref), cur = snap.exists() ? snap.data() : {};
-        const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 재건 작전을 열기로 했다. 정찰병 칭호를 받았다.` }, ...(cur.log || [])].slice(0, 80);
+        const titles = [...new Set(["정찰병", ...(cur.titles || [])])], log = [{ at, text: `내가 제보한 ${nm}에서 탐사를 열기로 했다. 정찰병 칭호를 받았다.` }, ...(cur.log || [])].slice(0, 80);
         await S.fb.setDoc(bref, { titles, log }, { merge: true });
         toast(`${r.name || "제보한 대원"} 님에게 정찰병 칭호를 줬어요.`);
       } else if (was === "거점 확정" && now !== "거점 확정") {
@@ -494,7 +493,7 @@ function renderDesk() {
   if (me) me.textContent = u ? (S.profile?.nick || "내 프로필") : "구글로 등록";
   $("#deskWho").textContent = u ? `접속자: ${myName()}${S.admin ? " · 관리자" : ""}` : "익명 접속";
   const c = S.chronicle, last = (c.records || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험 검색을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 재건 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
+  $("#deskNote").innerHTML = `<h3 style="margin:0 0 6px">생존자 네트워크</h3><p class="note" style="margin:0">${u ? `${esc(myName())} 님, 다시 접속했어요.` : "익명으로 접속했어요. 구글로 등록하면 광장과 탐험 검색을 쓸 수 있어요."}</p>${last ? `<p class="note" style="margin:10px 0 0">최근 기록 · ${esc(String(last.date).slice(5).replace("-", "."))} ${esc(last.title)}</p>` : ""}`;
 }
 function setTask(minimized) {
   const t = $("#taskBtn"), names = { square: "광장", explore: "탐험", bunker: "벙커", chronicle: "일대기", roundtable: "원탁" };
