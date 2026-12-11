@@ -1,5 +1,5 @@
 // 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐사 일지) + 탐사에서 물건 발견
-import { ITEMS } from "./items-data.js?v=1211140833";
+import { ITEMS } from "./items-data.js?v=1211140903";
 
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
