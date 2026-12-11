@@ -10,13 +10,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DOPAMINE APOCALYPSE">
 <meta property="og:title" content="DOPAMINE APOCALYPSE">
+<meta property="og:description" content="생존자 레이빙 네트워크 · 레이브 #001 준비 중">
+<meta name="description" content="생존자 레이빙 네트워크 · 레이브 #001 준비 중">
 <meta property="og:url" content="https://dopamineapocalypse.com/">
-<meta property="og:image" content="https://dopamineapocalypse.com/thumb.png">
+<meta property="og:image" content="https://dopamineapocalypse.com/thumb2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://dopamineapocalypse.com/thumb.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231c1d20'/%3E%3Crect x='6' y='5' width='4' height='6' fill='%23ff7a3d'/%3E%3Crect x='7' y='3' width='2' height='3' fill='%23ffd27a'/%3E%3Crect x='4' y='11' width='8' height='2' fill='%23f4f4f2'/%3E%3C/svg%3E">
+<meta name="twitter:image" content="https://dopamineapocalypse.com/thumb2.jpg">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#050606">
 <style>
 /* VOICE: 폐허 속 생존자 무전망. 짧고 건조하게, 가끔 장난스럽게.
    IDEA: 2000년대 초반 2D RPG 화면. 창은 이중 테두리 대화창, 탭은 ▶ 커서 메뉴.
@@ -536,6 +538,21 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
   .actbar .btn.g{border-color:transparent;padding-left:8px;padding-right:8px}
 }
 [hidden]{display:none!important}
+#boot .gate{border:0!important;background:none!important;max-width:none!important;position:static;inset:auto;align-items:flex-start;justify-content:flex-start;text-align:left;padding:0}#boot .gate .big{font-size:clamp(44px,7vw,96px)}#boot .warn{margin-top:16px;padding:14px 18px}
+
+/* 레이브 공지 팝업 (가운데 작은 창) */
+.rpwrap{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.rpbox{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#0b0d0b;border:1px solid rgba(143,203,99,.4);border-top:3px solid var(--g);padding:26px 26px 12px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:rpIn .3s ease-out}
+.rpbox .eb3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.28em;color:var(--g);font-size:13px;margin:0 0 8px}
+.rpbox h2{font-size:24px;margin:0 0 12px;line-height:1.3}
+.rpbox .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(238,236,230,.15);font-size:14.5px}.rpbox .kv span:first-child{color:var(--mut)}
+.rpbox .body{white-space:pre-wrap;color:#DAD7CF;font-size:14.5px;line-height:1.7;margin:12px 0 0}
+.rpbox .fl{margin:12px 0 6px;font-size:13px}.rpbox .fi{padding:10px 12px!important;font-size:15px}
+.rpbox #ppMsg{margin:10px 0 0;min-height:0}
+.rpgo{width:100%;margin-top:16px;padding:14px!important;font-size:16px!important}
+.rpgo[disabled]{background:none!important;color:var(--g)!important;border-color:rgba(143,203,99,.5)!important;opacity:1}
+.rpfoot{display:flex;justify-content:space-between;margin-top:10px}.rpfoot .lnk{font-size:13px}
+@keyframes rpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .req{color:var(--g);font-size:.85em;margin-left:6px}
 .det .apl{padding:12px 0;border-bottom:1px solid rgba(238,236,230,.15)}.det .apl:last-child{border-bottom:0}
@@ -648,7 +665,21 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <style>.noboot #boot{display:none}</style>
 </head>
 <body>
-<div class="ravepop" id="ravePop" hidden role="button" tabindex="0" aria-label="레이브 공지 열기"><span class="eb3">RAVE · 지금 등록하세요</span><b id="rpT"></b><span id="rpS"></span><button class="x" id="rpX" type="button" aria-label="공지 팝업 닫기">X</button></div>
+<div class="rpwrap" id="ravePop" hidden>
+  <div class="rpbox" role="dialog" aria-modal="true" aria-labelledby="rpT">
+    <p class="eb3">RAVE · 공지</p>
+    <h2 id="rpT"></h2>
+    <div id="rpInfo"></div>
+    <div id="rpForm" hidden>
+      <label class="fl" for="ppName">이름 <span class="req">필수</span></label><input class="fi" id="ppName" maxlength="30" autocomplete="name">
+      <label class="fl" for="ppPhone">전화번호 <span class="req">필수</span></label><input class="fi" id="ppPhone" maxlength="20" inputmode="tel" autocomplete="tel">
+      <label class="fl" for="ppIntro">간단한 소개</label><textarea class="fi" id="ppIntro" rows="3" maxlength="500"></textarea>
+    </div>
+    <p class="note" id="ppMsg"></p>
+    <button class="btn p rpgo" id="rpGo" type="button">지금 등록하세요</button>
+    <div class="rpfoot"><button class="lnk" id="rpToday" type="button">오늘 하루 보지 않기</button><button class="lnk" id="rpX" type="button">닫기</button></div>
+  </div>
+</div>
 <div id="boot" role="dialog" aria-label="접속 중"><div id="bootLog"></div><span class="skip">누르면 건너뜁니다</span></div>
 
 <div id="desk" role="main" aria-label="메인 메뉴">
@@ -1085,6 +1116,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211135713"></script>
+<script type="module" src="app.js?v=1211140202"></script>
 </body>
 </html>

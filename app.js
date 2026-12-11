@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211135713";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211135713";
-import * as SO from "./social.js?v=1211135713";
-import * as EX from "./explore.js?v=1211135713";
-import * as BK from "./bunker.js?v=1211135713";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140202";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140202";
+import * as SO from "./social.js?v=1211140202";
+import * as EX from "./explore.js?v=1211140202";
+import * as BK from "./bunker.js?v=1211140202";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -614,18 +614,12 @@ $("#rvAppsBtn").addEventListener("click", () => setRvMode(S.rvMode === "apps" ? 
 $("#rvJoin").addEventListener("click", async () => {
   if (S.rvMode !== "apply") return setRvMode("apply");
   const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
-  const name = $("#apName").value.trim(), phone = $("#apPhone").value.trim(), intro = $("#apIntro").value.trim(), digits = phone.replace(/[^0-9]/g, "");
-  if (!name) return ($("#apMsg").textContent = "이름을 적어 주십시오.");
-  if (digits.length < 9 || digits.length > 12) return ($("#apMsg").textContent = "전화번호를 확인해 주십시오.");
-  if (!S.fb) return ($("#apMsg").textContent = "지금은 신청을 받을 수 없습니다.");
-  const { db, addDoc, collection, serverTimestamp } = S.fb;
   $("#rvJoin").disabled = true;
   try {
-    await addDoc(collection(db, "rave_apps"), { rave: r.id, raveTitle: r.title, name, phone, intro, uid: S.user?.uid || "", createdAt: serverTimestamp() });
-    try { localStorage.setItem("da-rave-applied", JSON.stringify([...new Set([...applied(), r.id])])); } catch {}
+    await applyRave(r, $("#apName").value.trim(), $("#apPhone").value.trim(), $("#apIntro").value.trim());
     for (const id of ["apName", "apPhone", "apIntro"]) $("#" + id).value = "";
     setRvMode("view"); renderRavePop(); toast("신청했습니다. 레이브에서 만납시다.");
-  } catch (e) { $("#apMsg").textContent = "신청 실패: " + (e.code || e.message); }
+  } catch (e) { $("#apMsg").textContent = e.message || "신청 실패: " + e.code; }
   $("#rvJoin").disabled = false;
 });
 $("#rvDel").addEventListener("click", async (e) => {
@@ -639,20 +633,47 @@ $("#rvPop").addEventListener("click", async () => {
   const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
   try { await S.fb.updateDoc(S.fb.doc(S.fb.db, "raves", r.id), { popup: !r.popup }); toast(r.popup ? "팝업을 내렸습니다." : "팝업으로 띄웠습니다."); } catch (er) { toast("실패: " + (er.code || er.message)); }
 });
-// 팝업: 띄우기로 된 가장 최근 공지. 이미 신청했으면 안 뜨고, X로 닫으면 이번 방문 동안만 닫힌다
+// 신청 저장 (레이브 탭과 팝업이 같이 씀)
+async function applyRave(r, name, phone, intro) {
+  const digits = phone.replace(/[^0-9]/g, "");
+  if (!name) throw new Error("이름을 적어 주십시오.");
+  if (digits.length < 9 || digits.length > 12) throw new Error("전화번호를 확인해 주십시오.");
+  if (!S.fb) throw new Error("지금은 신청을 받을 수 없습니다.");
+  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  await addDoc(collection(db, "rave_apps"), { rave: r.id, raveTitle: r.title, name, phone, intro, uid: S.user?.uid || "", createdAt: serverTimestamp() });
+  try { localStorage.setItem("da-rave-applied", JSON.stringify([...new Set([...applied(), r.id])])); } catch {}
+}
+// 공지 팝업: 접속할 때마다 가운데에 뜬다. '오늘 하루 보지 않기'를 누른 날만 안 뜬다
+const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function renderRavePop() {
   const r = (S.raves || []).find((x) => x.popup), box = $("#ravePop");
-  let closed = ""; try { closed = sessionStorage.getItem("da-ravepop-x") || ""; } catch {}
-  if (!r || closed === r.id || applied().includes(r.id)) { box.hidden = true; return; }
-  box.hidden = false; box.dataset.id = r.id;
-  $("#rpT").textContent = r.title; $("#rpS").textContent = [r.date, r.place].filter(Boolean).join(" · ");
+  let skip = ""; try { skip = localStorage.getItem("da-ravepop-day") || ""; } catch {}
+  if (!r || S.rpClosed || skip === todayKey() + ":" + r.id) { box.hidden = true; return; }
+  if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
+  if (!box.hidden && box.dataset.id === r.id) return;
+  box.dataset.id = r.id;
+  $("#rpT").textContent = r.title;
+  const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
+  $("#rpInfo").innerHTML = kv("날짜", r.date) + kv("장소", r.place) + (r.body ? `<p class="body">${esc(r.body)}</p>` : "");
+  const done = applied().includes(r.id);
+  $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
+  $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요";
+  box.hidden = false;
 }
-$("#ravePop").addEventListener("click", (e) => {
-  if (e.target.closest("#rpX")) { try { sessionStorage.setItem("da-ravepop-x", $("#ravePop").dataset.id); } catch {} $("#ravePop").hidden = true; return; }
-  S.rvSel = $("#ravePop").dataset.id;
-  location.hash = "rave"; setRvMode(S.admin ? "view" : "apply");
+$("#rpGo").addEventListener("click", async () => {
+  const r = S.raves.find((x) => x.id === $("#ravePop").dataset.id); if (!r) return;
+  if ($("#rpForm").hidden) { $("#rpForm").hidden = false; $("#rpGo").textContent = "신청 보내기"; $("#rpInfo").hidden = true; setTimeout(() => $("#ppName").focus(), 30); return; }
+  $("#rpGo").disabled = true;
+  try {
+    await applyRave(r, $("#ppName").value.trim(), $("#ppPhone").value.trim(), $("#ppIntro").value.trim());
+    for (const id of ["ppName", "ppPhone", "ppIntro"]) $("#" + id).value = "";
+    $("#rpForm").hidden = true; $("#rpInfo").hidden = false; $("#rpGo").textContent = "신청 완료";
+    $("#ppMsg").textContent = "신청했습니다. 레이브에서 만납시다."; renderRaves();
+  } catch (e) { $("#ppMsg").textContent = e.message || "신청 실패: " + e.code; $("#rpGo").disabled = false; }
 });
-$("#ravePop").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#ravePop").click(); });
+$("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#ravePop").hidden = true; });
+$("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day", todayKey() + ":" + $("#ravePop").dataset.id); } catch {} S.rpClosed = true; $("#ravePop").hidden = true; });
+$("#ravePop").addEventListener("click", (e) => { if (e.target === $("#ravePop")) { S.rpClosed = true; $("#ravePop").hidden = true; } });
 
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
@@ -690,24 +711,14 @@ async function bootScreen() {
   const add = async (html, ms = 260, cls = "ln") => { const p = document.createElement("div"); p.className = cls; p.innerHTML = html; log.appendChild(p); await wait(ms); return p; };
   const hex = () => Array.from({ length: 6 }, (_, i) => `<div><span class="dim">${(i * 16).toString(16).padStart(8, "0")}</span>  ${Array.from({ length: 16 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0")).join(" ")}</div>`).join("");
   const onion = "dpmnapclps7xq4k2vz6hwr3ty5ub8nme2jd4fo9ls6ica1gxwqtr7yd.onion";
-  // 1) 터미널
-  await add(`<span class="dim">Tor 0.4.9 · 이 연결은 기록되지 않습니다</span>`, 300);
-  await add(`<span class="hot">$</span> torsocks connect ${onion.slice(0, 30)}…`, 320);
-  await add(`<span class="hot">&gt;</span> 디렉터리 서버에 합의 문서를 요청합니다 … 수신`, 260);
-  for (const [i, n] of [["1", "가드 노드"], ["2", "중계 노드"], ["3", "히든 서비스 랑데부"]]) await add(`<span class="hot">&gt;</span> 회로를 만듭니다 [${i}/3] ${n} … 연결`, 240);
-  await add(`<span class="hot">&gt;</span> 핸드셰이크 ntor v3`, 120);
-  await add(hex(), 420, "hex");
-  await add(`<span class="hot">&gt;</span> 히든 서비스 서술자를 확인합니다 … <span class="cur"></span>`, 700);
-  // 2) 회로와 경고
-  log.innerHTML = "";
-  await add(`<span class="dim">회로 · 4홉</span>`, 200);
-  const hops = [["이 브라우저", ""], ["가드 노드", "비공개"], ["중계 노드", "비공개"], ["중계 노드", "비공개"], [onion.slice(0, 22) + "….onion", "생존자 네트워크"]];
-  for (const [i, [a, b]] of hops.entries()) await add(`${i ? '<span class="dim">│</span><br>' : ""}<span class="${i === hops.length - 1 ? "hot" : ""}">■ ${a}</span> <span class="dim">${b}</span>`, 180);
-  await add(`<div class="t">! 경고</div>이 주소는 검색되지 않습니다.<br>초대받은 사람만 이 문을 압니다.<br>들어간 뒤의 기록은 밖으로 나가지 않습니다.`, 1100, "warn");
-  // 3) 입구
-  log.innerHTML = "";
-  if (skip) { box.hidden = true; return; }
-  await add(`<div class="dim" style="letter-spacing:.3em;font-size:12px;margin-bottom:24px">CONNECTION SECURED · 4 HOPS</div><div class="big">Dopamine<br>Apocalypse</div><div style="margin-top:24px;color:#a9a69d">${S.user ? esc(myName()) + " 님, " : ""}생존자 네트워크에 접속했습니다.</div><button class="btn p" type="button" id="bootIn">입장합니다</button><div class="dim" style="font-size:11px;margin-top:36px">${onion}</div>`, 0, "gate");
+  // 한 장: 터미널 몇 줄 → 경고 → 입구가 같은 화면에 차례로 쌓인다
+  await add(`<span class="dim">Tor 0.4.9 · 이 연결은 기록되지 않습니다</span>`, 280);
+  await add(`<span class="hot">$</span> torsocks connect ${onion.slice(0, 30)}…`, 300);
+  for (const [i, n] of [["1", "가드 노드"], ["2", "중계 노드"], ["3", "히든 서비스 랑데부"]]) await add(`<span class="hot">&gt;</span> 회로를 만듭니다 [${i}/3] ${n} … 연결`, 220);
+  await add(`<span class="hot">&gt;</span> 히든 서비스 서술자를 확인합니다 … 확인`, 380);
+  await add(`<div class="t">! 경고</div>이 주소는 검색되지 않습니다. 초대받은 사람만 이 문을 압니다.`, 700, "warn");
+  if (skip) { box.hidden = true; log.innerHTML = ""; return; }
+  await add(`<div class="dim" style="letter-spacing:.3em;font-size:12px;margin:26px 0 14px">CONNECTION SECURED · 4 HOPS</div><div class="big">Dopamine<br>Apocalypse</div><div style="margin-top:18px;color:#a9a69d">${S.user ? esc(myName()) + " 님, " : ""}생존자 레이빙 네트워크에 접속했습니다.</div><button class="btn p" type="button" id="bootIn">입장합니다</button>`, 0, "gate");
   await new Promise((ok) => { $("#bootIn").addEventListener("click", ok, { once: true }); setTimeout(ok, 8000); });
   box.hidden = true; log.innerHTML = "";
 }
