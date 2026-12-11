@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140638";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140638";
-import * as SO from "./social.js?v=1211140638";
-import * as EX from "./explore.js?v=1211140638";
-import * as BK from "./bunker.js?v=1211140638";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211140653";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211140653";
+import * as SO from "./social.js?v=1211140653";
+import * as EX from "./explore.js?v=1211140653";
+import * as BK from "./bunker.js?v=1211140653";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -658,12 +658,12 @@ function renderRavePop() {
   $("#rpInfo").innerHTML = kv("날짜", r.date) + kv("장소", r.place) + (r.body ? `<p class="body">${esc(r.body)}</p>` : "");
   const done = applied().includes(r.id);
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
-  $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요";
+  $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
   box.hidden = false;
 }
 $("#rpGo").addEventListener("click", async () => {
   const r = S.raves.find((x) => x.id === $("#ravePop").dataset.id); if (!r) return;
-  if ($("#rpForm").hidden) { $("#rpForm").hidden = false; $("#rpGo").textContent = "신청 보내기"; $("#rpInfo").hidden = true; setTimeout(() => $("#ppName").focus(), 30); return; }
+  if ($("#rpForm").hidden) { $("#rpForm").hidden = false; $("#rpGo").classList.remove("blink"); $("#rpGo").textContent = "신청 보내기"; $("#rpInfo").hidden = true; setTimeout(() => $("#ppName").focus(), 30); return; }
   $("#rpGo").disabled = true;
   try {
     await applyRave(r, $("#ppName").value.trim(), $("#ppPhone").value.trim(), $("#ppIntro").value.trim());
