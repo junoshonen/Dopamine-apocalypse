@@ -714,6 +714,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 }
 #psHelp .hh{font-size:clamp(16px,1.2vw,22px);margin:22px 0 6px;color:var(--fg)}
 @media(max-width:600px){#psHelp .hh{font-size:15.5px;margin:14px 0 4px}}
+
+/* 종류·주변 환경: 다른 값과 같은 가운데 칸, 펼침 단추는 늘 보이게 */
+.ps .pr .cy.ddc .ddg{visibility:hidden!important}
+.ps .pr .cy.ddc .dda{visibility:visible!important;display:inline-flex;align-items:center;justify-content:center;color:var(--g);border:1px solid var(--g)!important;transition:transform .15s}
+.ps .pr[aria-expanded=true] .cy.ddc .dda{transform:rotate(180deg)}
+.ps .cy.ddc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);min-width:0}
+/* 값 칸을 같은 너비의 가운데 정렬 열로 */
+.ps{--vw:clamp(250px,20vw,390px)}
+.ps .pr>.v{flex:0 0 var(--vw);display:flex;justify-content:center;min-width:0}
+.ps .pr>.v .cy{max-width:100%;min-width:0}
+@media(max-width:600px){.ps{--vw:186px}}
 </style>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
@@ -1172,6 +1183,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211142429"></script>
+<script type="module" src="app.js?v=1211142626"></script>
 </body>
 </html>

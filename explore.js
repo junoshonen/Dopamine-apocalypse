@@ -509,7 +509,7 @@ const ddText = (r) => {
   return (k.length ? k.join(" · ") : "고른 곳 없음") + (n.length ? " / " + n.map((x) => x.replace(" 근처", "")).join(" · ") + " 근처" : "");
 };
 function psVal(r) {
-  if (r.t === "dd") return `<span class="ddv"><b>${D().esc(ddText(r))}</b><span class="dda">▾</span></span>`;
+  if (r.t === "dd") return `<span class="cy ddc"><span class="ar ddg" aria-hidden="true"></span><b>${D().esc(ddText(r))}</b><span class="ar dda" aria-hidden="true">▼</span></span>`;
   if (r.t === "mc") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 앞으로">◀</button><b>${D().esc(mcText(r))}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 다음">▶</button></span>`;
   const el = psEl(r); if (!el) return "";
   if (r.t === "tg") return `<span class="cy${el.checked ? " y" : ""}"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 바꾸기">◀</button><b>${el.checked ? "켜기" : "끄기"}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 바꾸기">▶</button></span>`;
