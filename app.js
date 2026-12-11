@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211144658";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211144658";
-import * as SO from "./social.js?v=1211144658";
-import * as EX from "./explore.js?v=1211144658";
-import * as BK from "./bunker.js?v=1211144658";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211145005";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211145005";
+import * as SO from "./social.js?v=1211145005";
+import * as EX from "./explore.js?v=1211145005";
+import * as BK from "./bunker.js?v=1211145005";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -678,6 +678,14 @@ $("#rpGo").addEventListener("click", async () => {
 });
 $("#rpX").addEventListener("click", () => { S.rpClosed = true; $("#dmNote").hidden = true; });
 $("#rpToday").addEventListener("click", () => { try { localStorage.setItem("da-ravepop-day2", todayKey() + ":" + $("#dmNote").dataset.id); } catch {} S.rpClosed = true; $("#dmNote").hidden = true; });
+// 점검 줄(임시): 관리자 레이브 화면의 공지 아래에 팝업 상태를 보여 준다
+setInterval(() => {
+  const el = document.getElementById("popDiag"); if (!el || !el.offsetParent) return;
+  let day = "없음", ls = "ok"; try { day = localStorage.getItem("da-ravepop-day2") || "없음"; } catch (e) { ls = "막힘"; }
+  const r = (S.raves || []).find((x) => x.popup), box = $("#dmNote"), cs = getComputedStyle(box);
+  el.textContent = `팝업 점검 · 대상 ${r ? "있음" : "없음"} · 오늘숨김 ${day === "없음" ? "없음" : (r && day === todayKey() + ":" + r.id ? "걸림" : "다른 날")} · 닫음 ${S.rpClosed ? "예" : "아니오"} · 저장소 ${ls} · 접속화면 ${$("#boot").hidden ? "끝" : "중"} · 창 ${box.hidden ? "숨김" : "열림"} · 표시 ${cs.display}/${cs.visibility}/${cs.opacity}`;
+}, 500);
+addEventListener("pageshow", (e) => { if (e.persisted) { S.rpClosed = false; renderRavePop(); } });
 
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
