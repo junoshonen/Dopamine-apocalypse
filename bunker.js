@@ -1,5 +1,5 @@
 // 벙커 1단계: 내 벙커(방·배낭·보관함·만들기·두고 온 것·탐사 일지) + 탐사에서 물건 발견
-import { ITEMS } from "./items-data.js?v=1211131254";
+import { ITEMS } from "./items-data.js?v=1211134506";
 
 const D = () => window.DA;
 const $ = (s) => document.querySelector(s);
@@ -136,7 +136,7 @@ function roomSVG(d) {
   for (const [[x, y], i] of order) {
     const k = d.placed[i], it = k && all.find((z) => z.k === k), [px, py] = P(x, y, 0);
     if (it) r += `<g class="bk-placed" data-slot="${i}" style="cursor:pointer"><ellipse cx="${px}" cy="${py}" rx="26" ry="9" fill="#0005"/><image href="items/${(it.made ? BY_NAME[it.icon] : BY_ID[it.id]).id}.png" x="${px - 32}" y="${py - 60}" width="64" height="64" style="image-rendering:pixelated"/></g>`;
-    else if (B.sel) r += `<g class="bk-empty" data-slot="${i}" style="cursor:pointer"><ellipse cx="${px}" cy="${py}" rx="26" ry="12" fill="#7CFF6A22" stroke="#7CFF6A" stroke-dasharray="3 3"/></g>`;
+    else if (B.sel) r += `<g class="bk-empty" data-slot="${i}" style="cursor:pointer"><ellipse cx="${px}" cy="${py}" rx="26" ry="12" fill="#8FCB6322" stroke="#8FCB63" stroke-dasharray="3 3"/></g>`;
   }
   return `<svg viewBox="0 0 580 470" style="width:100%;max-width:640px;display:block;margin:auto">${r}</svg>`;
 }

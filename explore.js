@@ -58,7 +58,7 @@ function drawRadar() {
   const S = 400, C = S / 2, Rr = 160;
   const list = X.center ? visible().map((s) => ({ s, d: dist(X.center, s), b: bearing(X.center, s) })).filter((o) => o.d <= X.radiusKm * 1000) : [];
   blips = list;
-  const cy = C + 6, G = "#7CFF6A";
+  const cy = C + 6, G = "#8FCB63";
   let g = `<defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${G}" stop-opacity="0"/><stop offset="1" stop-color="${G}" stop-opacity=".38"/></linearGradient></defs>`;
   g += `<circle cx="${C}" cy="${cy}" r="${Rr + 10}" fill="rgba(5,6,6,.62)"/>`;
   for (let k = 1; k <= 4; k++) {
@@ -71,9 +71,9 @@ function drawRadar() {
   g += `<g id="sweepArm"><path d="M${C},${cy} L${C},${cy - Rr} A${Rr},${Rr} 0 0,1 ${C + Rr * Math.sin(rad(40))},${cy - Rr * Math.cos(rad(40))} Z" fill="url(#sweep)" transform="rotate(-40 ${C} ${cy})"/><line x1="${C}" y1="${cy}" x2="${C}" y2="${cy - Rr}" stroke="${G}" stroke-width="2"/></g>`;
   for (const o of list) {
     const r = Rr * o.d / (X.radiusKm * 1000), x = C + r * Math.sin(rad(o.b)), y = cy - r * Math.cos(rad(o.b)), grp = kindGroup(o.s.kind);
-    const col = X.sel === o.s._doc || o.s.status === "거점확정" ? "#7CFF6A" : "#EEECE6";
+    const col = X.sel === o.s._doc || o.s.status === "거점확정" ? "#8FCB63" : "#EEECE6";
     g += `<g class="blip" data-id="${D().esc(o.s._doc)}" tabindex="0" role="button" aria-label="${D().esc(o.s.name || KINDS[grp])} ${km(o.d)}" style="cursor:pointer">
-      <circle cx="${x}" cy="${y}" r="16" fill="transparent"${X.sel === o.s._doc ? ' stroke="#7CFF6A" stroke-width="2"' : ""}/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
+      <circle cx="${x}" cy="${y}" r="16" fill="transparent"${X.sel === o.s._doc ? ' stroke="#8FCB63" stroke-width="2"' : ""}/><text class="bl" x="${x}" y="${y + 6}" fill="${col}" font-size="${X.sel === o.s._doc ? 22 : 17}" text-anchor="middle" opacity=".35">${GLYPH[grp]}</text></g>`;
   }
   g += `<circle cx="${C}" cy="${cy}" r="5" fill="#EEECE6"/><text x="${C}" y="${cy + 22}" fill="#B9B6AD" font-size="12" text-anchor="middle">나</text>`;
   svg.innerHTML = g;
@@ -122,7 +122,7 @@ function drawMap() {
     L.marker([s.lat, s.lon], { icon, title: s.name || KINDS[grp] }).on("click", () => openCard(s._doc)).addTo(X.layer);
   }
   if (X.ring) { X.ring.remove(); X.ring = null; }
-  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#7CFF6A", weight: 1, fill: false, dashArray: "6 6" }).addTo(X.map);
+  if (X.center) X.ring = L.circle([X.center.lat, X.center.lon], { radius: X.radiusKm * 1000, color: "#8FCB63", weight: 1, fill: false, dashArray: "6 6" }).addTo(X.map);
   renderMapList();
 }
 
@@ -374,10 +374,15 @@ function setCenter(lat, lon, label, rkm) {
 }
 function renderReqs() {
   const { esc } = D(), box = $("#rqList"), list = recent();
-  box.innerHTML = list.length ? list.map((r, i) => `<li style="display:block"><b>${esc(r.place)}</b> <span class="badge">${esc(r.found)}곳</span>
+  box.innerHTML = list.length ? list.map((r, i) => `<li style="display:block;position:relative;padding-right:44px"><button class="rqx" data-rqdel="${i}" type="button" aria-label="${esc(r.place)} 기록 지우기">X</button><b>${esc(r.place)}</b> <span class="badge">${esc(r.found)}곳</span>
       <div class="note">반경 ${esc(r.radius_km)}km · ${esc((r.kinds || []).map((k) => KINDS[k] || k).join(", "))}${r.min_area_m2 ? ` · ${esc(r.min_area_m2)}㎡ 이상` : ""} · 주거 ${esc(r.min_res_m)}m 밖${r.need_road ? " · 차 진입" : ""}</div>
       <div class="row" style="margin-top:6px"><button class="btn sm" data-again="${i}" type="button">이 조건으로 다시</button></div></li>`).join("")
     : `<li class="note">아직 탐색 기록이 없습니다. 이 기록은 이 기기에만 남습니다.</li>`;
+  box.querySelectorAll("[data-rqdel]").forEach((b) => b.addEventListener("click", () => {
+    const left = list.filter((_, i) => i !== +b.dataset.rqdel);
+    try { localStorage.setItem("da-recent", JSON.stringify(left)); } catch {}
+    renderReqs();
+  }));
   box.querySelectorAll("[data-again]").forEach((b) => b.addEventListener("click", () => {
     const r = list[+b.dataset.again];
     $("#rqPlace").value = r.place === "내 위치" ? "" : r.place; $("#rqRadius").value = r.radius_km; $("#rqArea").value = r.min_area_m2; $("#rqRes").value = r.min_res_m; $("#rqRoad").checked = !!r.need_road;
@@ -478,20 +483,17 @@ const KSEL = (v) => `[name=rqKind][value=${v}]`, NSEL = (v) => `[name=rqNear][va
 const PS = [
   { k: "지역", t: "text", id: "rqPlace", h: "탐사할 곳의 이름을 적습니다. 동네, 섬, 공장지대 이름이면 됩니다. 비우고 '내 위치에서 탐사'를 눌러도 됩니다." },
   { k: "반경", t: "cy", id: "rqRadius", o: [1, 2, 3, 5, 10, 20, 30], f: (v) => v + "km", h: "지역 가운데에서 몇 km 안을 찾을지 정합니다." },
-  { k: "종류", t: "mc", it: [[KSEL("bridge"), "다리 밑"], [KSEL("abandoned"), "폐시설"], [KSEL("open"), "빈 땅"]],
-    c: [[1, 1, 1], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]], none: "없음",
-    h: "어떤 곳을 찾을지 고릅니다. 다리 밑은 아래에 땅이 있는 곳만, 폐시설은 문 닫은 공장·창고·건물, 빈 땅은 나대지·공터·풀밭입니다." },
+  { k: "종류 · 주변 환경", t: "dd", grp: [
+      ["찾을 곳", [[KSEL("bridge"), "다리 밑"], [KSEL("abandoned"), "폐시설"], [KSEL("open"), "빈 땅"]]],
+      ["이 근처만 · 안 고르면 상관없음", [[NSEL("1"), "공사장"], [NSEL("2"), "논밭·시골"], [NSEL("4"), "산·숲"], [NSEL("8"), "물가·둔치"], [NSEL("16"), "항구"], [NSEL("32"), "국립공원·보호구역"]]]],
+    h: "누르면 목록이 펼쳐집니다. 찾을 곳은 하나 이상 고릅니다. 주변 환경을 고르면 그 근처만 찾고, 여러 개를 고르면 하나라도 맞는 곳을 찾습니다." },
   { k: "500m 안 생활시설", t: "cy", id: "rqLife", o: ["", 0, 1, 2, 3, 5, 10], f: (v) => v === "" ? "상관없음" : v + "곳 이하", h: "가게, 식당, 편의점, 학교, 병원, 사무실을 셉니다. 적을수록 조용합니다." },
   { k: "가장 가까운 집", t: "cy", id: "rqRes", o: [0, 50, 100, 200, 300, 500], f: (v) => +v ? v + "m 이상" : "상관없음", h: "가장 가까운 집까지의 거리입니다. 멀수록 소리 걱정이 줄어듭니다." },
   { k: "차량 진입", t: "tg", id: "rqRoad", h: "차가 들어갈 수 있는 길이 붙어 있는 곳만 찾습니다. 장비를 싣고 가려면 켜 둡니다." },
-  { k: "주변 환경", t: "mc", it: [[NSEL("2"), "논밭·시골"], [NSEL("4"), "산·숲"], [NSEL("8"), "물가·둔치"], [NSEL("16"), "항구"], [NSEL("32"), "국립공원"]],
-    c: [[0, 0, 0, 0, 0], [1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 1]], none: "상관없음",
-    h: "고르면 그 환경 근처만 찾습니다. 상관없음이면 어디든 찾습니다." },
-  { k: "공사장 근처", t: "tg", sel: NSEL("1"), h: "켜면 공사장 근처만 찾습니다. 공사장은 밤에 비어 있는 곳이 많습니다." },
   { g: "더 자세히" },
   { k: "500m 안 쓰이는 건물", t: "cy", id: "rqBld", o: ["", 5, 10, 20, 50, 100], f: (v) => v === "" ? "상관없음" : v + "채 이하", h: "사람이 쓰는 건물 수입니다. 폐건물과 공사 중인 건물은 세지 않습니다." },
   { k: "빈 땅 최소 면적", t: "cy", id: "rqArea", o: [0, 100, 200, 500, 1000, 3000], f: (v) => +v ? (+v).toLocaleString() + "㎡ 이상" : "상관없음", h: "빈 땅을 찾을 때 이보다 좁은 곳은 뺍니다." },
-  { k: "메모", t: "text", id: "rqMemo", h: "나중에 볼 메모입니다. 예) 서해 일몰 보이면 좋음" }
+  { k: "메모", t: "text", id: "rqMemo", h: "나중에 볼 메모입니다." }
 ];
 const PS2 = [
   { g: "지도와 레이더에 띄울 장소" },
@@ -502,10 +504,16 @@ const PSL = { s: PS, r: PS2 };
 const psEl = (r) => r.id ? document.getElementById(r.id) : document.querySelector(r.sel);
 const mcNow = (r) => r.it.map(([s]) => (document.querySelector(s)?.checked ? 1 : 0));
 const mcText = (r) => { const on = r.it.filter((_, i) => mcNow(r)[i]).map(([, l]) => l); return on.length ? on.join(" · ") : r.none; };
+const ddText = (r) => {
+  const on = (g) => g.filter(([s]) => document.querySelector(s)?.checked).map(([, l]) => l);
+  const k = on(r.grp[0][1]), n = on(r.grp[1][1]);
+  return (k.length ? k.join(" · ") : "고른 곳 없음") + (n.length ? " / " + n.join(" · ") : "");
+};
 function psVal(r) {
+  if (r.t === "dd") return `<span class="ddv"><b>${D().esc(ddText(r))}</b><span class="dda">▾</span></span>`;
   if (r.t === "mc") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 앞으로">◀</button><b>${D().esc(mcText(r))}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 다음">▶</button></span>`;
   const el = psEl(r); if (!el) return "";
-  if (r.t === "tg") return `<span class="tg${el.checked ? " y" : ""}">${el.checked ? "켜기" : "끄기"}<span class="sw"></span></span>`;
+  if (r.t === "tg") return `<span class="cy${el.checked ? " y" : ""}"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 바꾸기">◀</button><b>${el.checked ? "켜기" : "끄기"}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 바꾸기">▶</button></span>`;
   if (r.t === "sel") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 앞으로">◀</button><b>${D().esc(el.options[el.selectedIndex]?.text || "")}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 다음">▶</button></span>`;
   if (r.t === "cy") return `<span class="cy"><button class="ar" type="button" data-d="-1" aria-label="${r.k} 줄이기">◀</button><b>${r.f(el.value)}</b><button class="ar" type="button" data-d="1" aria-label="${r.k} 늘리기">▶</button></span>`;
   return "";
@@ -532,6 +540,7 @@ function psPick(box, L, i) {
 }
 let PSEL = -1;
 function psNow(r) {
+  if (r.t === "dd") return ddText(r);
   if (r.t === "mc") return mcText(r);
   const el = psEl(r); if (!el) return "";
   if (r.t === "tg") return el.checked ? "켜기" : "끄기";
@@ -545,12 +554,18 @@ function psHelp() {
 }
 export function psSync() {
   document.querySelectorAll(".ps .pr").forEach((row) => { const r = PSL[row.dataset.l][+row.dataset.i]; if (r.t !== "text") row.querySelector(".v").innerHTML = psVal(r); });
+  document.querySelectorAll(".pdd input[data-s]").forEach((c) => { c.checked = !!document.querySelector(c.dataset.s)?.checked; });
   psHelp();
 }
 function psBuild(box, L, key) {
   if (!box) return;
   box.innerHTML = L.map((r, i) => r.g ? `<div class="pg">${r.g}</div>` :
-    `<div class="pr" role="listitem" tabindex="0" data-l="${key}" data-i="${i}"><span class="k">${r.k}</span><span class="v">${r.t === "text" ? "" : psVal(r)}</span></div>`).join("");
+    `<div class="pr${r.t === "dd" ? " ddr" : ""}" role="listitem" tabindex="0" data-l="${key}" data-i="${i}"${r.t === "dd" ? ' aria-expanded="false"' : ""}><span class="k">${r.k}</span><span class="v">${r.t === "text" ? "" : psVal(r)}</span></div>` +
+    (r.t === "dd" ? `<div class="pdd" hidden data-i="${i}">${r.grp.map(([t, items]) => `<p class="pdg">${t}</p><div class="pdc">${items.map(([s, l]) => `<label><input type="checkbox" data-s='${s}'> ${l}</label>`).join("")}</div>`).join("")}</div>` : "")).join("");
+  box.querySelectorAll(".pdd input[data-s]").forEach((c) => c.addEventListener("change", () => {
+    const el = document.querySelector(c.dataset.s); if (!el) return;
+    el.checked = c.checked; el.dispatchEvent(new Event("change")); psSync();
+  }));
   // 글자 칸은 원래 입력칸을 그대로 옮겨 쓴다
   box.querySelectorAll(".pr").forEach((row) => {
     const r = L[+row.dataset.i];
@@ -558,12 +573,14 @@ function psBuild(box, L, key) {
     row.addEventListener("click", (ev) => {
       psPick(box, L, +row.dataset.i);
       const ar = ev.target.closest(".ar");
+      if (r.t === "dd") { const p = box.querySelector(`.pdd[data-i="${row.dataset.i}"]`); p.hidden = !p.hidden; row.setAttribute("aria-expanded", String(!p.hidden)); return; }
       if (ar) psStep(r, +ar.dataset.d); else if (r.t === "tg") psStep(r, 1); else if (r.t === "text") psEl(r).focus();
     });
     row.addEventListener("focusin", () => psPick(box, L, +row.dataset.i));
     row.addEventListener("keydown", (ev) => {
       if (ev.target.tagName === "INPUT") return;
-      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); psStep(r, ev.key === "ArrowLeft" ? -1 : 1); }
+      if ((ev.key === "ArrowLeft" || ev.key === "ArrowRight") && r.t !== "dd") { ev.preventDefault(); psStep(r, ev.key === "ArrowLeft" ? -1 : 1); }
+      if ((ev.key === "Enter" || ev.key === " ") && r.t === "dd") { ev.preventDefault(); row.click(); return; }
       if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); if (r.t === "tg") psStep(r, 1); else if (r.t === "text") psEl(r).focus(); }
       if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); const rows = [...box.querySelectorAll(".pr")], k = rows.indexOf(row) + (ev.key === "ArrowDown" ? 1 : -1); rows[k]?.focus(); }
     });
@@ -602,7 +619,7 @@ function tipThumbs() {
 function tipSetPos(lat, lon, label) {
   TIP.pos = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
   $("#tipPos").textContent = `위치: ${label ? label + " · " : ""}${TIP.pos.lat}, ${TIP.pos.lon}`;
-  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#7CFF6A", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
+  ensureMap(); if (X.map) { if (TIP.mark) TIP.mark.remove(); TIP.mark = L.circleMarker([lat, lon], { radius: 9, color: "#8FCB63", weight: 3, fillOpacity: .2 }).addTo(X.map); X.map.setView([lat, lon], 15); }
 }
 async function tipSend() {
   const { S, toast } = D(), u = S.user;

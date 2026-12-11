@@ -6,8 +6,8 @@ export const TYPES = ["친구", "가족", "연인", "부부", "동료"];
 const STYLE = {
   "친구": { c: "#f4f4f2", w: 2, dash: "" },
   "가족": { c: "#f4f4f2", w: 6, dash: "", inner: true },
-  "연인": { c: "#7CFF6A", w: 2.5, dash: "8 5" },
-  "부부": { c: "#7CFF6A", w: 4, dash: "" },
+  "연인": { c: "#8FCB63", w: 2.5, dash: "8 5" },
+  "부부": { c: "#8FCB63", w: 4, dash: "" },
   "동료": { c: "#a6a8ae", w: 2, dash: "2 5" },
   "창립": { c: "#f4f4f2", w: 3, dash: "" },
   "요청 중": { c: "#5c5e65", w: 2, dash: "4 4" }

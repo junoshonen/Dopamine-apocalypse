@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211131254";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211131254";
-import * as SO from "./social.js?v=1211131254";
-import * as EX from "./explore.js?v=1211131254";
-import * as BK from "./bunker.js?v=1211131254";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211134506";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211134506";
+import * as SO from "./social.js?v=1211134506";
+import * as EX from "./explore.js?v=1211134506";
+import * as BK from "./bunker.js?v=1211134506";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -63,11 +63,11 @@ function drawScene() {
   s += person(47, 51, "#e9e9e9");
   // 불씨
   s += r(80, 64, 10, 2, "#1c1d20") + r(81, 61, 8, 3, "#55575d") + r(82, 66, 1, 2, "#1c1d20") + r(87, 66, 1, 2, "#1c1d20");
-  s += `<g class="f1">${r(83, 55, 4, 6, "#7CFF6A") + r(82, 58, 6, 3, "#7CFF6A") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
-  s += `<g class="f2">${r(84, 54, 3, 7, "#7CFF6A") + r(82, 57, 6, 4, "#7CFF6A") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
-  s += r(74, 52, 22, 16, "#7CFF6A", .08) + r(70, 56, 30, 10, "#7CFF6A", .07);
+  s += `<g class="f1">${r(83, 55, 4, 6, "#8FCB63") + r(82, 58, 6, 3, "#8FCB63") + r(84, 56, 2, 4, "#ffd27a")}</g>`;
+  s += `<g class="f2">${r(84, 54, 3, 7, "#8FCB63") + r(82, 57, 6, 4, "#8FCB63") + r(84, 57, 2, 3, "#ffd27a")}</g>`;
+  s += r(74, 52, 22, 16, "#8FCB63", .08) + r(70, 56, 30, 10, "#8FCB63", .07);
   // 솥
-  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#7CFF6A", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
+  s += r(93, 60, 8, 5, "#2a2b2e") + r(92, 60, 10, 1, "#8b8d93") + r(95, 66, 4, 1, "#8FCB63", .7) + r(96, 57, 1, 2, "#a6a8ae", .6) + r(98, 55, 1, 3, "#a6a8ae", .5);
   // 대원들
   for (const [x, c] of [[70, "#d9d9d9"], [75, "#bfc0c4"], [104, "#e9e9e9"], [109, "#bfc0c4"], [126, "#d9d9d9"], [160, "#a6a8ae"]]) s += person(x, 58, c);
   $("#sceneSvg").innerHTML = s;
@@ -195,7 +195,7 @@ function renderNotes() {
   $("#nN").textContent = `${list.length}장`;
   if (!list.find((n) => n.id === S.nSel)) S.nSel = list[0]?.id || null;
   bulk("scribbles", "scribbles", list.map((n) => n.id), $("#nBar"), renderNotes);
-  box.innerHTML = list.map((n) => `<div class="li${S.nSel === n.id ? " on" : ""}" role="listitem" tabindex="0" data-nid="${esc(n.id)}"><span class="l"><input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="width:16px;height:16px;accent-color:#7CFF6A;flex:none"><span class="t1">${esc(n.text.split("\n")[0])}</span></span><span class="r">${esc(n.name)} · ${n.processed ? "정리됨" : "대기"}</span></div>`).join("")
+  box.innerHTML = list.map((n) => `<div class="li${S.nSel === n.id ? " on" : ""}" role="listitem" tabindex="0" data-nid="${esc(n.id)}"><span class="l"><input type="checkbox" class="pick" data-id="${esc(n.id)}" aria-label="쪽지 선택"${PICK.scribbles.has(n.id) ? " checked" : ""} style="width:16px;height:16px;accent-color:#8FCB63;flex:none"><span class="t1">${esc(n.text.split("\n")[0])}</span></span><span class="r">${esc(n.name)} · ${n.processed ? "정리됨" : "대기"}</span></div>`).join("")
     || `<p class="emp">아직 여기엔 쪽지가 없습니다. 첫 낙서를 던져 주십시오.</p>`;
   box.querySelectorAll("[data-nid]").forEach((r) => {
     const go = (ev) => { if (ev.target.closest("input")) return; S.nSel = r.dataset.nid; if (S.nWrite) setCompose(false); renderNotes(); };
