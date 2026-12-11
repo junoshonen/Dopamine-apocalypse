@@ -14,8 +14,8 @@ export const DEFAULT_CHRONICLE = {
     { from: "hyunwoo", to: "seokjin", label: "" }
   ],
   world: {
-    q: "왜 도파민 아포칼립스입니까?",
-    a: ["정해진 도파민에서 벗어납니다.", "폰은 맡기고, 아무 데나 가서, 하고 싶은 걸 하면서 레이브합니다."]
+    q: "",
+    a: ["정해진 도파민에서 벗어나세요."]
   },
   records: []
 };

@@ -485,8 +485,8 @@ const PS = [
   { k: "반경", t: "cy", id: "rqRadius", o: [1, 2, 3, 5, 10, 20, 30], f: (v) => v + "km", h: "지역 가운데에서 몇 km 안을 찾을지 정합니다." },
   { k: "종류 · 주변 환경", t: "dd", grp: [
       ["찾을 곳", [[KSEL("bridge"), "다리 밑"], [KSEL("abandoned"), "폐시설"], [KSEL("open"), "빈 땅"]]],
-      ["이 근처만 · 안 고르면 상관없음", [[NSEL("1"), "공사장"], [NSEL("2"), "논밭·시골"], [NSEL("4"), "산·숲"], [NSEL("8"), "물가·둔치"], [NSEL("16"), "항구"], [NSEL("32"), "국립공원·보호구역"]]]],
-    h: "누르면 목록이 펼쳐집니다. 찾을 곳은 하나 이상 고릅니다. 주변 환경을 고르면 그 근처만 찾고, 여러 개를 고르면 하나라도 맞는 곳을 찾습니다." },
+      ["이 근처만 · 안 고르면 상관없음", [[NSEL("1"), "공사장 근처"], [NSEL("2"), "논밭·시골 근처"], [NSEL("4"), "산·숲 근처"], [NSEL("8"), "물가·둔치 근처"], [NSEL("16"), "항구 근처"], [NSEL("32"), "국립공원·보호구역 근처"]]]],
+    h: "누르면 목록이 펼쳐집니다. 다리 밑·폐시설·빈 땅 중 하나 이상 고릅니다. '근처'를 고르면 그 근처만 찾고, 안 고르면 어디든 찾습니다." },
   { k: "500m 안 생활시설", t: "cy", id: "rqLife", o: ["", 0, 1, 2, 3, 5, 10], f: (v) => v === "" ? "상관없음" : v + "곳 이하", h: "가게, 식당, 편의점, 학교, 병원, 사무실을 셉니다. 적을수록 조용합니다." },
   { k: "가장 가까운 집", t: "cy", id: "rqRes", o: [0, 50, 100, 200, 300, 500], f: (v) => +v ? v + "m 이상" : "상관없음", h: "가장 가까운 집까지의 거리입니다. 멀수록 소리 걱정이 줄어듭니다." },
   { k: "차량 진입", t: "tg", id: "rqRoad", h: "차가 들어갈 수 있는 길이 붙어 있는 곳만 찾습니다. 장비를 싣고 가려면 켜 둡니다." },
@@ -507,7 +507,7 @@ const mcText = (r) => { const on = r.it.filter((_, i) => mcNow(r)[i]).map(([, l]
 const ddText = (r) => {
   const on = (g) => g.filter(([s]) => document.querySelector(s)?.checked).map(([, l]) => l);
   const k = on(r.grp[0][1]), n = on(r.grp[1][1]);
-  return (k.length ? k.join(" · ") : "고른 곳 없음") + (n.length ? " / " + n.join(" · ") : "");
+  return (k.length ? k.join(" · ") : "고른 곳 없음") + (n.length ? " / " + n.map((x) => x.replace(" 근처", "")).join(" · ") + " 근처" : "");
 };
 function psVal(r) {
   if (r.t === "dd") return `<span class="ddv"><b>${D().esc(ddText(r))}</b><span class="dda">▾</span></span>`;
@@ -561,11 +561,12 @@ function psBuild(box, L, key) {
   if (!box) return;
   box.innerHTML = L.map((r, i) => r.g ? `<div class="pg">${r.g}</div>` :
     `<div class="pr${r.t === "dd" ? " ddr" : ""}" role="listitem" tabindex="0" data-l="${key}" data-i="${i}"${r.t === "dd" ? ' aria-expanded="false"' : ""}><span class="k">${r.k}</span><span class="v">${r.t === "text" ? "" : psVal(r)}</span></div>` +
-    (r.t === "dd" ? `<div class="pdd" hidden data-i="${i}">${r.grp.map(([t, items]) => `<p class="pdg">${t}</p><div class="pdc">${items.map(([s, l]) => `<label><input type="checkbox" data-s='${s}'> ${l}</label>`).join("")}</div>`).join("")}</div>` : "")).join("");
+    (r.t === "dd" ? `<div class="pdd" hidden data-i="${i}">${r.grp.flatMap(([, items]) => items).map(([s, l]) => `<label class="pdl"><input type="checkbox" data-s='${s}'> ${l}</label>`).join("")}</div>` : "")).join("");
   box.querySelectorAll(".pdd input[data-s]").forEach((c) => c.addEventListener("change", () => {
     const el = document.querySelector(c.dataset.s); if (!el) return;
     el.checked = c.checked; el.dispatchEvent(new Event("change")); psSync();
   }));
+  setTimeout(psSync, 0);
   // 글자 칸은 원래 입력칸을 그대로 옮겨 쓴다
   box.querySelectorAll(".pr").forEach((row) => {
     const r = L[+row.dataset.i];
@@ -661,7 +662,8 @@ function renderMapList() {
   const { esc } = D(), list = visible().slice().sort((a, b) => (b.near_res_bld_m ?? 0) - (a.near_res_bld_m ?? 0)).slice(0, 60);
   box.innerHTML = list.map((s) => {
     const grp = kindGroup(s.kind), nr = s.near_res_bld_m;
-    return `<div class="mr${X.sel === s._doc ? " on" : ""}" role="listitem" tabindex="0" data-id="${esc(s._doc)}"><span>${GLYPH[grp]} ${esc(s.name || KINDS[grp])}</span><span class="d">${esc(s.region || "")}${nr != null ? ` · ${nr >= 9999 ? "집 없음" : km(nr)}` : ""}</span></div>`;
+    const sub = [s.region, nr != null ? (nr >= 9999 ? "근처에 집 없음" : "집까지 " + km(nr)) : ""].filter(Boolean).join(" · ");
+    return `<div class="mr${X.sel === s._doc ? " on" : ""}" role="listitem" tabindex="0" data-id="${esc(s._doc)}"><span class="n"><i>${GLYPH[grp]}</i>${esc(s.name || KINDS[grp])}</span><span class="d">${esc(sub)}</span></div>`;
   }).join("") || `<div class="empty">아직 찾은 장소가 없습니다. 탐사 탭에서 탐사를 시작하십시오.</div>`;
   box.querySelectorAll(".mr").forEach((r) => {
     const go = () => { openCard(r.dataset.id); const s = X.spots.find((x) => x._doc === r.dataset.id); if (s && X.map) X.map.setView([s.lat, s.lon], Math.max(X.map.getZoom(), 15)); };

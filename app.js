@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211134506";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211134506";
-import * as SO from "./social.js?v=1211134506";
-import * as EX from "./explore.js?v=1211134506";
-import * as BK from "./bunker.js?v=1211134506";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211135221";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211135221";
+import * as SO from "./social.js?v=1211135221";
+import * as EX from "./explore.js?v=1211135221";
+import * as BK from "./bunker.js?v=1211135221";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -79,12 +79,12 @@ const scene = $(".scene");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => scene.classList.toggle("flick"), 380);
 
 /* ───── 탭 ───── */
-const VIEWS = ["square", "explore", "bunker", "chronicle", "roundtable"];
+const VIEWS = ["square", "explore", "bunker", "chronicle", "roundtable", "rave"];
 function route() {
   let v = location.hash.slice(1);
   const desk = !v || v === "desktop" || v === "min";
   document.body.classList.toggle("on-desk", desk);
-  if (desk) { $("#win").hidden = true; renderDesk(); setTask(v === "min"); return; }
+  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; renderDesk(); setTask(v === "min"); return; }
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
@@ -102,7 +102,8 @@ function route() {
   if (v === "explore") EX.setSub(exSub);
   if (v === "explore") EX.render();
   if (v === "bunker") BK.render();
-  const names = { square: ["광장", "Plaza"], explore: ["탐사", "Explore"], bunker: ["벙커", "Bunker"], chronicle: ["신념", "Creed"], roundtable: ["원탁", "Round Table"] };
+  if (v === "rave") renderRaves();
+  const names = { rave: ["레이브", "Rave"], square: ["광장", "Plaza"], explore: ["탐사", "Explore"], bunker: ["벙커", "Bunker"], chronicle: ["신념", "Creed"], roundtable: ["원탁", "Round Table"] };
   document.body.dataset.view = v;
   S.lastView = v; $("#winTitle").innerHTML = `${names[v][0]}<span class="wt-en"> · ${names[v][1]}</span>`;
   $("#winIcon").innerHTML = document.querySelector(`.ico[data-go="${v}"] svg`)?.outerHTML || "";
@@ -244,9 +245,8 @@ function renderPosts() {
 /* ───── 일대기 ───── */
 function renderChronicle() {
   const c = S.chronicle, w = c.world || {};
-  if (w.q) $("#qaQ").textContent = w.q;
-  if (Array.isArray(w.a) && w.a.length) $("#qaA").innerHTML = w.a.map((x) => `<p>${esc(x)}</p>`).join("");
-  $("#updated").textContent = `마지막 정리 ${c.updated || "-"}`;
+  const line = (Array.isArray(w.a) && w.a[0]) || w.q;
+  if (line) $("#qaQ").textContent = line;
   drawMap(); renderProfile();
 }
 function drawMap() { SO.draw(); }
@@ -556,6 +556,64 @@ function renderReports() {
   });
 }
 
+/* ───── 레이브 공지 ───── */
+S.raves = [];
+function setRvForm(on) {
+  S.rvWrite = on; $("#rvForm").hidden = !on; $("#rvDetail").hidden = on;
+  $("#rvWrite").textContent = on ? "올리기" : "공지 올리기";
+  renderRaves(); if (on) setTimeout(() => $("#rvTitle").focus(), 30);
+}
+function renderRaves() {
+  const list = S.raves || [];
+  if (!list.find((r) => r.id === S.rvSel)) S.rvSel = list[0]?.id || null;
+  $("#rvN").textContent = `${list.length}건`;
+  $("#rvList").innerHTML = list.map((r) => `<div class="li${S.rvSel === r.id ? " on" : ""}" role="listitem" tabindex="0" data-rv="${esc(r.id)}"><span class="l"><span class="t1">${esc(r.title)}</span></span><span class="r">${esc(r.date || fmt(r.createdAt))}</span></div>`).join("")
+    || `<p class="emp">아직 올라온 레이브 공지가 없습니다.</p>`;
+  $("#rvList").querySelectorAll("[data-rv]").forEach((x) => { const go = () => { S.rvSel = x.dataset.rv; if (S.rvWrite) setRvForm(false); else renderRaves(); }; x.onclick = go; x.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
+  const r = list.find((x) => x.id === S.rvSel), kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
+  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${kv("장소", r.place)}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))}</p>`
+    : `<p class="note" style="margin:0">다음 레이브가 정해지면 여기에 공지가 올라옵니다.</p>`;
+  const ad = !!S.admin;
+  $("#rvWrite").hidden = !ad;
+  $("#rvDel").hidden = !ad || (!S.rvWrite && !r); $("#rvDel").textContent = S.rvWrite ? "취소" : "지우기";
+  $("#rvPop").hidden = !ad || S.rvWrite || !r; if (r) $("#rvPop").textContent = r.popup ? "팝업 내리기" : "팝업 띄우기";
+}
+$("#rvWrite").addEventListener("click", async () => {
+  if (!S.rvWrite) return setRvForm(true);
+  const title = $("#rvTitle").value.trim(); if (!title) return toast("제목을 적어 주십시오.");
+  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  try {
+    const ref = await addDoc(collection(db, "raves"), { title, date: $("#rvDate").value.trim(), place: $("#rvPlace").value.trim(), body: $("#rvBody").value.trim(), popup: $("#rvPopOn").checked, by: myName(), createdAt: serverTimestamp() });
+    for (const id of ["rvTitle", "rvDate", "rvPlace", "rvBody"]) $("#" + id).value = "";
+    S.rvSel = ref.id; setRvForm(false); toast("레이브 공지를 올렸습니다.");
+  } catch (e) { toast("올리기 실패: " + (e.code || e.message)); }
+});
+$("#rvDel").addEventListener("click", async (e) => {
+  if (S.rvWrite) return setRvForm(false);
+  const b = e.currentTarget, r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "정말 지우기?"; setTimeout(() => { delete b.dataset.armed; renderRaves(); }, 4000); return; }
+  delete b.dataset.armed;
+  try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "raves", r.id)); toast("공지를 지웠습니다."); } catch (er) { toast("지우기 실패: " + (er.code || er.message)); }
+});
+$("#rvPop").addEventListener("click", async () => {
+  const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
+  try { await S.fb.updateDoc(S.fb.doc(S.fb.db, "raves", r.id), { popup: !r.popup }); toast(r.popup ? "팝업을 내렸습니다." : "팝업으로 띄웠습니다."); } catch (er) { toast("실패: " + (er.code || er.message)); }
+});
+// 팝업: 띄우기로 된 가장 최근 공지. X로 닫으면 이번 방문 동안만 닫힌다
+function renderRavePop() {
+  const r = (S.raves || []).find((x) => x.popup), box = $("#ravePop");
+  let closed = ""; try { closed = sessionStorage.getItem("da-ravepop-x") || ""; } catch {}
+  if (!r || closed === r.id) { box.hidden = true; return; }
+  box.hidden = false; box.dataset.id = r.id;
+  $("#rpT").textContent = r.title; $("#rpS").textContent = [r.date, r.place].filter(Boolean).join(" · ");
+}
+$("#ravePop").addEventListener("click", (e) => {
+  if (e.target.closest("#rpX")) { try { sessionStorage.setItem("da-ravepop-x", $("#ravePop").dataset.id); } catch {} $("#ravePop").hidden = true; return; }
+  S.rvSel = $("#ravePop").dataset.id; if (S.rvWrite) setRvForm(false);
+  location.hash = "rave"; renderRaves();
+});
+$("#ravePop").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#ravePop").click(); });
+
 /* ───── 접속 화면과 바탕화면 ───── */
 function renderDesk() {
   const u = S.user, me = $("#deskMe span");
@@ -585,7 +643,7 @@ document.querySelectorAll(".ico").forEach((b) => b.addEventListener("click", () 
 $("#toDesk").addEventListener("click", () => { location.hash = "desktop"; });
 $("#toDesk").addEventListener("keydown", (e) => { if (e.key === "Enter") location.hash = "desktop"; });
 async function bootScreen() {
-  if (location.hash && location.hash !== "#desktop") return;
+  if (location.hash && location.hash !== "#desktop") { $("#boot").hidden = true; return; }
   const box = $("#boot"), log = $("#bootLog"); box.hidden = false;
   let skip = false; const stop = () => { skip = true; }; box.addEventListener("click", stop); addEventListener("keydown", stop, { once: true });
   const wait = (ms) => new Promise((ok) => setTimeout(ok, skip ? 0 : ms));
@@ -672,6 +730,9 @@ async function boot() {
     const d = $("#banned"); if (d && !d.open) d.showModal();
   }
   $("#bannedOk").onclick = () => $("#banned").close();
+  onSnapshot(query(collection(db, "raves"), orderBy("createdAt", "desc"), limit(50)), (q) => {
+    S.raves = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRaves(); renderRavePop();
+  }, () => {});
   onSnapshot(doc(db, "chronicle", "main"), (d) => {
     S.chronicleSaved = d.exists();
     if (d.exists()) S.chronicle = normalize(d.data());

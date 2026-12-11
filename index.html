@@ -400,7 +400,7 @@ header .logo{display:none}
 .slot:hover{border-color:var(--g);color:var(--g)}.slot img{width:100%;height:100%;object-fit:cover}
 .slot .rm{position:absolute;top:4px;right:4px;background:#050606cc;border:0;color:var(--fg);font-size:13px;padding:2px 7px;cursor:pointer}
 .tipx{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--ln)}
-.chk{display:flex;gap:8px;align-items:center;color:var(--mut)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--mut)}.chk input{accent-color:#8FCB63}
 .rcol{display:flex;flex-direction:column;align-items:center}
 .legend{display:flex;gap:26px;justify-content:center;color:var(--mut);font-size:16px;margin:10px 0 0}
 .rchips{display:flex;gap:12px;margin-top:14px}.rchips .btn{min-width:84px;padding:8px 14px}
@@ -420,7 +420,7 @@ header .logo{display:none}
 #mList .mr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 26px 16px 30px;border-top:1px solid var(--ln);cursor:pointer;position:relative;font-size:17px}
 #mList .mr:first-child{border-top:0}#mList .mr:hover{background:rgba(238,236,230,.06)}
 #mList .mr.on{background:rgba(238,236,230,.13);font-weight:500}#mList .mr.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--g)}
-#mList .mr .d{color:var(--mut)}#mList .mr.on .d{color:var(--fg)}
+#mList .mr .n{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mList .mr .n i{font-style:normal;color:var(--g);font-size:.8em;flex:none}#mList .mr .d{color:var(--mut);font-size:.88em;white-space:nowrap;flex:none}#mList .mr.on .d{color:var(--fg)}
 #mList .empty{padding:18px 26px;color:var(--mut)}
 #spotSlotM{margin-top:20px}.mfilt{margin-top:20px}
 #ex-map #exMap{height:calc(100vh - 240px);min-height:440px;border:0}
@@ -536,6 +536,18 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
   .actbar .btn.g{border-color:transparent;padding-left:8px;padding-right:8px}
 }
 [hidden]{display:none!important}
+.qa{max-width:none}.creed{font-size:clamp(34px,4.4vw,72px)!important;font-weight:700;line-height:1.25;margin:clamp(20px,4vh,60px) 0 0}
+
+/* 레이브 공지 팝업 */
+body[data-view=rave] .vtabs::after{content:"RAVE"}
+.ravepop{position:fixed;z-index:2800;top:84px;right:4.4vw;width:min(380px,calc(100vw - 32px));background:rgba(8,10,8,.92);border:1px solid rgba(143,203,99,.45);border-left:3px solid var(--g);padding:16px 44px 16px 20px;cursor:pointer;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:rpIn .35s ease-out}
+.ravepop:hover{background:rgba(18,24,16,.95)}
+.ravepop .eb3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.25em;color:var(--g);font-size:13px}
+.ravepop b{font-size:19px;font-weight:500;color:var(--fg)}.ravepop #rpS{color:var(--mut);font-size:14px}
+.ravepop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;background:none;color:var(--mut);cursor:pointer}.ravepop .x:hover{color:var(--g)}
+body[data-view=rave] .ravepop{display:none}
+@keyframes rpIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.ravepop{top:auto;bottom:66px;left:12px;right:12px;width:auto;flex-direction:row;align-items:baseline;gap:8px;padding:10px 38px 10px 12px;white-space:nowrap;overflow:hidden}.ravepop .eb3{font-size:11px;letter-spacing:.15em;flex:none}.ravepop b{font-size:14px;overflow:hidden;text-overflow:ellipsis}.ravepop #rpS{display:none}.ravepop .x{top:50%;transform:translateY(-50%)}body.on-desk .ravepop{bottom:20px}}
 
 /* 오른쪽 위 비움 · 로그인은 프로필에서 */
 .titlebar #openGuide,.titlebar #auth{display:none!important}
@@ -546,7 +558,7 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
 .ps .pr[aria-expanded=true] .dda{transform:rotate(180deg)}
 .ps .pdd{background:rgba(20,22,22,.9);padding:10px clamp(22px,1.7vw,33px) 16px;border-left:3px solid var(--g)}
 .ps .pdg{margin:10px 0 8px;font-size:13px;color:var(--g);letter-spacing:.04em}
-.ps .pdc{display:flex;flex-wrap:wrap;gap:8px 22px}
+.ps .pdl{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;font-size:clamp(15px,1.05vw,19px);border-bottom:1px solid rgba(238,236,230,.08)}.ps .pdl:last-child{border-bottom:0}.ps .pdl input{width:18px;height:18px;accent-color:#8FCB63;flex:none}
 .ps .pdc label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:clamp(15px,1.05vw,19px)}
 .ps .pdc input{width:18px;height:18px;accent-color:#8FCB63}
 .ps .cy.y b{color:var(--fg)}
@@ -569,10 +581,69 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   .actbar:not(:has(.btn:not(.goback):not([hidden]))){display:none}
   .actbar .btn{font-size:14px;padding:10px 12px;white-space:nowrap;flex:none}
 }
+
+/* ══ 모바일 정리 ══ */
+@media(max-width:600px){
+  body{font-size:14px}
+  #winTitle{font-size:17px}
+  .vtabs{margin:2px 0 18px;gap:18px}
+  .vtabs .chip{font-size:16px!important;padding:0 0 8px!important}
+  .filters.mini .chip{font-size:13px;padding:4px 8px}
+  .glabel{font-size:12px;margin-bottom:8px}
+  .list .li,.ps .pr{min-height:46px;padding:8px 14px 8px 16px;font-size:14.5px}
+  .ps .pr .k{font-size:14.5px;flex:none;max-width:48%}
+  .ps .cy,.ps .tg,.list .li .r,.ps .ddv{font-size:13.5px}
+  .ps .cy b{min-width:72px}
+  .ps .ar{width:26px;height:24px;font-size:10px}
+  .ps .tx{font-size:13.5px;width:55%}
+  .ps .pg{padding:12px 16px 4px;font-size:11.5px}
+  .ps .pdd{padding:4px 16px 8px}
+  .ps .pdl{font-size:14px;padding:8px 0}
+  .ps .ddv{max-width:52%}
+  .side-p{padding:18px 18px 20px!important}
+  .det h2,#spotCard h2,#psHelp h3{font-size:21px!important;margin-bottom:8px}
+  .det p,#psHelp p{font-size:14px;line-height:1.7}
+  .det .eb3,#spotCard .eb3{font-size:11px;letter-spacing:.22em}
+  .det .kv,#spotCard .kv{font-size:13.5px;padding:9px 0}
+  .ph{font-size:22px}.psub{font-size:13.5px;margin-bottom:12px}
+  .fl{font-size:13px;margin:14px 0 6px}
+  .fi{padding:11px 13px!important;font-size:14.5px}
+  .slot{width:86px;height:70px;font-size:22px}
+  .two{gap:16px}
+  .actbar .btn{font-size:13px;padding:9px 11px}
+  .rchips .btn{min-width:62px;padding:7px 10px;font-size:13px}
+  #rqList li{font-size:13px}
+  .creed{font-size:30px!important}
+  .dmenu .ico{font-size:17px}
+}
+
+@media(max-width:600px){
+  #winBody > footer{display:none}
+  .mapwrap{display:flex;flex-direction:column;gap:16px}
+  .mmap{order:-1}
+  #ex-map #exMap{height:42vh!important;min-height:260px}
+  .mhead{font-size:12px;margin-bottom:6px}
+  #mList .mr{flex-direction:column;align-items:flex-start;gap:3px;padding:11px 14px 11px 16px;font-size:14.5px}
+  #mList .mr .n{max-width:100%}
+  #mList .mr .d{font-size:12.5px;white-space:normal}
+  #mList{max-height:none}
+  .mcred{font-size:11px}
+  #radarSvg{max-width:86vw}
+  .legend{font-size:12.5px;gap:16px;margin-top:4px}
+  .rchips{gap:8px;margin-top:10px}
+  .rextra{font-size:12px}.rextra .lnk{font-size:12px}
+  #radarRead{font-size:12.5px}
+  #spotCard .note,#spotCard p{font-size:13px}
+  .actbar{padding:8px 0}
+}
 </style>
+<script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
+<style>.noboot #boot{display:none}</style>
 </head>
 <body>
-<div id="boot" role="dialog" aria-label="접속 중" hidden><div id="bootLog"></div><span class="skip">누르면 건너뜁니다</span></div>
+<div class="ravepop" id="ravePop" hidden role="button" tabindex="0" aria-label="레이브 공지 열기"><span class="eb3">RAVE · 공지</span><b id="rpT"></b><span id="rpS"></span><button class="x" id="rpX" type="button" aria-label="공지 팝업 닫기">X</button></div>
+<div id="boot" role="dialog" aria-label="접속 중"><div id="bootLog"></div><span class="skip">누르면 건너뜁니다</span></div>
+
 <div id="desk" role="main" aria-label="메인 메뉴">
   <img class="dbg" src="bg/main.jpg" alt="">
   <div class="shade"></div>
@@ -580,12 +651,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="dmenu">
     <p class="en eb">탐사 #001 준비 중</p>
     <h1 class="en dlogo">Dopamine<br>Apocalypse</h1>
-    <p class="dsub">생존자 네트워크</p>
+    <p class="dsub">생존자 레이빙 네트워크</p>
     <nav class="icons" aria-label="메인 메뉴">
       <button class="ico" data-go="chronicle" type="button">신념<span class="en">Creed</span></button>
+      <button class="ico" data-go="rave" type="button">레이브<span class="en">Rave</span></button>
       <button class="ico" data-go="explore" type="button">탐사<span class="en">Explore</span></button>
-      <button class="ico" data-go="bunker" type="button">벙커<span class="en">Bunker</span></button>
       <button class="ico" data-go="square" type="button">광장<span class="en">Plaza</span></button>
+      <button class="ico" data-go="bunker" type="button">벙커<span class="en">Bunker</span></button>
       <button class="ico admin" data-go="roundtable" type="button">원탁<span class="en">Round Table</span></button>
       <button class="ico minor" data-go="me" type="button" id="deskMe"><span>내 프로필</span><span class="en">Profile</span></button>
     </nav>
@@ -611,6 +683,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <button class="tab" role="tab" id="t-explore" data-view="explore">탐사</button>
     <button class="tab" role="tab" id="t-bunker" data-view="bunker">벙커</button>
     <button class="tab" role="tab" id="t-chronicle" data-view="chronicle">신념</button>
+    <button class="tab" role="tab" id="t-rave" data-view="rave">레이브</button>
     <button class="tab admin" role="tab" id="t-roundtable" data-view="roundtable">원탁</button>
   </nav>
 </header>
@@ -650,13 +723,29 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     </div>
   </section>
 
+  <!-- 레이브 공지 -->
+  <section class="view band" id="v-rave" role="tabpanel" aria-labelledby="t-rave">
+    <div class="filters vtabs" role="tablist" aria-label="레이브 메뉴"><button class="chip" role="tab" aria-pressed="true" type="button">공지</button></div>
+    <div class="two">
+      <div><p class="glabel lh"><span>레이브 공지</span><span id="rvN"></span></p><div class="win list" id="rvList" role="list"></div></div>
+      <div>
+        <div class="side-p win pad det" id="rvDetail"></div>
+        <div class="side-p win pad det" id="rvForm" hidden>
+          <p class="eb3">공지 올리기</p>
+          <label class="fl" for="rvTitle">제목</label><input class="fi" id="rvTitle" maxlength="80">
+          <label class="fl" for="rvDate">날짜</label><input class="fi" id="rvDate" maxlength="60">
+          <label class="fl" for="rvPlace">장소</label><input class="fi" id="rvPlace" maxlength="80">
+          <label class="fl" for="rvBody">내용</label><textarea class="fi" id="rvBody" rows="7" maxlength="3000"></textarea>
+          <label class="chk" style="margin-top:14px"><input type="checkbox" id="rvPopOn" checked> 사이트에 팝업으로 띄우기</label>
+        </div>
+      </div>
+    </div>
+    <div class="actbar"><button class="btn g goback" type="button">← 돌아가기</button><button class="btn" id="rvDel" type="button" hidden>지우기</button><button class="btn" id="rvPop" type="button" hidden>팝업 내리기</button><button class="btn p" id="rvWrite" type="button" hidden>공지 올리기</button></div>
+  </section>
+
   <section class="view band" id="v-chronicle" role="tabpanel" aria-labelledby="t-chronicle">
     <p class="en eb2">Dopamine Apocalypse</p>
-    <div class="sect qa">
-      <h2 id="qaQ">왜 도파민 아포칼립스입니까?</h2>
-      <div id="qaA"><p>정해진 도파민에서 벗어납니다.</p><p>폰은 맡기고, 아무 데나 가서, 하고 싶은 걸 하면서 레이브합니다.</p></div>
-    </div>
-    <p class="note" id="updated"></p>
+    <div class="sect qa"><h2 id="qaQ" class="creed">정해진 도파민에서 벗어나세요.</h2></div>
   </section>
 
   <!-- 광장 -->
@@ -682,7 +771,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <div class="sect">
       <div class="win pad compose">
         <label for="postText" class="note">광장에 생각 붙이기</label>
-        <textarea id="postText" maxlength="2000" placeholder="예) 멸망 4일차. 오늘은 미적분 단원 하나를 끝냈습니다."></textarea>
+        <textarea id="postText" maxlength="2000"></textarea>
         <div class="row"><button class="btn" id="postBtn" type="button">붙이기</button><span class="note" id="postHint"></span></div>
       </div>
       <div class="notes" id="posts" style="margin-top:24px"></div>
@@ -981,6 +1070,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211134506"></script>
+<script type="module" src="app.js?v=1211135221"></script>
 </body>
 </html>

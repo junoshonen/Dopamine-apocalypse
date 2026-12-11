@@ -124,6 +124,12 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // 레이브 공지: 누구나 읽고, 관리자만 올리고 고친다
+    match /raves/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // 일대기: 누구나 읽고, 관리자만 고친다
     match /chronicle/{id} {
       allow read: if true;
