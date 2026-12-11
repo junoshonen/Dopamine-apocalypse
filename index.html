@@ -538,7 +538,7 @@ body[data-view=roundtable] .vtabs::after,body[data-view=scribble] .vtabs::after,
   .actbar .btn.g{border-color:transparent;padding-left:8px;padding-right:8px}
 }
 [hidden]{display:none!important}
-#boot .gate{border:0!important;background:none!important;max-width:none!important;position:static;inset:auto;align-items:flex-start;justify-content:flex-start;text-align:left;padding:0}#boot .gate .big{font-size:clamp(44px,7vw,96px)}#boot .warn{margin-top:16px;padding:14px 18px}
+#boot{display:flex;flex-direction:column;align-items:center;justify-content:center}#bootLog{width:min(640px,100%)}#boot .gate{border:0!important;background:none!important;max-width:none!important;position:static;inset:auto;align-items:center;justify-content:flex-start;text-align:center;padding:0;margin-top:8px}#boot .warn{max-width:none}#boot .gate .big{font-size:clamp(44px,7vw,96px)}#boot .warn{margin-top:16px;padding:14px 18px}
 
 /* 레이브 공지 팝업 (가운데 작은 창) */
 .rpwrap{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1116,6 +1116,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211140202"></script>
+<script type="module" src="app.js?v=1211140338"></script>
 </body>
 </html>
