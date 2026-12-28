@@ -329,7 +329,7 @@ footer{border-top:1px solid var(--ln);color:var(--mut)}
 .dlogo{margin:0;font-size:clamp(56px,7.4vw,104px);font-weight:600;line-height:.92;letter-spacing:.04em}
 .dsub{margin:16px 0 40px;color:var(--mut);letter-spacing:.3em;font-size:15px}
 .icons{position:static;transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:auto}
-.ico,.ico.admin{width:auto;display:flex;align-items:baseline;gap:14px;padding:6px 0 6px 20px;border:0;border-left:3px solid transparent;background:none;text-shadow:none;color:var(--mut);font-size:24px;text-align:left;cursor:pointer}
+.ico,.ico.admin{width:auto;display:flex;align-items:baseline;gap:14px;padding:6px 0 6px 20px;border:0;border-left:3px solid transparent;background:none;text-shadow:none;color:var(--mut);font-size:24px;font-weight:700;text-align:left;cursor:pointer}
 body:not(.is-admin) .ico.admin{display:none}body.is-admin .ico.admin{display:flex}
 .ico .en{font-size:14px;color:rgba(185,182,173,.6)}
 .ico:hover,.ico:focus-visible{color:#fff;border-left-color:var(--g);background:none;outline:none}
@@ -683,6 +683,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .rpburn{font-size:11px;color:#5e6857;text-align:center;margin:10px 0 0;letter-spacing:.04em}
 .rpfoot{border-top:1px dashed rgba(238,236,230,.12);padding-top:10px}.rpfoot .lnk{font-family:"JetBrains Mono","Noto Sans KR",monospace;font-size:12px;color:#7d8a73}
 .dmnb #ppMsg{color:var(--g)}
+/* 팝업 정리: 가운데 정렬, 날짜·장소는 값만 */
+.dmnb{text-align:center}.dmnb .rphead{text-align:left}.dmnb #rpForm{text-align:left}
+.dmnb h2{font-size:30px;letter-spacing:.08em;margin:8px 0 18px}
+.dmnb .rpd{margin:0;font-size:15px;line-height:1.9;color:#E6F2DC;letter-spacing:.04em}
+.dmnb .body{border-left:0;padding-left:0;margin:20px 0 0;font-size:14.5px;line-height:1.85}
+.dmnb .rpsm{margin:16px 0 4px;font-size:11.5px;color:#7d8a73;letter-spacing:.06em}
 .dmnb{animation:rpGlitch .45s steps(2,end)}
 @keyframes rpGlitch{0%{opacity:0;transform:translateX(-4px);filter:blur(2px)}40%{opacity:.7;transform:translateX(3px)}70%{opacity:.4;transform:none}100%{opacity:1;filter:none}}
 
@@ -744,7 +750,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
 
 </style>
-<script>(function(){var mine="1211150541";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
+<script>(function(){var mine="1228153055";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
 </head>
@@ -752,7 +758,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="dmnw" id="dmNote" hidden>
   <div class="dmnb" role="dialog" aria-modal="true" aria-labelledby="rpT">
     <div class="rphead"><span>■ ENCRYPTED NOTE</span><span id="rpId">암호 해제됨</span></div>
-    <p class="eb3">&gt; 수신 · 생존자 레이빙 네트워크</p>
     <h2 id="rpT"></h2>
     <div id="rpInfo"></div>
     <div id="rpForm" hidden>
@@ -762,7 +767,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     </div>
     <p class="note" id="ppMsg"></p>
     <button class="btn p rpgo" id="rpGo" type="button">지금 등록하세요</button>
-    <p class="rpburn">읽은 뒤 이 쪽지는 밖으로 옮기지 마십시오.</p>
+    <p class="rpburn">누설하지 마십시오.</p>
     <div class="rpfoot"><button class="lnk" id="rpToday" type="button">오늘 하루 보지 않기</button><button class="lnk" id="rpX" type="button">닫기</button></div>
   </div>
 </div>
@@ -773,7 +778,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="shade"></div>
   <svg id="deskBg" hidden aria-hidden="true"></svg>
   <div class="dmenu">
-    <p class="en eb">레이브 #001 준비 중</p>
     <h1 class="en dlogo">Dopamine<br>Apocalypse</h1>
     <p class="dsub">생존자 레이빙 네트워크</p>
     <nav class="icons" aria-label="메인 메뉴">
@@ -983,7 +987,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
                 <div style="grid-column:1/-1"><label for="rqMemo">메모 <span class="note">선택</span></label><input type="text" id="rqMemo"></div>
               </div></div>
           </div>
-          <div class="side-p win pad"><div id="psHelp"><h3><b>탐사의 조건</b></h3><p>우리가 안전하게 모일 수 있는 공간을 제보해 주세요.</p><h4 class="hh">조용한 곳을 찾습니다</h4><p>가장 중요한 건 주변이 조용한지입니다.<br>적들로부터 충분한 거리를 확보해야 합니다.</p><h4 class="hh">폐허를 찾습니다</h4><p>도파민 아포칼립스는 폐허 사이로만 움직입니다.</p></div>
+          <div class="side-p win pad"><div id="psHelp"><h3><b>탐사의 조건</b></h3><p>우리가 안전하게 모일 수 있는 공간을 제보해 주세요.</p><h4 class="hh">조용한 곳을 찾습니다</h4><p>가장 중요한 건 주변이 조용한지입니다.<br>적들로부터 충분한 거리를 확보해야 합니다.</p><h4 class="hh">폐허를 찾습니다</h4><p>도파민아포칼립스는 폐허 사이로만 움직입니다.</p></div>
             <h3 style="margin-top:22px">최근 탐사</h3><ul class="users" id="rqList"></ul><p class="note" id="exBuilt" style="margin-bottom:0"></p></div>
         </div>
         <div class="actbar"><button class="btn g goback" type="button">← 돌아가기</button><button class="btn" id="rqReset" type="button">기본값으로 초기화</button><button class="btn" id="rqMe" type="button">내 위치에서 탐사</button><button class="btn p" id="rqSend" type="button">탐사 시작</button></div>
@@ -1124,7 +1128,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="parch scroll-doc">
     <button class="close" id="closeGuide" type="button" aria-label="닫기">X</button>
     <h2>생존자 네트워크 설명서</h2>
-    <p>도파민 아포칼립스의 탐사대원들이 각자 폐허에서 살아가는 방식을 남기고 서로 이어지는 곳입니다. 누구나 신념을 읽고 광장에서 서로 이어지며, 관리자는 원탁에서 낙서를 던지고 실무를 꾸립니다.</p>
+    <p>도파민아포칼립스의 탐사대원들이 각자 폐허에서 살아가는 방식을 남기고 서로 이어지는 곳입니다. 누구나 신념을 읽고 광장에서 서로 이어지며, 관리자는 원탁에서 낙서를 던지고 실무를 꾸립니다.</p>
     <div class="ptabs" role="tablist">
       <button class="ptab" role="tab" aria-selected="true" data-g="user">일반 이용자</button>
       <button class="ptab" role="tab" aria-selected="false" data-g="admin">관리자</button>
@@ -1133,7 +1137,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <h3>들어오기</h3>
       <ol><li>오른쪽 위 <b>구글로 등록</b>을 누르고 구글 계정을 고릅니다.</li><li>신념은 로그인하지 않아도 볼 수 있습니다. 광장에 쪽지를 붙이려면 로그인해야 합니다.</li></ol>
       <h3>신념</h3>
-      <ul><li>왜 도파민 아포칼립스인지 적어 뒀습니다.</li></ul>
+      <ul><li>왜 도파민아포칼립스인지 적어 뒀습니다.</li></ul>
       <h3>바탕화면</h3>
       <ul><li>사이트에 들어오면 생존자 네트워크에 접속하는 화면이 지나가고 바탕화면이 뜹니다. 화면을 누르거나 아무 키나 누르면 접속 장면을 건너뛸 수 있습니다.</li><li>바탕화면 가운데 아이콘을 누르면 화면을 꽉 채우는 창이 열립니다. 창 위쪽 <b>_</b>는 최소화(아래 작업표시줄에 남습니다), <b>□</b>는 창 크기 바꾸기, <b>X</b>는 닫기입니다. 위쪽 DOPAMINE APOCALYPSE 글자를 눌러도 바탕화면으로 돌아옵니다.</li></ul>
       <h3>탐사</h3>
@@ -1152,7 +1156,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <p>탐색은 사이트가 알아서 합니다. 다른 사람의 에이전트도 같이 찾게 하고 싶을 때만 아래를 쓰십시오.</p>
       <ol><li>탐사 탭 맨 아래 <b>에이전트 연결</b>에서 <b>연결 키 발급</b>을 누릅니다.</li><li><b>지시문 복사</b>를 눌러 장소 탐색 에이전트(다른 사람 컴퓨터의 Claude Code, Codex 등)에게 붙여 넣습니다.</li><li>에이전트가 보낸 결과는 관리자가 탐사 탭을 열 때 자동으로 합쳐집니다. <b>들어온 결과 지금 합치기</b>로 바로 합칠 수도 있습니다.</li><li>키가 새어 나갔으면 <b>키 새로 발급</b>을 누르십시오. 이전 키는 바로 못 쓰게 됩니다.</li></ol>
       <h3>바로 정리가 필요할 때</h3>
-      <ul><li>Claude 채팅에서 "도파민 아포칼립스 지금 정리해줘"라고 하면 새벽을 기다리지 않고 바로 정리합니다.</li><li>자동 정리는 신념을 건드리지 않습니다.</li></ul>
+      <ul><li>Claude 채팅에서 "도파민아포칼립스 지금 정리해줘"라고 하면 새벽을 기다리지 않고 바로 정리합니다.</li><li>자동 정리는 신념을 건드리지 않습니다.</li></ul>
       <h3>생존자 지도 고치기</h3>
       <ul><li>광장의 지도에서 사람을 누르면 관리자에게 <b>고치기</b> 칸이 열립니다. 역할, 서사, 특징을 적고 저장합니다.</li><li><b>이어진 생존자 추가</b>로 새 사람과 관계를 적으면 그 사람 바깥으로 가지가 뻗습니다.</li></ul>
     </div>
@@ -1200,6 +1204,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=1211150541"></script>
+<script type="module" src="app.js?v=1228153055"></script>
 </body>
 </html>

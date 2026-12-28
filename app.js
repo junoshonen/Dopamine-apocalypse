@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1211150541";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1211150541";
-import * as SO from "./social.js?v=1211150541";
-import * as EX from "./explore.js?v=1211150541";
-import * as BK from "./bunker.js?v=1211150541";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1228153055";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1228153055";
+import * as SO from "./social.js?v=1228153055";
+import * as EX from "./explore.js?v=1228153055";
+import * as BK from "./bunker.js?v=1228153055";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -85,7 +85,7 @@ function route() {
   if (v === "chronicle") { location.replace("#desktop"); return; } // 신념 화면은 없앰
   const desk = !v || v === "desktop" || v === "min";
   document.body.classList.toggle("on-desk", desk);
-  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; if (S.rpClosed) { S.rpClosed = false; renderRavePop(); } renderDesk(); setTask(v === "min"); return; }
+  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; renderDesk(); setTask(v === "min"); return; }
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
@@ -654,17 +654,20 @@ function renderRavePop() {
   const r = (S.raves || []).find((x) => x.popup), box = $("#dmNote");
   let skip = ""; try { skip = localStorage.getItem("da-ravepop-day3") || ""; } catch {}
   if (!r || S.rpClosed || skip === todayKey() + ":" + r.id) { box.hidden = true; return; }
+  let seen = ""; try { seen = sessionStorage.getItem("da-ravepop-ses") || ""; } catch {}
+  if (box.hidden && seen === r.id) return; // 접속한 동안 한 번만
   if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
   if (!box.hidden && box.dataset.id === r.id) return;
   box.dataset.id = r.id;
-  $("#rpT").textContent = r.title;
+  $("#rpT").textContent = ((r.title || "").match(/#\d+/) || [r.title])[0];
   $("#rpId").textContent = "MSG-" + r.id.slice(0, 6).toUpperCase() + " · 암호 해제됨";
-  const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
-  $("#rpInfo").innerHTML = kv("날짜", r.date) + kv("장소", r.place) + (r.body ? `<p class="body">${esc(r.body)}</p>` : "");
+  const line = (v) => v ? `<p class="rpd">${esc(v)}</p>` : "", main = r.popLine || r.body;
+  $("#rpInfo").innerHTML = line(r.date) + line(r.place) + (main ? `<p class="body">${esc(main)}</p>` : "") + (r.popNote ? `<p class="rpsm">${esc(r.popNote)}</p>` : "");
   const done = applied().includes(r.id);
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
   $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
   box.hidden = false; box.dataset.at = Date.now();
+  try { sessionStorage.setItem("da-ravepop-ses", r.id); } catch {}
 }
 const rpFresh = () => Date.now() - (+$("#dmNote").dataset.at || 0) < 800;
 $("#rpGo").addEventListener("click", async () => {
