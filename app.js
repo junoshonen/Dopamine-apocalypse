@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1228153055";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1228153055";
-import * as SO from "./social.js?v=1228153055";
-import * as EX from "./explore.js?v=1228153055";
-import * as BK from "./bunker.js?v=1228153055";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1228153706";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1228153706";
+import * as SO from "./social.js?v=1228153706";
+import * as EX from "./explore.js?v=1228153706";
+import * as BK from "./bunker.js?v=1228153706";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -660,7 +660,7 @@ function renderRavePop() {
   if (!box.hidden && box.dataset.id === r.id) return;
   box.dataset.id = r.id;
   $("#rpT").textContent = ((r.title || "").match(/#\d+/) || [r.title])[0];
-  $("#rpId").textContent = "MSG-" + r.id.slice(0, 6).toUpperCase() + " · 암호 해제됨";
+  $("#rpNoise").textContent = Array.from({ length: 6 }, () => Math.floor(Math.random() * 65536).toString(16).padStart(4, "0")).join("·");
   const line = (v) => v ? `<p class="rpd">${esc(v)}</p>` : "", main = r.popLine || r.body;
   $("#rpInfo").innerHTML = line(r.date) + line(r.place) + (main ? `<p class="body">${esc(main)}</p>` : "") + (r.popNote ? `<p class="rpsm">${esc(r.popNote)}</p>` : "");
   const done = applied().includes(r.id);
