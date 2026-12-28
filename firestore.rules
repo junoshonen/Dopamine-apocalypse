@@ -137,8 +137,19 @@ service cloud.firestore {
         && exists(/databases/$(db)/documents/raves/$(request.resource.data.rave))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 9 && request.resource.data.phone.size() <= 20
-        && request.resource.data.intro is string && request.resource.data.intro.size() <= 500;
+        && request.resource.data.intro is string && request.resource.data.intro.size() <= 500
+        // 계정을 적으면 본인 계정이어야 하고, 문서 이름은 '레이브id_계정id'
+        && (request.resource.data.uid == ""
+          || (request.auth != null && request.resource.data.uid == request.auth.uid
+            && id == request.resource.data.rave + "_" + request.auth.uid));
       allow read, delete: if isAdmin();
+    }
+
+    // 레이브 상세 주소: 그 레이브에 신청한 계정과 관리자만 읽고, 관리자만 고친다
+    match /rave_secret/{id} {
+      allow get: if isAdmin()
+        || (request.auth != null && exists(/databases/$(db)/documents/rave_apps/$(id + "_" + request.auth.uid)));
+      allow write: if isAdmin();
     }
 
     // 일대기: 누구나 읽고, 관리자만 고친다

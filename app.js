@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1228153706";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1228153706";
-import * as SO from "./social.js?v=1228153706";
-import * as EX from "./explore.js?v=1228153706";
-import * as BK from "./bunker.js?v=1228153706";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1229012558";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1229012558";
+import * as SO from "./social.js?v=1229012558";
+import * as EX from "./explore.js?v=1229012558";
+import * as BK from "./bunker.js?v=1229012558";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -16,7 +16,7 @@ const fmt = (ts) => {
 };
 
 const PICK = { agenda: new Set(), meetings: new Set(), decisions: new Set(), scribbles: new Set() };
-const S = { bans: new Set(), profilesAll: {},
+const S = { bans: new Set(), profilesAll: {}, addr: {},
   fb: null, user: null, admin: false, chronicle: normalize(clone(DEFAULT_CHRONICLE)), chronicleSaved: false,
   scribbles: [], posts: [], sub: "scribble", agenda: [], meetings: [], decisions: [], agF: "open", mt: "agenda", mtSel: null, users: [], botlog: [], admins: new Set(), filter: "all", sel: null, unsubs: []
 };
@@ -559,6 +559,8 @@ function renderReports() {
 
 /* ───── 레이브 공지 · 신청 ───── */
 S.raves = []; S.raveApps = []; S.rvMode = "view"; // view | write | apply | apps
+// 신청한 레이브(관리자는 전부)의 상세 주소를 불러온다
+function addrAll() { if (!S.addr) S.addr = {}; for (const r of S.raves || []) if (S.admin || applied().includes(r.id)) loadAddr(r.id); }
 const applied = () => { try { return JSON.parse(localStorage.getItem("da-rave-applied") || "[]"); } catch { return []; } };
 function setRvMode(m) {
   S.rvMode = m;
@@ -577,7 +579,7 @@ function renderRaves() {
   $("#rvList").querySelectorAll("[data-rv]").forEach((x) => { const go = () => { S.rvSel = x.dataset.rv; S.rvMode === "view" ? renderRaves() : setRvMode(S.rvMode === "apps" ? "apps" : "view"); }; x.onclick = go; x.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
   const r = list.find((x) => x.id === S.rvSel), kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
   const mine = r && done.includes(r.id);
-  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${mine ? " · 신청 완료" : ""}${ad && r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${kv("장소", r.place)}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p><p class="note" id="popDiag"></p>` : ""}`
+  $("#rvDetail").innerHTML = r ? `<p class="eb3">RAVE${mine ? " · 신청 완료" : ""}${ad && r.popup ? " · 팝업 중" : ""}</p><h2>${esc(r.title)}</h2>${kv("날짜", r.date)}${kv("장소", r.place)}${kv("상세 주소", S.addr[r.id])}${r.body ? `<p class="full" style="margin-top:16px">${esc(r.body)}</p>` : ""}${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p><p class="note" id="popDiag"></p>` : ""}`
     : "";
   if (S.rvMode === "view") $("#rvDetail").hidden = !r;
   if (r) $("#rvApT").textContent = r.title;
@@ -602,7 +604,7 @@ function renderRaves() {
   $("#rvJoin").textContent = m === "apply" ? "신청 보내기" : "신청하기";
   if (!ad && m === "apply") { $("#rvDel").hidden = false; $("#rvDel").textContent = "취소"; }
 }
-const rvFill = (r) => { $("#rvTitle").value = r?.title || ""; $("#rvDate").value = r?.date || ""; $("#rvPlace").value = r?.place || ""; $("#rvBody").value = r?.body || ""; $("#rvPopOn").checked = r ? !!r.popup : true; };
+const rvFill = (r) => { $("#rvTitle").value = r?.title || ""; $("#rvDate").value = r?.date || ""; $("#rvPlace").value = r?.place || ""; $("#rvAddr").value = (r && S.addr[r.id]) || ""; $("#rvBody").value = r?.body || ""; $("#rvPopOn").checked = r ? !!r.popup : true; };
 $("#rvEdit").addEventListener("click", () => { const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return; S.rvEditId = r.id; rvFill(r); setRvMode("write"); });
 $("#rvWrite").addEventListener("click", async () => {
   if (S.rvMode !== "write") { S.rvEditId = null; rvFill(null); return setRvMode("write"); }
@@ -612,6 +614,11 @@ $("#rvWrite").addEventListener("click", async () => {
   try {
     if (S.rvEditId) { await updateDoc(doc(db, "raves", S.rvEditId), data); S.rvSel = S.rvEditId; toast("공지를 고쳤습니다."); }
     else { const ref = await addDoc(collection(db, "raves"), { ...data, by: myName(), createdAt: serverTimestamp() }); S.rvSel = ref.id; toast("레이브 공지를 올렸습니다."); }
+    const addr = $("#rvAddr").value.trim(), id = S.rvSel;
+    if (addr !== (S.addr[id] || "")) {
+      await S.fb.setDoc(doc(db, "rave_secret", id), { addr });
+      if (addr) S.addr[id] = addr; else delete S.addr[id];
+    }
     S.rvEditId = null; rvFill(null); setRvMode("view");
   } catch (e) { toast("저장 실패: " + (e.code || e.message)); }
 });
@@ -644,9 +651,35 @@ async function applyRave(r, name, phone, intro) {
   if (!name) throw new Error("이름을 적어 주십시오.");
   if (digits.length < 9 || digits.length > 12) throw new Error("전화번호를 확인해 주십시오.");
   if (!S.fb) throw new Error("지금은 신청을 받을 수 없습니다.");
-  const { db, addDoc, collection, serverTimestamp } = S.fb;
-  await addDoc(collection(db, "rave_apps"), { rave: r.id, raveTitle: r.title, name, phone, intro, uid: S.user?.uid || "", createdAt: serverTimestamp() });
+  const { db, addDoc, setDoc, doc, collection, serverTimestamp } = S.fb;
+  const uid = await raveUid();
+  const data = { rave: r.id, raveTitle: r.title, name, phone, intro, uid: uid || "", createdAt: serverTimestamp() };
+  let already = false; // 다른 기기에서 같은 계정으로 이미 신청했으면 다시 쓰지 않는다
+  if (uid && !S.admin) { try { await S.fb.getDoc(doc(db, "rave_secret", r.id)); already = true; } catch {} }
+  if (uid && !already) await setDoc(doc(db, "rave_apps", r.id + "_" + uid), data);
+  else await addDoc(collection(db, "rave_apps"), data);
   try { localStorage.setItem("da-rave-applied", JSON.stringify([...new Set([...applied(), r.id])])); } catch {}
+  await loadAddr(r.id);
+}
+// 신청자 확인용 계정: 구글 로그인이 있으면 그것, 없으면 익명 계정 (안 되면 빈칸)
+async function raveUid() {
+  if (S.user) return S.user.uid;
+  const a = S.fb.auth;
+  if (a.currentUser?.isAnonymous) return a.currentUser.uid;
+  try { const c = await S.fb.signInAnonymously(a); return c.user.uid; } catch { return ""; }
+}
+// 상세 주소: 신청한 사람(과 관리자)만 읽을 수 있다
+async function loadAddr(id) {
+  if (!S.fb || !S.fb.auth.currentUser) return;
+  try {
+    const d = await S.fb.getDoc(S.fb.doc(S.fb.db, "rave_secret", id));
+    const v = d.exists() ? (d.data().addr || "") : "";
+    if (v === (S.addr[id] || "")) return;
+    if (v) S.addr[id] = v; else delete S.addr[id];
+  } catch { return; }
+  renderRaves();
+  const box = $("#dmNote"), r = (S.raves || []).find((x) => x.id === id);
+  if (r && !box.hidden && box.dataset.id === id && !$("#rpInfo").hidden) rpInfoFill(r);
 }
 // 공지 팝업: 접속할 때마다 가운데에 뜬다. '오늘 하루 보지 않기'를 누른 날만 안 뜬다
 const todayKey = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -659,15 +692,17 @@ function renderRavePop() {
   if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
   if (!box.hidden && box.dataset.id === r.id) return;
   box.dataset.id = r.id;
-  $("#rpT").textContent = ((r.title || "").match(/#\d+/) || [r.title])[0];
-  $("#rpNoise").textContent = Array.from({ length: 6 }, () => Math.floor(Math.random() * 65536).toString(16).padStart(4, "0")).join("·");
-  const line = (v) => v ? `<p class="rpd">${esc(v)}</p>` : "", main = r.popLine || r.body;
-  $("#rpInfo").innerHTML = line(r.date) + line(r.place) + (main ? `<p class="body">${esc(main)}</p>` : "") + (r.popNote ? `<p class="rpsm">${esc(r.popNote)}</p>` : "");
+  $("#rpT").textContent = r.title;
+  rpInfoFill(r);
   const done = applied().includes(r.id);
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
   $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
   box.hidden = false; box.dataset.at = Date.now();
   try { sessionStorage.setItem("da-ravepop-ses", r.id); } catch {}
+}
+function rpInfoFill(r) {
+  const line = (v, c) => v ? `<p class="rpd${c ? " " + c : ""}">${esc(v)}</p>` : "", main = r.popLine || r.body, ad = S.addr[r.id];
+  $("#rpInfo").innerHTML = line(r.date) + (ad ? line(ad, "addr") : line(r.place)) + (main ? `<p class="body">${esc(main)}</p>` : "") + (r.popNote ? `<p class="rpsm">${esc(r.popNote)}</p>` : "");
 }
 const rpFresh = () => Date.now() - (+$("#dmNote").dataset.at || 0) < 800;
 $("#rpGo").addEventListener("click", async () => {
@@ -811,7 +846,7 @@ async function boot() {
     const d = $("#banned"); if (d && !d.open) d.showModal();
   }
   $("#bannedOk").onclick = () => $("#banned").close();
-  const gotRaves = (q) => { S.raves = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRaves(); renderRavePop(); };
+  const gotRaves = (q) => { const first = !S.raves.length; S.raves = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRaves(); renderRavePop(); if (first) addrAll(); };
   const ravesQ = query(collection(db, "raves"), orderBy("createdAt", "desc"), limit(50));
   onSnapshot(ravesQ, gotRaves, (e) => console.warn("공지 실시간 연결 실패", e?.code));
   // 실시간 연결이 막히는 브라우저를 위해 한 번 더 직접 읽어 온다
@@ -823,6 +858,8 @@ async function boot() {
   }, () => {});
   renderAuth();
   onAuthStateChanged(auth, async (u) => {
+    if (u && u.isAnonymous) { u = null; setTimeout(addrAll, 0); }
+    else if (u) setTimeout(addrAll, 1500);
     stopAll(); S.user = u; S.profile = null; S.admin = false; S.meCrew = null; S.hub = null; S.botlog = []; S.scribbles = []; S.posts = []; S.agenda = []; S.meetings = []; S.decisions = []; S.users = []; S.admins = new Set();
     document.body.classList.remove("is-admin");
     renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
@@ -846,7 +883,7 @@ async function boot() {
     const isOwner = (u.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified;
     const setAdmin = (on) => {
       if (on === S.admin) return;
-      S.admin = on; document.body.classList.toggle("is-admin", on);
+      S.admin = on; document.body.classList.toggle("is-admin", on); if (on) addrAll();
       renderAuth(); renderNotes(); renderPosts(); renderChronicle(); route();
       if (on) startAdmin();
       renderDesk();
