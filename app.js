@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1229105147";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1229105147";
-import * as SO from "./social.js?v=1229105147";
-import * as EX from "./explore.js?v=1229105147";
-import * as BK from "./bunker.js?v=1229105147";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1229105353";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=1229105353";
+import * as SO from "./social.js?v=1229105353";
+import * as EX from "./explore.js?v=1229105353";
+import * as BK from "./bunker.js?v=1229105353";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -85,7 +85,7 @@ function route() {
   if (v === "chronicle") { location.replace("#desktop"); return; } // 신념 화면은 없앰
   const desk = !v || v === "desktop" || v === "min";
   document.body.classList.toggle("on-desk", desk);
-  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; renderDesk(); setTask(v === "min"); return; }
+  if (desk) { document.body.dataset.view = "desktop"; $("#win").hidden = true; if (S.rpClosed) { S.rpClosed = false; renderRavePop(); } renderDesk(); setTask(v === "min"); return; }
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
@@ -687,8 +687,7 @@ function renderRavePop() {
   const r = (S.raves || []).find((x) => x.popup), box = $("#dmNote");
   let skip = ""; try { skip = localStorage.getItem("da-ravepop-day3") || ""; } catch {}
   if (!r || S.rpClosed || skip === todayKey() + ":" + r.id) { box.hidden = true; return; }
-  let seen = ""; try { seen = sessionStorage.getItem("da-ravepop-ses") || ""; } catch {}
-  if (box.hidden && seen === r.id) return; // 접속한 동안 한 번만
+  if (box.hidden && applied().includes(r.id)) return; // 이미 신청한 사람에게는 다시 띄우지 않는다
   if (!$("#boot").hidden && !document.documentElement.classList.contains("noboot")) { setTimeout(renderRavePop, 400); return; } // 접속 화면이 끝난 뒤에
   if (!box.hidden && box.dataset.id === r.id) return;
   box.dataset.id = r.id;
@@ -698,7 +697,6 @@ function renderRavePop() {
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
   $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
   box.hidden = false; box.dataset.at = Date.now();
-  try { sessionStorage.setItem("da-ravepop-ses", r.id); } catch {}
 }
 function rpInfoFill(r) {
   const line = (v, c) => v ? `<p class="rpd${c ? " " + c : ""}">${esc(v)}</p>` : "", main = r.popLine || r.body, ad = S.addr[r.id];
