@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101161042";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101161042";
-import * as SO from "./social.js?v=0101161042";
-import * as EX from "./explore.js?v=0101161042";
-import * as BK from "./bunker.js?v=0101161042";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101162113";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101162113";
+import * as SO from "./social.js?v=0101162113";
+import * as EX from "./explore.js?v=0101162113";
+import * as BK from "./bunker.js?v=0101162113";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -327,7 +327,7 @@ function renderPlanDetail() {
   el.innerHTML = `<input class="pltitle" maxlength="80" placeholder="제목 없음" value="${esc(p.title || "")}" aria-label="계획 제목">
     <p class="plsec">준비물</p>
     <div id="plItems">${planItemsHtml(p)}</div>
-    <div class="pladd"><span>+</span><input id="plAdd" maxlength="120" placeholder="항목 추가 (엔터 · 들여쓰기는 Tab)"></div>
+    <div class="pladd"><span>+</span><input id="plAdd" maxlength="120" placeholder="새 묶음 추가 (예: 사람 이름)"></div>
     <p class="plsec">메모</p>
     <textarea class="plmemo" maxlength="20000" placeholder="컨셉, 진행 순서, 레퍼런스… 자유롭게 적으십시오.">${esc(p.memo || "")}</textarea>
     <p class="plfoot">${esc(planFoot(p))}</p>`;
@@ -336,7 +336,41 @@ function renderPlanDetail() {
 // 체크 항목 글이 길면 줄바꿈해서 다 보이게
 function fitItems() { for (const t of document.querySelectorAll("#plDetail .pltx")) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; } }
 addEventListener("resize", () => { if (!$("#sub-plan").hidden) fitItems(); });
-const planItemsHtml = (p) => (p.items || []).map((i) => `<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${(i.lv || 0) * 26}px"><input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><textarea class="pltx" rows="1" maxlength="200" aria-label="항목 글">${esc(i.text || "")}</textarea><button class="plx" type="button" aria-label="항목 지우기">×</button></div>`).join("");
+// 노션처럼: 하위 항목이 있으면 ▸/▾ 로 접고 편다. 접힌 항목 밑은 그리지 않는다
+const plEnd = (it, k) => { const lv = it[k].lv || 0; let j = k + 1; while (j < it.length && (it[j].lv || 0) > lv) j++; return j; }; // k의 하위 항목이 끝나는 자리
+function planItemsHtml(p) {
+  const it = p.items || [], out = []; let hide = Infinity;
+  it.forEach((i, k) => {
+    const lv = i.lv || 0;
+    if (lv > hide) return;
+    hide = Infinity;
+    const kids = k + 1 < it.length && (it[k + 1].lv || 0) > lv;
+    let cnt = "";
+    if (kids && i.fold) { hide = lv; const sub = it.slice(k + 1, plEnd(it, k)); cnt = `<span class="plcnt">${sub.filter((s) => s.done).length}/${sub.length}</span>`; }
+    out.push(`<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${lv * 24}px">`
+      + (kids ? `<button class="plfold" type="button" aria-expanded="${!i.fold}" aria-label="${i.fold ? "펼치기" : "접기"}">${i.fold ? "▸" : "▾"}</button>` : `<span class="plfold sp"></span>`)
+      + `<input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><textarea class="pltx" rows="1" maxlength="200" aria-label="항목 글">${esc(i.text || "")}</textarea>${cnt}`
+      + `<span class="plind"><button class="plin" type="button" data-d="-1" aria-label="내어쓰기">←</button><button class="plin" type="button" data-d="1" aria-label="들여쓰기">→</button></span>`
+      + `<button class="plx" type="button" aria-label="항목 지우기">×</button></div>`);
+  });
+  return out.join("");
+}
+function planRedraw(id, focusId, atEnd) {
+  const p = S.plans.find((x) => x.id === id); if (!p) return;
+  $("#plItems").innerHTML = planItemsHtml(p); fitItems();
+  if (focusId) { const t = $(`#plItems [data-it="${focusId}"] .pltx`); if (t) { t.focus(); if (atEnd) t.setSelectionRange(t.value.length, t.value.length); } }
+}
+// 들여쓰기: 그 항목의 하위 항목도 함께 옮긴다
+function planIndent(id, iid, d) {
+  const p = S.plans.find((x) => x.id === id); if (!p) return;
+  const it = p.items || [], k = it.findIndex((i) => i.id === iid); if (k < 0) return;
+  const lv = it[k].lv || 0, nl = Math.max(0, Math.min(3, lv + d));
+  if (d > 0 && (k === 0 || nl > (it[k - 1].lv || 0) + 1)) return; // 위 항목보다 두 칸 이상 들어갈 수 없다
+  const e = plEnd(it, k), diff = nl - lv; if (!diff) return;
+  for (let j = k; j < e; j++) it[j].lv = Math.max(0, Math.min(3, (it[j].lv || 0) + diff));
+  if (k > 0) it[k - 1].fold = false;
+  planSave(id, { items: it }); planRedraw(id, iid, true);
+}
 const planFoot = (p) => (p.updatedBy ? "마지막 수정 · " + p.updatedBy + (p.updatedAt ? " · " + fmt(p.updatedAt) : "") : "");
 function autoH(t) { if (!t) return; t.style.height = "auto"; t.style.height = Math.max(220, t.scrollHeight + 4) + "px"; }
 async function planSave(id, data) {
@@ -399,26 +433,48 @@ $("#plDetail").addEventListener("change", (e) => {
   planItems(id, (items) => items.map((i) => i.id === iid ? { ...i, done: t.checked } : i));
 });
 $("#plDetail").addEventListener("click", (e) => {
-  const x = e.target.closest(".plx"); if (!x) return;
-  const id = $("#plDetail").dataset.id, iid = x.closest("[data-it]").dataset.it;
-  x.closest(".plit").remove();
-  planItems(id, (items) => items.filter((i) => i.id !== iid));
+  const id = $("#plDetail").dataset.id, row = e.target.closest("[data-it]"); if (!row) return;
+  const p = S.plans.find((x) => x.id === id), it = (p && p.items) || [], k = it.findIndex((i) => i.id === row.dataset.it); if (k < 0) return;
+  if (e.target.closest(".plfold")) { it[k].fold = !it[k].fold; planSave(id, { items: it }); planRedraw(id); return; }
+  if (e.target.closest(".plx")) {
+    const e2 = plEnd(it, k), n = e2 - k;
+    if (n > 1 && row.dataset.arm !== "1") { row.dataset.arm = "1"; toast(`하위 항목 ${n - 1}개도 함께 지워집니다. 한 번 더 누르면 지웁니다.`); setTimeout(() => { row.dataset.arm = ""; }, 3000); return; }
+    it.splice(k, n); planSave(id, { items: it }); planRedraw(id); renderPlansListOnly();
+  }
+});
+// 들여쓰기 버튼: 누르는 순간 처리해서 글 칸의 포커스를 잃지 않는다 (폰에서도)
+$("#plDetail").addEventListener("pointerdown", (e) => {
+  const b = e.target.closest(".plin"); if (!b) return;
+  e.preventDefault(); planIndent($("#plDetail").dataset.id, b.closest("[data-it]").dataset.it, +b.dataset.d);
 });
 $("#plDetail").addEventListener("keydown", (e) => {
   const t = e.target, id = $("#plDetail").dataset.id;
-  if (e.key === "Tab" && t.classList.contains("pltx")) {
-    // 노션처럼 Tab / Shift+Tab 으로 들여쓰기
-    e.preventDefault();
-    const row = t.closest("[data-it]"), p = S.plans.find((x) => x.id === id), it = p && (p.items || []).find((i) => i.id === row.dataset.it); if (!it) return;
-    it.lv = Math.max(0, Math.min(3, (it.lv || 0) + (e.shiftKey ? -1 : 1)));
-    row.style.paddingLeft = it.lv * 26 + "px"; planSave(id, { items: p.items }); return;
+  if (e.isComposing) return;
+  const p = S.plans.find((x) => x.id === id), row = t.closest && t.closest("[data-it]");
+  if (row && p && t.classList.contains("pltx")) {
+    const it = p.items || [], k = it.findIndex((i) => i.id === row.dataset.it); if (k < 0) return;
+    if (e.key === "Tab") { e.preventDefault(); planIndent(id, it[k].id, e.shiftKey ? -1 : 1); return; }
+    if (e.key === "Enter") {
+      // 바로 아래에 새 항목. 펼쳐진 하위 항목이 있으면 그 첫 칸으로
+      e.preventDefault(); clearTimeout(plTimers["i" + id]);
+      const lv = it[k].lv || 0, kids = k + 1 < it.length && (it[k + 1].lv || 0) > lv && !it[k].fold;
+      const at = it[k].fold ? plEnd(it, k) : k + 1, ni = { id: plNew(), text: "", done: false, lv: kids ? lv + 1 : lv };
+      it.splice(at, 0, ni); planSave(id, { items: it }); planRedraw(id, ni.id); renderPlansListOnly(); return;
+    }
+    if (e.key === "Backspace" && !t.value && !(k + 1 < it.length && (it[k + 1].lv || 0) > (it[k].lv || 0))) {
+      // 빈 항목에서 지우기를 누르면 항목을 없애고 위 항목으로
+      e.preventDefault(); it.splice(k, 1);
+      let prev = null; for (let j = k - 1; j >= 0; j--) { if ($(`#plItems [data-it="${it[j].id}"]`)) { prev = it[j].id; break; } }
+      planSave(id, { items: it }); planRedraw(id, prev, true); renderPlansListOnly(); return;
+    }
+    return;
   }
-  if (e.key !== "Enter" || e.isComposing) return;
+  if (e.key !== "Enter") return;
   if (t.id === "plAdd") {
     e.preventDefault(); const v = t.value.trim(); if (!v) return;
-    t.value = ""; planItems(id, (items) => [...items, { id: plNew(), text: v, done: false }]);
-    $("#plItems").innerHTML = planItemsHtml(S.plans.find((x) => x.id === id)); fitItems();
-  } else if (t.classList.contains("pltx") || t.classList.contains("pltitle")) { e.preventDefault(); const a = $("#plAdd"); if (a) a.focus(); }
+    t.value = ""; planItems(id, (items) => [...items, { id: plNew(), text: v, done: false, lv: 0 }]);
+    planRedraw(id); t.focus();
+  } else if (t.classList.contains("pltitle")) { e.preventDefault(); const a = $("#plAdd"); if (a) a.focus(); }
 });
 $("#plDetail").addEventListener("focusout", () => setTimeout(() => { if (!$("#plDetail").contains(document.activeElement)) renderPlanDetail(); }, 0));
 

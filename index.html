@@ -136,6 +136,14 @@ th{color:var(--dim);font-weight:400;font-size:14px}
 #plDetail .plit .pltx{flex:1;min-width:0;border:0;background:none;color:inherit;font:400 16px/1.5 "Noto Sans KR",sans-serif;padding:2px 0;outline:none;border-bottom:1px solid transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 #plDetail .plit .pltx:focus{border-bottom-color:var(--ln)}
 #plDetail .plit.done .pltx{text-decoration:line-through;color:var(--mut)}
+#plDetail .plfold{flex:none;width:18px;height:24px;border:0;background:none;color:var(--mut);font-size:12px;line-height:24px;padding:0;margin:0 -4px 0 -4px;cursor:pointer;text-align:center}
+#plDetail .plfold:hover{color:var(--fg,#ECEAE3)}
+#plDetail .plfold.sp{display:inline-block;cursor:default}
+#plDetail .plcnt{flex:none;color:var(--mut);font-size:12px;margin-top:5px}
+#plDetail .plind{display:none;gap:4px;flex:none}
+#plDetail .plit:focus-within .plind{display:inline-flex}
+#plDetail .plin{width:30px;height:28px;border:1px solid var(--ln);background:rgba(0,0,0,.3);color:var(--mut);font-size:14px;padding:0;cursor:pointer;touch-action:manipulation}
+#plDetail .plin:hover{color:var(--fg,#ECEAE3);border-color:rgba(95,155,69,.6)}
 #plDetail .plit .plx{flex:none;margin-top:2px;border:0;background:none;color:var(--mut);font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;opacity:.5}
 #plDetail .plit .plx:hover{opacity:1}
 #plDetail .pladd{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--mut)}
@@ -781,7 +789,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
 
 </style>
-<script>(function(){var mine="0101161042";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
+<script>(function(){var mine="0101162113";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
 </head>
@@ -1244,6 +1252,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=0101161042"></script>
+<script type="module" src="app.js?v=0101162113"></script>
 </body>
 </html>
