@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=1229105353";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=1229105353";
-import * as SO from "./social.js?v=1229105353";
-import * as EX from "./explore.js?v=1229105353";
-import * as BK from "./bunker.js?v=1229105353";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101154416";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101154416";
+import * as SO from "./social.js?v=0101154416";
+import * as EX from "./explore.js?v=0101154416";
+import * as BK from "./bunker.js?v=0101154416";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -18,7 +18,7 @@ const fmt = (ts) => {
 const PICK = { agenda: new Set(), meetings: new Set(), decisions: new Set(), scribbles: new Set() };
 const S = { bans: new Set(), profilesAll: {}, addr: {},
   fb: null, user: null, admin: false, chronicle: normalize(clone(DEFAULT_CHRONICLE)), chronicleSaved: false,
-  scribbles: [], posts: [], sub: "scribble", agenda: [], meetings: [], decisions: [], agF: "open", mt: "agenda", mtSel: null, users: [], botlog: [], admins: new Set(), filter: "all", sel: null, unsubs: []
+  scribbles: [], posts: [], plans: [], plSel: null, sub: "scribble", agenda: [], meetings: [], decisions: [], agF: "open", mt: "agenda", mtSel: null, users: [], botlog: [], admins: new Set(), filter: "all", sel: null, unsubs: []
 };
 
 const myName = () => S.profile?.nick || S.user?.displayName || S.user?.email || "";
@@ -89,13 +89,13 @@ function route() {
   const wasHidden = $("#win").hidden; $("#win").hidden = false;
   if (wasHidden) { $("#win").classList.remove("opening"); void $("#win").offsetWidth; $("#win").classList.add("opening"); }
   if (v === "minutes" || v === "room") v = "room";
-  if (v === "scribble" || v === "room" || v === "report" || v === "crew") { S.sub = v; v = "roundtable"; }
+  if (v === "scribble" || v === "room" || v === "plan" || v === "report" || v === "crew") { S.sub = v; v = "roundtable"; }
   if (v === "agenda" || v === "meeting" || v === "decision") { S.sub = "room"; setMt(v); v = "roundtable"; }
   let exSub = null; if (v === "tip") { exSub = "tip"; v = "explore"; }
   if (!VIEWS.includes(v)) v = "square";
   if (v === "roundtable" && !S.admin) v = "square";
   for (const b of document.querySelectorAll(".sub")) b.setAttribute("aria-pressed", String(b.dataset.sub === S.sub));
-  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room"; $("#sub-report").hidden = S.sub !== "report"; $("#sub-crew").hidden = S.sub !== "crew";
+  $("#sub-scribble").hidden = S.sub !== "scribble"; $("#sub-room").hidden = S.sub !== "room"; $("#sub-plan").hidden = S.sub !== "plan"; $("#sub-report").hidden = S.sub !== "report"; $("#sub-crew").hidden = S.sub !== "crew";
   for (const x of VIEWS) {
     $("#v-" + x).classList.toggle("on", x === v);
     $("#t-" + x).setAttribute("aria-selected", String(x === v));
@@ -294,6 +294,122 @@ function bulk(kind, col, ids, bar, rerender, label) {
 function wirePicks(box, kind, rerender) {
   box.querySelectorAll(`input.pick`).forEach((c) => c.addEventListener("change", () => { c.checked ? PICK[kind].add(c.dataset.id) : PICK[kind].delete(c.dataset.id); rerender(); }));
 }
+
+/* ───────── 계획 (원탁, 관리자) ─────────
+   노션처럼: 페이지 목록 → 제목 · 준비물 체크리스트 · 메모. 관리자끼리 실시간으로 같이 쓴다. */
+const plNew = () => Math.random().toString(36).slice(2, 10);
+function renderPlans() {
+  const box = $("#plans"); if (!box) return;
+  $("#plN").textContent = S.plans.length ? S.plans.length + "개" : "";
+  if (S.plSel && !S.plans.find((p) => p.id === S.plSel)) S.plSel = null;
+  if (!S.plSel && S.plans[0] && !isMobile()) S.plSel = S.plans[0].id;
+  box.innerHTML = S.plans.length ? S.plans.map((p) => {
+    const it = p.items || [], dn = it.filter((i) => i.done).length;
+    return `<div class="li${S.plSel === p.id ? " on" : ""}" role="listitem" tabindex="0" data-pl="${esc(p.id)}"><span class="l"><span class="t1">${esc(p.title || "제목 없음")}</span></span><span class="r">${it.length ? dn + " / " + it.length : ""}</span></div>`;
+  }).join("") : `<div class="li" style="cursor:default"><span class="l"><span class="t1" style="color:var(--mut)">아직 계획이 없습니다. 새 계획을 누르십시오.</span></span></div>`;
+  $("#plDel").hidden = !S.plSel;
+  renderPlanDetail();
+}
+function isMobile() { return matchMedia("(max-width: 760px)").matches; }
+function renderPlanDetail() {
+  const el = $("#plDetail"), p = S.plans.find((x) => x.id === S.plSel);
+  if (!p) { el.innerHTML = `<p class="note">왼쪽에서 계획을 고르거나 <b>새 계획</b>을 누르십시오.</p>`; return; }
+  const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement : null;
+  if (el.dataset.id === p.id && focus) {
+    // 쓰는 중이면 쓰고 있는 칸은 건드리지 않고 나머지만 맞춘다
+    if (!focus.classList.contains("pltitle")) el.querySelector(".pltitle").value = p.title || "";
+    if (!focus.classList.contains("plmemo")) el.querySelector(".plmemo").value = p.memo || "";
+    if (!focus.closest("#plItems")) el.querySelector("#plItems").innerHTML = planItemsHtml(p);
+    el.querySelector(".plfoot").textContent = planFoot(p);
+    return;
+  }
+  el.dataset.id = p.id;
+  el.innerHTML = `<input class="pltitle" maxlength="80" placeholder="제목 없음" value="${esc(p.title || "")}" aria-label="계획 제목">
+    <p class="plsec">준비물</p>
+    <div id="plItems">${planItemsHtml(p)}</div>
+    <div class="pladd"><span>+</span><input id="plAdd" maxlength="120" placeholder="항목 추가 (엔터)"></div>
+    <p class="plsec">메모</p>
+    <textarea class="plmemo" maxlength="20000" placeholder="컨셉, 진행 순서, 레퍼런스… 자유롭게 적으십시오.">${esc(p.memo || "")}</textarea>
+    <p class="plfoot">${esc(planFoot(p))}</p>`;
+  autoH(el.querySelector(".plmemo"));
+}
+const planItemsHtml = (p) => (p.items || []).map((i) => `<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}"><input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><input class="pltx" maxlength="120" value="${esc(i.text || "")}"><button class="plx" type="button" aria-label="항목 지우기">×</button></div>`).join("");
+const planFoot = (p) => (p.updatedBy ? "마지막 수정 · " + p.updatedBy + (p.updatedAt ? " · " + fmt(p.updatedAt) : "") : "");
+function autoH(t) { if (!t) return; t.style.height = "auto"; t.style.height = Math.max(220, t.scrollHeight + 4) + "px"; }
+async function planSave(id, data) {
+  const { db, doc, updateDoc, serverTimestamp } = S.fb;
+  try { await updateDoc(doc(db, "plans", id), { ...data, updatedBy: myName(), updatedAt: serverTimestamp() }); }
+  catch (er) { toast("저장 실패: " + (er.code || er.message)); }
+}
+function planItems(id, fn) {
+  const p = S.plans.find((x) => x.id === id); if (!p) return;
+  const items = fn((p.items || []).map((i) => ({ ...i })));
+  p.items = items; planSave(id, { items });
+  const f = document.activeElement; if (!(f && f.closest && f.closest("#plItems"))) $("#plItems").innerHTML = planItemsHtml(p);
+  renderPlansListOnly();
+}
+function renderPlansListOnly() {
+  for (const li of document.querySelectorAll("#plans .li[data-pl]")) {
+    const p = S.plans.find((x) => x.id === li.dataset.pl); if (!p) continue;
+    const it = p.items || [], dn = it.filter((i) => i.done).length;
+    li.querySelector(".t1").textContent = p.title || "제목 없음";
+    li.querySelector(".r").textContent = it.length ? dn + " / " + it.length : "";
+  }
+}
+const plTimers = {};
+function planLater(key, fn, ms = 700) { clearTimeout(plTimers[key]); plTimers[key] = setTimeout(fn, ms); }
+$("#plans").addEventListener("click", (e) => {
+  const li = e.target.closest("[data-pl]"); if (!li) return;
+  S.plSel = li.dataset.pl; $("#plDetail").dataset.id = ""; renderPlans();
+  if (isMobile()) $("#plDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("#plNew").addEventListener("click", async () => {
+  const { db, addDoc, collection, serverTimestamp } = S.fb;
+  try {
+    const ref = await addDoc(collection(db, "plans"), { title: "", items: [], memo: "", by: myName(), createdAt: serverTimestamp(), updatedBy: myName(), updatedAt: serverTimestamp() });
+    S.plSel = ref.id; $("#plDetail").dataset.id = "";
+    setTimeout(() => { const t = $("#plDetail .pltitle"); if (t) t.focus(); if (isMobile()) $("#plDetail").scrollIntoView({ behavior: "smooth" }); }, 300);
+  } catch (er) { toast("만들기 실패: " + (er.code || er.message)); }
+});
+$("#plDel").addEventListener("click", async () => {
+  const p = S.plans.find((x) => x.id === S.plSel); if (!p) return;
+  const b = $("#plDel");
+  if (b.dataset.arm !== p.id) { b.dataset.arm = p.id; b.textContent = "한 번 더 누르면 지웁니다"; setTimeout(() => { b.dataset.arm = ""; b.textContent = "지우기"; }, 3000); return; }
+  b.dataset.arm = ""; b.textContent = "지우기";
+  try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "plans", p.id)); S.plSel = null; toast("계획을 지웠습니다."); } catch (er) { toast("지우기 실패: " + (er.code || er.message)); }
+});
+$("#plDetail").addEventListener("input", (e) => {
+  const id = $("#plDetail").dataset.id, p = S.plans.find((x) => x.id === id); if (!p) return;
+  const t = e.target;
+  if (t.classList.contains("pltitle")) { p.title = t.value; renderPlansListOnly(); planLater("t" + id, () => planSave(id, { title: t.value.trim() })); }
+  else if (t.classList.contains("plmemo")) { p.memo = t.value; autoH(t); planLater("m" + id, () => planSave(id, { memo: t.value })); }
+  else if (t.classList.contains("pltx")) {
+    const iid = t.closest("[data-it]").dataset.it, it = (p.items || []).find((i) => i.id === iid); if (it) it.text = t.value;
+    planLater("i" + id, () => planSave(id, { items: p.items }));
+  }
+});
+$("#plDetail").addEventListener("change", (e) => {
+  const t = e.target; if (t.type !== "checkbox") return;
+  const id = $("#plDetail").dataset.id, iid = t.closest("[data-it]").dataset.it;
+  t.closest(".plit").classList.toggle("done", t.checked);
+  planItems(id, (items) => items.map((i) => i.id === iid ? { ...i, done: t.checked } : i));
+});
+$("#plDetail").addEventListener("click", (e) => {
+  const x = e.target.closest(".plx"); if (!x) return;
+  const id = $("#plDetail").dataset.id, iid = x.closest("[data-it]").dataset.it;
+  x.closest(".plit").remove();
+  planItems(id, (items) => items.filter((i) => i.id !== iid));
+});
+$("#plDetail").addEventListener("keydown", (e) => {
+  const t = e.target, id = $("#plDetail").dataset.id;
+  if (e.key !== "Enter" || e.isComposing) return;
+  if (t.id === "plAdd") {
+    e.preventDefault(); const v = t.value.trim(); if (!v) return;
+    t.value = ""; planItems(id, (items) => [...items, { id: plNew(), text: v, done: false }]);
+    $("#plItems").innerHTML = planItemsHtml(S.plans.find((x) => x.id === id));
+  } else if (t.classList.contains("pltx") || t.classList.contains("pltitle")) { e.preventDefault(); const a = $("#plAdd"); if (a) a.focus(); }
+});
+$("#plDetail").addEventListener("focusout", () => setTimeout(() => { if (!$("#plDetail").contains(document.activeElement)) renderPlanDetail(); }, 0));
 
 function renderAgenda() {
   if (!S.admin) return;
@@ -895,6 +1011,7 @@ async function boot() {
       S.scribbles = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderNotes();
     }, (e) => toast("낙서를 불러오지 못했습니다: " + e.code)));
     S.unsubs.push(onSnapshot(query(collection(db, "rave_apps"), orderBy("createdAt", "desc"), limit(500)), (q) => { S.raveApps = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderRaves(); }, () => {}));
+    S.unsubs.push(onSnapshot(query(collection(db, "plans"), orderBy("updatedAt", "desc")), (q) => { S.plans = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderPlans(); }, (e) => toast("계획을 불러오지 못했습니다: " + e.code)));
     S.unsubs.push(onSnapshot(query(collection(db, "agenda"), orderBy("createdAt", "desc")), (q) => { S.agenda = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderAgenda(); }, (e) => toast("안건을 불러오지 못했습니다: " + e.code)));
     S.unsubs.push(onSnapshot(query(collection(db, "meetings"), orderBy("createdAt", "desc")), (q) => { S.meetings = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderMeetings(); renderDecisions(); }, (e) => toast("회의록을 불러오지 못했습니다: " + e.code)));
     S.unsubs.push(onSnapshot(query(collection(db, "decisions"), orderBy("createdAt", "desc")), (q) => { S.decisions = q.docs.map((d) => ({ id: d.id, ...d.data() })); renderDecisions(); }, () => {}));

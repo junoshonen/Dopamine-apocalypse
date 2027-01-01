@@ -170,6 +170,10 @@ service cloud.firestore {
     match /agenda/{id} {
       allow read, write: if isAdmin();
     }
+    // 계획(준비물 체크리스트·메모): 관리자만
+    match /plans/{id} {
+      allow read, write: if isAdmin();
+    }
     match /meetings/{id} {
       allow read, write: if isAdmin();
     }
