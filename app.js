@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101154416";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101154416";
-import * as SO from "./social.js?v=0101154416";
-import * as EX from "./explore.js?v=0101154416";
-import * as BK from "./bunker.js?v=0101154416";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101160347";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101160347";
+import * as SO from "./social.js?v=0101160347";
+import * as EX from "./explore.js?v=0101160347";
+import * as BK from "./bunker.js?v=0101160347";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -327,13 +327,13 @@ function renderPlanDetail() {
   el.innerHTML = `<input class="pltitle" maxlength="80" placeholder="제목 없음" value="${esc(p.title || "")}" aria-label="계획 제목">
     <p class="plsec">준비물</p>
     <div id="plItems">${planItemsHtml(p)}</div>
-    <div class="pladd"><span>+</span><input id="plAdd" maxlength="120" placeholder="항목 추가 (엔터)"></div>
+    <div class="pladd"><span>+</span><input id="plAdd" maxlength="120" placeholder="항목 추가 (엔터 · 들여쓰기는 Tab)"></div>
     <p class="plsec">메모</p>
     <textarea class="plmemo" maxlength="20000" placeholder="컨셉, 진행 순서, 레퍼런스… 자유롭게 적으십시오.">${esc(p.memo || "")}</textarea>
     <p class="plfoot">${esc(planFoot(p))}</p>`;
   autoH(el.querySelector(".plmemo"));
 }
-const planItemsHtml = (p) => (p.items || []).map((i) => `<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}"><input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><input class="pltx" maxlength="120" value="${esc(i.text || "")}"><button class="plx" type="button" aria-label="항목 지우기">×</button></div>`).join("");
+const planItemsHtml = (p) => (p.items || []).map((i) => `<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${(i.lv || 0) * 26}px"><input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><input class="pltx" maxlength="120" value="${esc(i.text || "")}"><button class="plx" type="button" aria-label="항목 지우기">×</button></div>`).join("");
 const planFoot = (p) => (p.updatedBy ? "마지막 수정 · " + p.updatedBy + (p.updatedAt ? " · " + fmt(p.updatedAt) : "") : "");
 function autoH(t) { if (!t) return; t.style.height = "auto"; t.style.height = Math.max(220, t.scrollHeight + 4) + "px"; }
 async function planSave(id, data) {
@@ -402,6 +402,13 @@ $("#plDetail").addEventListener("click", (e) => {
 });
 $("#plDetail").addEventListener("keydown", (e) => {
   const t = e.target, id = $("#plDetail").dataset.id;
+  if (e.key === "Tab" && t.classList.contains("pltx")) {
+    // 노션처럼 Tab / Shift+Tab 으로 들여쓰기
+    e.preventDefault();
+    const row = t.closest("[data-it]"), p = S.plans.find((x) => x.id === id), it = p && (p.items || []).find((i) => i.id === row.dataset.it); if (!it) return;
+    it.lv = Math.max(0, Math.min(3, (it.lv || 0) + (e.shiftKey ? -1 : 1)));
+    row.style.paddingLeft = it.lv * 26 + "px"; planSave(id, { items: p.items }); return;
+  }
   if (e.key !== "Enter" || e.isComposing) return;
   if (t.id === "plAdd") {
     e.preventDefault(); const v = t.value.trim(); if (!v) return;
