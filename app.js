@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101160347";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101160347";
-import * as SO from "./social.js?v=0101160347";
-import * as EX from "./explore.js?v=0101160347";
-import * as BK from "./bunker.js?v=0101160347";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101161042";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101161042";
+import * as SO from "./social.js?v=0101161042";
+import * as EX from "./explore.js?v=0101161042";
+import * as BK from "./bunker.js?v=0101161042";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -319,7 +319,7 @@ function renderPlanDetail() {
     // 쓰는 중이면 쓰고 있는 칸은 건드리지 않고 나머지만 맞춘다
     if (!focus.classList.contains("pltitle")) el.querySelector(".pltitle").value = p.title || "";
     if (!focus.classList.contains("plmemo")) el.querySelector(".plmemo").value = p.memo || "";
-    if (!focus.closest("#plItems")) el.querySelector("#plItems").innerHTML = planItemsHtml(p);
+    if (!focus.closest("#plItems")) { el.querySelector("#plItems").innerHTML = planItemsHtml(p); fitItems(); }
     el.querySelector(".plfoot").textContent = planFoot(p);
     return;
   }
@@ -331,9 +331,12 @@ function renderPlanDetail() {
     <p class="plsec">메모</p>
     <textarea class="plmemo" maxlength="20000" placeholder="컨셉, 진행 순서, 레퍼런스… 자유롭게 적으십시오.">${esc(p.memo || "")}</textarea>
     <p class="plfoot">${esc(planFoot(p))}</p>`;
-  autoH(el.querySelector(".plmemo"));
+  autoH(el.querySelector(".plmemo")); fitItems();
 }
-const planItemsHtml = (p) => (p.items || []).map((i) => `<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${(i.lv || 0) * 26}px"><input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><input class="pltx" maxlength="120" value="${esc(i.text || "")}"><button class="plx" type="button" aria-label="항목 지우기">×</button></div>`).join("");
+// 체크 항목 글이 길면 줄바꿈해서 다 보이게
+function fitItems() { for (const t of document.querySelectorAll("#plDetail .pltx")) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; } }
+addEventListener("resize", () => { if (!$("#sub-plan").hidden) fitItems(); });
+const planItemsHtml = (p) => (p.items || []).map((i) => `<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${(i.lv || 0) * 26}px"><input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><textarea class="pltx" rows="1" maxlength="200" aria-label="항목 글">${esc(i.text || "")}</textarea><button class="plx" type="button" aria-label="항목 지우기">×</button></div>`).join("");
 const planFoot = (p) => (p.updatedBy ? "마지막 수정 · " + p.updatedBy + (p.updatedAt ? " · " + fmt(p.updatedAt) : "") : "");
 function autoH(t) { if (!t) return; t.style.height = "auto"; t.style.height = Math.max(220, t.scrollHeight + 4) + "px"; }
 async function planSave(id, data) {
@@ -345,7 +348,7 @@ function planItems(id, fn) {
   const p = S.plans.find((x) => x.id === id); if (!p) return;
   const items = fn((p.items || []).map((i) => ({ ...i })));
   p.items = items; planSave(id, { items });
-  const f = document.activeElement; if (!(f && f.closest && f.closest("#plItems"))) $("#plItems").innerHTML = planItemsHtml(p);
+  const f = document.activeElement; if (!(f && f.closest && f.closest("#plItems"))) { $("#plItems").innerHTML = planItemsHtml(p); fitItems(); }
   renderPlansListOnly();
 }
 function renderPlansListOnly() {
@@ -384,7 +387,8 @@ $("#plDetail").addEventListener("input", (e) => {
   if (t.classList.contains("pltitle")) { p.title = t.value; renderPlansListOnly(); planLater("t" + id, () => planSave(id, { title: t.value.trim() })); }
   else if (t.classList.contains("plmemo")) { p.memo = t.value; autoH(t); planLater("m" + id, () => planSave(id, { memo: t.value })); }
   else if (t.classList.contains("pltx")) {
-    const iid = t.closest("[data-it]").dataset.it, it = (p.items || []).find((i) => i.id === iid); if (it) it.text = t.value;
+    const iid = t.closest("[data-it]").dataset.it, it = (p.items || []).find((i) => i.id === iid); if (it) it.text = t.value.replace(/\n/g, " ");
+    t.style.height = "auto"; t.style.height = t.scrollHeight + "px";
     planLater("i" + id, () => planSave(id, { items: p.items }));
   }
 });
@@ -413,7 +417,7 @@ $("#plDetail").addEventListener("keydown", (e) => {
   if (t.id === "plAdd") {
     e.preventDefault(); const v = t.value.trim(); if (!v) return;
     t.value = ""; planItems(id, (items) => [...items, { id: plNew(), text: v, done: false }]);
-    $("#plItems").innerHTML = planItemsHtml(S.plans.find((x) => x.id === id));
+    $("#plItems").innerHTML = planItemsHtml(S.plans.find((x) => x.id === id)); fitItems();
   } else if (t.classList.contains("pltx") || t.classList.contains("pltitle")) { e.preventDefault(); const a = $("#plAdd"); if (a) a.focus(); }
 });
 $("#plDetail").addEventListener("focusout", () => setTimeout(() => { if (!$("#plDetail").contains(document.activeElement)) renderPlanDetail(); }, 0));

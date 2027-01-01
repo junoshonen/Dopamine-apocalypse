@@ -131,12 +131,12 @@ th{color:var(--dim);font-weight:400;font-size:14px}
 #plDetail .pltitle{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid transparent;background:none;color:var(--fg,#ECEAE3);font:700 30px/1.25 "Noto Sans KR",sans-serif;padding:2px 0 8px;margin:0 0 6px;outline:none}
 #plDetail .pltitle:focus{border-bottom-color:var(--ln)}
 #plDetail .plsec{margin:22px 0 8px;color:var(--mut);font-size:13px;letter-spacing:.12em}
-#plDetail .plit{display:flex;align-items:center;gap:10px;padding:6px 0}
-#plDetail .plit input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#5F9B45;margin:0;cursor:pointer}
-#plDetail .plit .pltx{flex:1;min-width:0;border:0;background:none;color:inherit;font:400 16px/1.5 "Noto Sans KR",sans-serif;padding:2px 0;outline:none;border-bottom:1px solid transparent}
+#plDetail .plit{display:flex;align-items:flex-start;gap:10px;padding:6px 0}
+#plDetail .plit input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#5F9B45;margin:4px 0 0;cursor:pointer}
+#plDetail .plit .pltx{flex:1;min-width:0;border:0;background:none;color:inherit;font:400 16px/1.5 "Noto Sans KR",sans-serif;padding:2px 0;outline:none;border-bottom:1px solid transparent;resize:none;overflow:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;cursor:text}
 #plDetail .plit .pltx:focus{border-bottom-color:var(--ln)}
 #plDetail .plit.done .pltx{text-decoration:line-through;color:var(--mut)}
-#plDetail .plit .plx{flex:none;border:0;background:none;color:var(--mut);font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;opacity:.5}
+#plDetail .plit .plx{flex:none;margin-top:2px;border:0;background:none;color:var(--mut);font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;opacity:.5}
 #plDetail .plit .plx:hover{opacity:1}
 #plDetail .pladd{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--mut)}
 #plDetail .pladd span{width:18px;text-align:center;flex:none}
@@ -144,8 +144,9 @@ th{color:var(--dim);font-weight:400;font-size:14px}
 #plDetail .plmemo{width:100%;box-sizing:border-box;min-height:220px;resize:vertical;border:1px solid var(--ln);background:rgba(0,0,0,.25);color:inherit;font:400 16px/1.8 "Noto Sans KR",sans-serif;padding:14px 16px;outline:none}
 #plDetail .plmemo:focus{border-color:rgba(95,155,69,.6)}
 #plDetail .plfoot{margin:10px 0 0;color:var(--mut);font-size:12px}
-#plDetail input.pltitle,#plDetail .plit input.pltx,#plDetail .pladd input{border:0!important;border-bottom:1px solid transparent!important;background:none!important;box-shadow:none!important;border-radius:0!important;height:auto!important;min-height:0!important}
-#plDetail input.pltitle:focus,#plDetail .plit input.pltx:focus,#plDetail .pladd input:focus{border-bottom-color:rgba(95,155,69,.6)!important}
+#plDetail input.pltitle,#plDetail .plit .pltx,#plDetail .pladd input{border:0!important;border-bottom:1px solid transparent!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:0!important}
+#plDetail input.pltitle,#plDetail .pladd input{height:auto!important}
+#plDetail input.pltitle:focus,#plDetail .plit .pltx:focus,#plDetail .pladd input:focus{border-bottom-color:rgba(95,155,69,.6)!important}
 #plDetail .plit,#plDetail .pladd{padding:3px 0}
 #sub-plan .two{padding-bottom:110px}
 .rt{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
@@ -780,7 +781,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
 
 </style>
-<script>(function(){var mine="0101160347";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
+<script>(function(){var mine="0101161042";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
 </head>
@@ -1243,6 +1244,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=0101160347"></script>
+<script type="module" src="app.js?v=0101161042"></script>
 </body>
 </html>
