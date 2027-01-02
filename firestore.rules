@@ -135,6 +135,8 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(["rave", "raveTitle", "name", "phone", "intro", "uid", "createdAt"])
         && request.resource.data.rave is string
         && exists(/databases/$(db)/documents/raves/$(request.resource.data.rave))
+        // 모집 종료된 레이브는 신청을 받지 않는다
+        && get(/databases/$(db)/documents/raves/$(request.resource.data.rave)).data.get("closed", false) != true
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 9 && request.resource.data.phone.size() <= 20
         && request.resource.data.intro is string && request.resource.data.intro.size() <= 500

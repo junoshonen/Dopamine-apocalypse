@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0101162113";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=0101162113";
-import * as SO from "./social.js?v=0101162113";
-import * as EX from "./explore.js?v=0101162113";
-import * as BK from "./bunker.js?v=0101162113";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0102231028";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=0102231028";
+import * as SO from "./social.js?v=0102231028";
+import * as EX from "./explore.js?v=0102231028";
+import * as BK from "./bunker.js?v=0102231028";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -762,7 +762,7 @@ function renderRaves() {
   $("#rvList").querySelectorAll("[data-rv]").forEach((x) => { const go = () => { S.rvSel = x.dataset.rv; S.rvMode === "view" ? renderRaves() : setRvMode(S.rvMode === "apps" ? "apps" : "view"); }; x.onclick = go; x.onkeydown = (ev) => { if (ev.key === "Enter") go(); }; });
   const r = list.find((x) => x.id === S.rvSel), kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
   const mine = r && done.includes(r.id);
-  $("#rvDetail").innerHTML = r ? `<div class="rvinv"><h2>${esc(r.title)}</h2>${r.date ? `<p class="rvd">${esc(r.date)}</p>` : ""}${S.addr[r.id] ? `<p class="rvd addr">${esc(S.addr[r.id])}</p>` : r.place ? `<p class="rvd">${esc(r.place)}</p>` : ""}${r.body ? `<p class="full">${esc(r.body)}</p>` : ""}</div>${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명</p><p class="note" id="popDiag"></p>` : ""}`
+  $("#rvDetail").innerHTML = r ? `<div class="rvinv"><h2>${esc(r.title)}</h2>${r.date ? `<p class="rvd">${esc(r.date)}</p>` : ""}${S.addr[r.id] ? `<p class="rvd addr">${esc(S.addr[r.id])}</p>` : r.place ? `<p class="rvd">${esc(r.place)}</p>` : ""}${r.body ? `<p class="full">${esc(r.body)}</p>` : ""}</div>${ad ? `<p class="note">${esc(r.by || "")} · ${esc(fmt(r.createdAt))} · 신청 ${cnt(r.id)}명${r.closed ? " · <b style=\"color:#c96a5a\">모집 종료</b>" : ""}</p><p class="note" id="popDiag"></p>` : ""}`
     : "";
   if (S.rvMode === "view") $("#rvDetail").hidden = !r;
   if (r) $("#rvApT").textContent = r.title;
@@ -783,8 +783,10 @@ function renderRaves() {
   $("#rvAppsBtn").hidden = !ad || !r || m === "write" || m === "apply"; $("#rvAppsBtn").textContent = m === "apps" ? "공지 보기" : `신청자 보기`;
   $("#rvDel").hidden = !ad || m === "apps" || m === "apply" || (m === "view" && !r); $("#rvDel").textContent = m === "write" ? "취소" : "지우기";
   $("#rvPop").hidden = !ad || m !== "view" || !r; if (r) $("#rvPop").textContent = r.popup ? "팝업 내리기" : "팝업 띄우기";
+  $("#rvClose").hidden = !ad || m !== "view" || !r; if (r) $("#rvClose").textContent = r.closed ? "모집 재개" : "모집 종료";
   $("#rvJoin").hidden = !r || (ad && m !== "apply") || (mine && m !== "apply") || m === "write" || m === "apps";
-  $("#rvJoin").textContent = m === "apply" ? "신청 보내기" : "신청하기";
+  $("#rvJoin").textContent = m === "apply" ? "신청 보내기" : r && r.closed ? "모집 종료" : "신청하기";
+  $("#rvJoin").disabled = !!(r && r.closed);
   if (!ad && m === "apply") { $("#rvDel").hidden = false; $("#rvDel").textContent = "취소"; }
 }
 const rvFill = (r) => { $("#rvTitle").value = r?.title || ""; $("#rvDate").value = r?.date || ""; $("#rvPlace").value = r?.place || ""; $("#rvAddr").value = (r && S.addr[r.id]) || ""; $("#rvBody").value = r?.body || ""; $("#rvPopOn").checked = r ? !!r.popup : true; };
@@ -824,12 +826,18 @@ $("#rvDel").addEventListener("click", async (e) => {
   delete b.dataset.armed;
   try { await S.fb.deleteDoc(S.fb.doc(S.fb.db, "raves", r.id)); toast("공지를 지웠습니다."); } catch (er) { toast("지우기 실패: " + (er.code || er.message)); }
 });
+// 모집 종료 / 재개 (관리자)
+$("#rvClose").addEventListener("click", async () => {
+  const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
+  try { await S.fb.updateDoc(S.fb.doc(S.fb.db, "raves", r.id), { closed: !r.closed }); toast(r.closed ? "모집을 다시 엽니다." : "모집을 종료했습니다. 더 이상 신청을 받지 않습니다."); } catch (er) { toast("실패: " + (er.code || er.message)); }
+});
 $("#rvPop").addEventListener("click", async () => {
   const r = S.raves.find((x) => x.id === S.rvSel); if (!r) return;
   try { await S.fb.updateDoc(S.fb.doc(S.fb.db, "raves", r.id), { popup: !r.popup }); toast(r.popup ? "팝업을 내렸습니다." : "팝업으로 띄웠습니다."); } catch (er) { toast("실패: " + (er.code || er.message)); }
 });
 // 신청 저장 (레이브 탭과 팝업이 같이 씀)
 async function applyRave(r, name, phone, intro) {
+  if (r.closed) throw new Error("모집이 종료되었습니다.");
   const digits = phone.replace(/[^0-9]/g, "");
   if (!name) throw new Error("이름을 적어 주십시오.");
   if (digits.length < 9 || digits.length > 12) throw new Error("전화번호를 확인해 주십시오.");
@@ -878,7 +886,7 @@ function renderRavePop() {
   rpInfoFill(r);
   const done = applied().includes(r.id);
   $("#rpForm").hidden = true; $("#ppMsg").textContent = "";
-  $("#rpGo").disabled = done; $("#rpGo").textContent = done ? "신청 완료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done);
+  $("#rpGo").disabled = done || !!r.closed; $("#rpGo").textContent = done ? "신청 완료" : r.closed ? "모집 종료" : "지금 등록하세요"; $("#rpGo").classList.toggle("blink", !done && !r.closed);
   box.hidden = false; box.dataset.at = Date.now();
 }
 function rpInfoFill(r) {
@@ -888,7 +896,7 @@ function rpInfoFill(r) {
 const rpFresh = () => Date.now() - (+$("#dmNote").dataset.at || 0) < 800;
 $("#rpGo").addEventListener("click", async () => {
   if (rpFresh()) return;
-  const r = S.raves.find((x) => x.id === $("#dmNote").dataset.id); if (!r) return;
+  const r = S.raves.find((x) => x.id === $("#dmNote").dataset.id); if (!r || r.closed) return;
   if ($("#rpForm").hidden) { $("#rpForm").hidden = false; $("#rpGo").classList.remove("blink"); $("#rpGo").textContent = "신청 보내기"; $("#rpInfo").hidden = true; return; }
   $("#rpGo").disabled = true;
   try {
