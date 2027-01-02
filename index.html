@@ -137,8 +137,11 @@ th{color:var(--dim);font-weight:400;font-size:14px}
 #plDetail .plit .pltx:focus{border-bottom-color:var(--ln)}
 #plDetail .plit.done .pltx{text-decoration:line-through;color:var(--mut)}
 #plDetail #plItems{position:relative}
-#plDetail .plgrip{flex:none;width:16px;margin:0 -2px 0 -18px;color:var(--mut);opacity:.35;font-size:12px;line-height:24px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center}
-#plDetail .plit:hover .plgrip,#plDetail .plit:focus-within .plgrip{opacity:.9}
+#plDetail .plgrip{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-3px 0 -3px -32px;color:var(--mut);opacity:.55;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#plDetail .plgrip:active{cursor:grabbing;opacity:1;color:#5F9B45}
+#plDetail .plit:hover .plgrip,#plDetail .plit:focus-within .plgrip{opacity:1}
+/* 폰: 버튼은 글 아랫줄로 내려서 글 칸이 좁아지지 않게 */
+@media(max-width:760px){#plDetail .plit{flex-wrap:wrap}#plDetail .plit .plx{order:4}#plDetail .plind{order:5;flex-basis:100%;padding-left:46px;margin-top:6px}#plDetail .plin{width:44px;height:34px;font-size:16px}}
 #plDetail .plit.dragging{opacity:.35}
 #plDetail .pldrop{position:absolute;right:0;height:2px;background:#5F9B45;box-shadow:0 0 6px rgba(95,155,69,.8);pointer-events:none}
 #plDetail .plfold{flex:none;width:18px;height:24px;border:0;background:none;color:var(--mut);font-size:12px;line-height:24px;padding:0;margin:0 -4px 0 -4px;cursor:pointer;text-align:center}
@@ -161,7 +164,7 @@ th{color:var(--dim);font-weight:400;font-size:14px}
 #plDetail input.pltitle,#plDetail .pladd input{height:auto!important}
 #plDetail input.pltitle:focus,#plDetail .plit .pltx:focus,#plDetail .pladd input:focus{border-bottom-color:rgba(95,155,69,.6)!important}
 #plDetail .plit,#plDetail .pladd{padding:3px 0}
-#plDetail #plItems{margin-left:18px}
+#plDetail #plItems{margin-left:30px}
 #sub-plan .two{padding-bottom:110px}
 .rt{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 .rtlist{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
@@ -795,7 +798,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #spotCard details.satlink[open]>summary{margin-bottom:12px}
 
 </style>
-<script>(function(){var mine="0102232014";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
+<script>(function(){var mine="0103004324";fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v||v===mine)return;try{if(sessionStorage.getItem("da-ver-first")===v)return;sessionStorage.setItem("da-ver-first",v)}catch(e){}var q="?v="+v+(/[?&]debug/.test(location.search)?"&debug":"");location.replace(location.pathname+q+location.hash)}).catch(function(){})})()</script>
 <script>if(location.hash&&location.hash!=="#desktop")document.documentElement.classList.add("noboot")</script>
 <style>.noboot #boot{display:none}</style>
 </head>
@@ -1258,6 +1261,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <div class="toast win" id="toast" role="status"></div>
-<script type="module" src="app.js?v=0102232014"></script>
+<script type="module" src="app.js?v=0103004324"></script>
 </body>
 </html>

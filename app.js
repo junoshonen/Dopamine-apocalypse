@@ -1,8 +1,8 @@
-import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0102232014";
-import { DEFAULT_CHRONICLE } from "./default-data.js?v=0102232014";
-import * as SO from "./social.js?v=0102232014";
-import * as EX from "./explore.js?v=0102232014";
-import * as BK from "./bunker.js?v=0102232014";
+import { firebaseConfig, OWNER_EMAIL } from "./firebase-config.js?v=0103004324";
+import { DEFAULT_CHRONICLE } from "./default-data.js?v=0103004324";
+import * as SO from "./social.js?v=0103004324";
+import * as EX from "./explore.js?v=0103004324";
+import * as BK from "./bunker.js?v=0103004324";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = (s) => document.querySelector(s);
@@ -347,7 +347,7 @@ function planItemsHtml(p) {
     const kids = k + 1 < it.length && (it[k + 1].lv || 0) > lv;
     let cnt = "";
     if (kids && i.fold) { hide = lv; const sub = it.slice(k + 1, plEnd(it, k)); cnt = `<span class="plcnt">${sub.filter((s) => s.done).length}/${sub.length}</span>`; }
-    out.push(`<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${lv * 24}px"><span class="plgrip" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⋮⋮</span>`
+    out.push(`<div class="plit${i.done ? " done" : ""}" data-it="${esc(i.id)}" style="padding-left:${lv * 24}px"><span class="plgrip" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기"><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M1 1.5h14M1 6h14M1 10.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`
       + (kids ? `<button class="plfold" type="button" aria-expanded="${!i.fold}" aria-label="${i.fold ? "펼치기" : "접기"}">${i.fold ? "▸" : "▾"}</button>` : `<span class="plfold sp"></span>`)
       + `<input type="checkbox"${i.done ? " checked" : ""} aria-label="완료"><textarea class="pltx" rows="1" maxlength="200" aria-label="항목 글">${esc(i.text || "")}</textarea>${cnt}`
       + `<span class="plind"><button class="plin" type="button" data-m="-1" aria-label="위로">↑</button><button class="plin" type="button" data-m="1" aria-label="아래로">↓</button><button class="plin" type="button" data-d="-1" aria-label="내어쓰기">←</button><button class="plin" type="button" data-d="1" aria-label="들여쓰기">→</button></span>`
@@ -518,7 +518,8 @@ $("#plDetail").addEventListener("keydown", (e) => {
     drag.line.style.top = (before ? rb.top : rb.bottom) - box.top + "px";
     drag.line.style.left = (parseFloat((before || ref).style.paddingLeft) || 0) + 16 + "px";
     // 화면 끝 가까이면 스크롤
-    if (e.clientY < 80) scrollBy(0, -12); else if (e.clientY > innerHeight - 80) scrollBy(0, 12);
+    const sc = $("#winBody"), tgt = sc && sc.scrollHeight > sc.clientHeight ? sc : window;
+    if (e.clientY < 110) tgt.scrollBy(0, -14); else if (e.clientY > innerHeight - 110) tgt.scrollBy(0, 14);
   });
   const end = (e) => {
     if (!drag || (e && e.pointerId !== drag.pid)) return;
